@@ -484,6 +484,38 @@ class OutcomesStatsSchema(BaseModel):
     worst_trade_pct: float | None
 
 
+class ExitAttributionRowSchema(BaseModel):
+    exit_trigger_type: str
+    deterministic_exit_reason_code: str
+    trade_count: int
+    loss_count: int
+    win_count: int
+    total_pnl_gbp: float
+    avg_pnl_pct: float | None
+    avg_holding_days: float | None
+
+
+class ExitAttributionReportSchema(BaseModel):
+    window_days: int
+    total_trades: int
+    total_losses: int
+    total_pnl_gbp: float
+    rows: list[ExitAttributionRowSchema]
+
+
+class GuardrailTelemetrySchema(BaseModel):
+    window_days: int
+    hard_exit_proposed: int
+    hard_exit_blocked: int
+    hard_exit_executed: int
+    hard_exit_approval_rate: float | None
+    blocked_by_code: dict[str, int]
+    kpi_throttle_cycles: int
+    buy_blocked_by_kpi: int
+    buy_blocked_by_post_loss: int
+    buy_blocked_by_substrategy: int
+
+
 class NorthStarMetricsSchema(BaseModel):
     """Rolling north-star KPIs aligned with v6 gain/day labels."""
 
@@ -499,6 +531,24 @@ class NorthStarMetricsSchema(BaseModel):
     avg_pnl_pct: float | None = None
     targets: dict[str, Any] = Field(default_factory=dict)
     thresholds: dict[str, float] = Field(default_factory=dict)
+
+
+class BaselineChecklistItemSchema(BaseModel):
+    metric: str
+    baseline: Any = None
+    current: Any = None
+    target: Any = None
+    pass_: bool = Field(alias="pass")
+
+    model_config = {"populate_by_name": True}
+
+
+class BaselineReviewSchema(BaseModel):
+    baseline: dict[str, Any]
+    current: dict[str, Any]
+    checklist: list[BaselineChecklistItemSchema]
+    checklist_pass_count: int
+    checklist_total: int
 
 
 # --- Stop loss ---

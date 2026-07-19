@@ -61,8 +61,13 @@ def check_promotion_gates(
     closed_trades: int = 0,
     shadow_days: int = 0,
     shadow_rows: int = 0,
+    compute_alpha_enabled: bool | None = None,
 ) -> GateReport:
     """Evaluate gate tiers from counterfactual + optional train metrics."""
+    from src.utils.config import get_settings
+
+    if compute_alpha_enabled is None:
+        compute_alpha_enabled = get_settings().learning_compute_alpha_enabled
     train_metrics = train_metrics or {}
     gbm = train_metrics.get("gbm") or {}
     agg = gbm.get("aggregate_metrics") or {}
@@ -99,6 +104,7 @@ def check_promotion_gates(
     champion = evaluation_metrics.get("policies", {}).get(PolicyId.CHAMPION_AS_IS, {})
     combined = evaluation_metrics.get("policies", {}).get(PolicyId.CHALLENGER_COMBINED, {})
     net_cf = combined.get("net_counterfactual_gbp")
+    mean_alpha = combined.get("mean_alpha_pct")
     realized_n = int(champion.get("realized_n") or closed_trades or 0)
 
     tiers: list[GateTier] = []
@@ -155,6 +161,8 @@ def check_promotion_gates(
         and decile_lift >= GATE_MIN_TOP_DECILE_LIFT_PCT
         and n_folds >= GATE_MIN_WALK_FORWARD_FOLDS
     )
+    if compute_alpha_enabled:
+        tier3_ok = tier3_ok and mean_alpha is not None and float(mean_alpha) > 0
     tier3_reasons: list[str] = []
     if realized_n < GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW:
         tier3_reasons.append(
@@ -162,6 +170,8 @@ def check_promotion_gates(
         )
     if net_cf is None or float(net_cf) <= 0:
         tier3_reasons.append("Net counterfactual GBP not positive on realized subset")
+    if compute_alpha_enabled and (mean_alpha is None or float(mean_alpha) <= 0):
+        tier3_reasons.append("Mean alpha not positive on realized subset")
     if decile_lift is None or decile_lift < GATE_MIN_TOP_DECILE_LIFT_PCT:
         tier3_reasons.append(
             f"Top-decile lift {decile_lift} < {GATE_MIN_TOP_DECILE_LIFT_PCT}% required"

@@ -32,6 +32,8 @@ ORCHESTRATOR_SUMMARY_KEYS: tuple[str, ...] = (
     "instruments_enriched",
     "enrichment_backlog_remaining",
     "enrichment_backlog_before",
+    "kpi_buy_throttle",
+    "guardrail_summary",
 )
 
 

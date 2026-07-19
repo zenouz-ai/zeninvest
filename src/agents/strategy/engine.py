@@ -1164,6 +1164,52 @@ class StrategyEngine:
             )
         return result
 
+    def evaluate_buy_alignment(
+        self,
+        ticker: str,
+        sub_strategy_results: dict[str, Any],
+    ) -> tuple[bool, str]:
+        """Return (aligned, reason) for deterministic BUY sub-strategy gate (C8)."""
+        if not self.settings.buy_substrategy_alignment_enabled:
+            return True, ""
+
+        ticker = str(ticker or "").strip().upper()
+        momentum_signals = sub_strategy_results.get("momentum") or []
+        factor_scores = sub_strategy_results.get("factor") or []
+        top_factor = sub_strategy_results.get("top_factor") or []
+
+        mom = next((s for s in momentum_signals if str(s.ticker).upper() == ticker), None)
+        fac = next((s for s in factor_scores if str(s.ticker).upper() == ticker), None)
+
+        if self.settings.buy_alignment_require_momentum_buy:
+            if mom is None:
+                return False, f"momentum signal missing for {ticker}"
+            if str(mom.action).upper() != "BUY":
+                return False, (
+                    f"momentum action is {mom.action} (requires BUY) for {ticker}"
+                )
+            if float(mom.score or 0) < self.settings.buy_alignment_momentum_min_score:
+                return False, (
+                    f"momentum score {mom.score:.0f} below "
+                    f"{self.settings.buy_alignment_momentum_min_score:.0f} for {ticker}"
+                )
+
+        min_factor = self.settings.buy_alignment_factor_min_composite
+        if fac is None:
+            return False, f"factor score missing for {ticker}"
+        composite = float(getattr(fac, "composite_score", 0) or 0)
+        if composite < min_factor:
+            return False, (
+                f"factor composite {composite:.0f} below {min_factor:.0f} for {ticker}"
+            )
+
+        if self.settings.buy_alignment_require_top_factor:
+            top_tickers = {str(s.ticker).upper() for s in top_factor}
+            if ticker not in top_tickers:
+                return False, f"{ticker} not in top_factor ranked list"
+
+        return True, ""
+
     def _log_decisions(self, result: dict[str, Any], cycle_id: str, raw_json: str) -> None:
         """Log strategy decisions to database."""
         session = get_session()

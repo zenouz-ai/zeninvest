@@ -7,6 +7,53 @@ STRATEGY_SYSTEM_PROMPT = load_prompt_file("strategy_system.md")
 STRATEGY_USER_PROMPT = load_prompt_file("strategy_user.md")
 
 
+def _extract_macro_regime(macro_context: str) -> str:
+    """Parse RISK_ON / RISK_OFF / NEUTRAL from macro context text."""
+    upper = (macro_context or "").upper()
+    for token in ("RISK_OFF", "RISK_ON", "NEUTRAL"):
+        if token in upper:
+            return token
+    return "NEUTRAL"
+
+
+def build_regime_action_policy(market_regime: str, macro_context: str) -> str:
+    """Explicit regime-action matrix for strategy prompt (C11)."""
+    technical = str(market_regime or "SIDEWAYS").strip().upper()
+    macro = _extract_macro_regime(macro_context)
+
+    lines = [
+        f"Technical regime: {technical}. Macro regime: {macro}.",
+    ]
+
+    if technical == "BEAR" or macro == "RISK_OFF":
+        lines.append(
+            "BEAR/RISK_OFF: Prefer QUEUED over new BUY unless conviction ≥ 85 and both momentum "
+            "BUY and strong factor composite support the thesis. Avoid rotation churn; let "
+            "deterministic exits handle drawdowns."
+        )
+    elif technical == "BULL" and macro == "RISK_ON":
+        lines.append(
+            "BULL/RISK_ON: Momentum-led new entries allowed at standard conviction floors when "
+            "sub-strategy signals align. Still avoid low-conviction churn."
+        )
+    elif technical == "SIDEWAYS" or macro == "NEUTRAL":
+        lines.append(
+            "SIDEWAYS/NEUTRAL: Favor factor-quality entries and patience. Defer marginal BUYs "
+            "to QUEUED when momentum and factor disagree."
+        )
+    else:
+        lines.append(
+            "Mixed regime: Require stronger dual-signal confirmation before new BUY; prefer "
+            "QUEUED when momentum and factor diverge."
+        )
+
+    lines.append(
+        "Loss-cutting: do not propose hard_exit on shallow losses before minimum hold windows "
+        "unless a genuine thesis break (fraud, delisting, catastrophic news)."
+    )
+    return "\n".join(f"- {line}" for line in lines)
+
+
 def get_strategy_system_prompt() -> str:
     return load_prompt_file("strategy_system.md")
 
@@ -55,6 +102,7 @@ def build_strategy_prompt(
         if settings.avoid_pre_earnings
         else "Avoid_pre_earnings is disabled: treat earnings timing as informational context only."
     )
+    regime_action_policy = build_regime_action_policy(market_regime, macro_context)
 
     return STRATEGY_USER_PROMPT.format(
         batch_focus=batch_focus,
@@ -85,6 +133,7 @@ def build_strategy_prompt(
         strategy_performance=strategy_performance or "Insufficient trade history for strategy performance metrics.",
         state_constraints=state_constraints,
         pre_earnings_policy=pre_earnings_policy,
+        regime_action_policy=regime_action_policy,
     )
 
 

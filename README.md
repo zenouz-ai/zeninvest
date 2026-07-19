@@ -20,12 +20,13 @@
   <img src="branding/ZenInvest_Promo.png" alt="ZenInvest promotional poster" width="760" />
 </p>
 
-**Status:** Proof of Concept (`v1.0`) with 1,000+ pytest cases, Docker-based local/runtime workflows, and an operator dashboard. Roadmap: **54 delivered / 24 pipeline / 78 total (~69%)** — Wave 1 data/memory stories complete; verification foundation added as prerequisite for learning promotion ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)).
+**Status:** Proof of Concept (`v1.0`) with 1,300+ pytest cases, Docker-based local/runtime workflows, and an operator dashboard. Roadmap: **59 delivered / 24 pipeline / 83 total (~71%)** — US-13.1 honest AI-value review published ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)); verification foundation (VER-1) continues as prerequisite for learning promotion ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)).
 
 ## Important Notes
 
 - This project is a research / engineering proof of concept, not an investment product.
 - Nothing in this repository is financial advice.
+- We publish our own broker-practice results honestly, including negative ones: see the [audited field note](docs/HONEST_AI_VALUE_REVIEW.md), its shortened [preprint sources](papers/arxiv/), and the [academic publication plan](docs/ACADEMIC_PUBLICATION_PLAN.md) defining the controls and reproducibility gates required for stronger claims.
 - Live trading requires your own credentials, infrastructure choices, and operator judgment.
 - Public releases are synchronized from the canonical repo rather than developed directly in this mirror.
 
@@ -129,6 +130,7 @@ The public mirror keeps stable entrypoints at the root while separating source, 
 - `src/` — agent runtime, orchestrator, scheduler, data models, backtesting, and research-only learning code
 - `dashboard/` — FastAPI operator API and React/Vite frontend
 - `docs/` — public-safe architecture, setup, dashboard, research, roadmap, and workflow documentation
+- `papers/` — shortened arXiv LaTeX for the honest AI-value review (canonical markdown: `docs/HONEST_AI_VALUE_REVIEW.md`)
 - `config/` — default settings and `.env` example for local runs
 - `branding/` — public ZenInvest visual identity used by the README and dashboard
 - `tests/` — pytest coverage using in-memory SQLite by default
@@ -241,10 +243,14 @@ See [Public Repo Scope](docs/PUBLIC_REPO_SCOPE.md).
 
 ## Project Evolution
 
-**Wave + Gate + ICE** roadmap: **54 / 24 / 78 (~69%)**. **Wave 1 data/memory stories complete:** latency scorecard (US-9.12), rejection diagnostics (US-6.7), memory track (US-6.2–6.5). **Wave 1 active:** verification foundation (alpha-adjusted, regime-stratified, power-calibrated promotion gates) — prerequisite for all learning promotion. **Wave 2 next:** calibration (US-2.1, US-2.2) + memory curation. **Wave 3:** Evolution Engine automation. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md).
+**Wave + Gate + ICE** roadmap: **59 delivered / 24 pipeline / 83 total (~71%)**. **US-13.1** (honest AI-value review) delivered; **Wave 1 active:** verification foundation (alpha-adjusted, regime-stratified, power-calibrated promotion gates) — prerequisite for all learning promotion. **US-13.2** (arXiv field note) is gated on the 2026-08-08 guardrail review and VER-1 ablation results. **Wave 2 next:** calibration (US-2.1, US-2.2) + memory curation. **Wave 3:** Evolution Engine automation. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md) · [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
 
 ## Documentation Index
 
+- [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md) — working paper: first-hand deployment evidence + literature review of LLM value claims (canonical); [arXiv LaTeX sources](papers/arxiv/)
+  - https://github.com/zenouz-ai/zeninvest/blob/main/docs/HONEST_AI_VALUE_REVIEW.md · https://github.com/zenouz-ai/zeninvest/tree/main/papers/arxiv
+  - No arXiv ID yet (US-13.2 gated)
+- [Academic Publication Plan](docs/ACADEMIC_PUBLICATION_PLAN.md) — evidence gates for a power-calibrated, reproducible empirical paper
 - [Architecture](docs/ARCHITECTURE.md) — pipeline, data flow, scheduling, dashboard/API topology
 - [Agentic Research](docs/AGENTIC_RESEARCH.md) — tool-use architecture, provider routing, budgets, audit model
 - [Dashboard](docs/DASHBOARD.md) — frontend/backend architecture, page map, UX, public/private split

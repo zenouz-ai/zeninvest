@@ -199,12 +199,24 @@ class NotificationService:
             cycle_id=None,
             payload=payload,
             source=source,
-            dedup_parts=[
-                payload.get("alert_type"),
-                payload.get("policy_id"),
-                payload.get("evaluation_run_id"),
-                payload.get("stop_the_line"),
-            ],
+            dedup_parts=[payload.get("alert_type"), payload.get("run_id")],
+        )
+
+    def emit_guardrail_summary(
+        self,
+        *,
+        cycle_id: str | None,
+        payload: dict[str, Any],
+        source: str = "orchestrator",
+    ) -> None:
+        """Alert when exit/BUY guardrails block actions in a cycle (US-10.4)."""
+        self._emit(
+            event_type="guardrail_summary",
+            severity="info",
+            cycle_id=cycle_id,
+            payload=payload,
+            source=source,
+            dedup_parts=[cycle_id, payload.get("hard_exit_blocked"), payload.get("buy_blocked_by_kpi")],
         )
 
     @staticmethod

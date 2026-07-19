@@ -36,7 +36,9 @@ from src.agents.notifications import NotificationService
 from src.agents.opportunity.optimizer import OpportunityOptimizer
 from src.agents.opportunity.scorer import OpportunityScorer
 from src.agents.reporting.journal import generate_trade_journal
+from src.agents.reporting.north_star_metrics import compute_north_star_metrics
 from src.agents.reporting.performance_tracker import update_performance_metrics
+from src.agents.reporting.realized_trades import realized_trade_outcomes_query
 from src.agents.reporting.trade_outcome_tracker import recompute_trade_outcomes, update_trade_outcomes
 from src.agents.risk.risk_parity import RiskParitySizer
 from src.agents.risk.portfolio_overlap import analyze_candidate_portfolio_overlap, default_portfolio_overlap
@@ -1791,6 +1793,27 @@ class Orchestrator:
             "profit_lock_remainder_unprotected",
         }
 
+    @staticmethod
+    def _position_held_days(position: dict[str, Any]) -> float:
+        held_hours_raw = position.get("held_hours")
+        try:
+            held_hours = float(held_hours_raw) if held_hours_raw is not None else 0.0
+        except (TypeError, ValueError):
+            held_hours = 0.0
+        if held_hours > 0:
+            return held_hours / 24.0
+        held_days_raw = position.get("held_days")
+        try:
+            return float(held_days_raw) if held_days_raw is not None else 0.0
+        except (TypeError, ValueError):
+            return 0.0
+
+    def _effective_sell_profit_floor(self, held_days: float) -> float:
+        floor = self.settings.sell_min_profit_pct
+        if held_days >= self.settings.sell_min_profit_long_hold_days:
+            floor = min(floor, self.settings.sell_min_profit_long_hold_pct)
+        return floor
+
     def _evaluate_sell_guardrail(
         self,
         *,
@@ -1805,12 +1828,35 @@ class Orchestrator:
             "slow_bleed_exit",
         }:
             return True, None, None
-        if exit_trigger_type == "hard_exit":
-            return True, None, None
 
         position = self._position_context_for_ticker(ticker, position_context)
         pnl_pct = float(position.get("pnl_pct", 0.0) or 0.0)
-        profit_floor = self.settings.sell_min_profit_pct
+        held_days = self._position_held_days(position)
+        held_hours = held_days * 24.0
+
+        if exit_trigger_type == "hard_exit":
+            min_loss = self.settings.hard_exit_min_loss_pct
+            min_hold_days = self.settings.hard_exit_min_hold_days
+            min_hold_hours = self.settings.hard_exit_min_hold_hours
+            deep_loss = self.settings.hard_exit_deep_loss_pct
+            deep_loss_bypass = pnl_pct <= deep_loss
+            if not deep_loss_bypass:
+                if pnl_pct > min_loss and held_days < min_hold_days:
+                    reason = (
+                        f"Held instead of hard_exit: unrealized loss {pnl_pct:.1f}% is above "
+                        f"{min_loss:.1f}% floor with only {held_days:.1f} days held "
+                        f"(min {min_hold_days:.1f}d); let stops/slow-bleed handle"
+                    )
+                    return False, "sell_guardrail_hard_exit_too_early", reason
+                if held_hours < min_hold_hours and pnl_pct > deep_loss:
+                    reason = (
+                        f"Held instead of hard_exit: held {held_hours:.1f}h < "
+                        f"{min_hold_hours:.0f}h minimum unless loss reaches {deep_loss:.1f}%"
+                    )
+                    return False, "sell_guardrail_hard_exit_min_hold", reason
+            return True, None, None
+
+        profit_floor = self._effective_sell_profit_floor(held_days)
 
         if exit_trigger_type != "gain_realization":
             reason = (
@@ -1820,12 +1866,6 @@ class Orchestrator:
             return False, "sell_guardrail_invalid_trigger", reason
         if pnl_pct < profit_floor:
             if self.settings.pace_aware_sell_enabled:
-                held_hours_raw = position.get("held_hours")
-                try:
-                    held_hours = float(held_hours_raw) if held_hours_raw is not None else 0.0
-                except (TypeError, ValueError):
-                    held_hours = 0.0
-                held_days = held_hours / 24.0 if held_hours > 0 else 0.0
                 if held_days > 0:
                     ppd = pnl_pct / held_days
                     if ppd >= self.settings.pace_success_min_profit_per_day_pct:
@@ -1970,6 +2010,36 @@ class Orchestrator:
                 source="orchestrator",
             )
 
+        def _emit_guardrail_alert_if_needed() -> None:
+            if not self.settings.guardrail_alerts_enabled:
+                return
+            summary = result.get("guardrail_summary") or {}
+            blocked = int(summary.get("hard_exit_blocked") or 0)
+            buy_blocks = (
+                int(summary.get("buy_blocked_by_post_loss") or 0)
+                + int(summary.get("buy_blocked_by_substrategy") or 0)
+                + int(summary.get("buy_blocked_by_kpi") or 0)
+            )
+            if blocked <= 0 and buy_blocks <= 0:
+                return
+            try:
+                self.notification_service.emit_guardrail_summary(
+                    cycle_id=cycle_id,
+                    payload={
+                        "cycle_id": cycle_id,
+                        "hard_exit_blocked": blocked,
+                        "hard_exit_proposed": int(summary.get("hard_exit_proposed") or 0),
+                        "by_code": summary.get("by_code") or {},
+                        "kpi_throttle_active": bool(result.get("kpi_buy_throttle", {}).get("active")),
+                        "buy_blocked_by_post_loss": int(summary.get("buy_blocked_by_post_loss") or 0),
+                        "buy_blocked_by_substrategy": int(summary.get("buy_blocked_by_substrategy") or 0),
+                        "buy_blocked_by_kpi": int(summary.get("buy_blocked_by_kpi") or 0),
+                    },
+                    source="orchestrator",
+                )
+            except Exception as alert_err:
+                logger.warning("Guardrail alert emission skipped: %s", alert_err)
+
         def _finalize(status: str) -> dict[str, Any]:
             nonlocal cycle_lock
             result["status"] = status
@@ -1995,9 +2065,8 @@ class Orchestrator:
                 )
                 result["orphaned_decisions"] = list(orphaned_decisions)
 
+            _emit_guardrail_alert_if_needed()
             _emit_cycle_summary()
-            
-            # Log run_completed event (when called directly, not via scheduler)
             cycle_end_time = datetime.now(timezone.utc)
             audit_entries = self._build_cycle_audit_entries(
                 cycle_id=cycle_id,
@@ -2743,6 +2812,9 @@ class Orchestrator:
                 portfolio_data,
                 position_context=position_context,
             )
+            kpi_buy_throttle = self._compute_kpi_buy_throttle()
+            if kpi_buy_throttle.get("active"):
+                result["kpi_buy_throttle"] = kpi_buy_throttle
             self._apply_deterministic_exit_overrides(
                 decisions=decisions,
                 position_context=position_context,
@@ -2777,6 +2849,16 @@ class Orchestrator:
                     "final_allocation_pct": None,
                 })
 
+            guardrail_summary: dict[str, Any] = {
+                "hard_exit_proposed": 0,
+                "hard_exit_blocked": 0,
+                "by_code": {},
+                "kpi_throttle_active": bool(kpi_buy_throttle.get("active")),
+                "buy_blocked_by_kpi": 0,
+                "buy_blocked_by_post_loss": 0,
+                "buy_blocked_by_substrategy": 0,
+            }
+
             for decision in decisions:
                 ticker = str(decision.get("ticker", "")).strip().upper()
                 current_failure_ticker = ticker
@@ -2787,6 +2869,46 @@ class Orchestrator:
                 profit_lock = profit_lock_context.get(ticker, {})
                 if profit_lock.get("threshold_crossed"):
                     decision["profit_lock_threshold_crossed"] = True
+
+                if action == "BUY" and self.settings.post_loss_buy_cooldown_enabled:
+                    blocked, cooldown_detail = self._is_post_loss_buy_blocked(ticker)
+                    if blocked:
+                        decision["action"] = "QUEUED"
+                        decision["guardrail_original_action"] = "BUY"
+                        decision["guardrail_reason_code"] = "post_loss_buy_cooldown"
+                        decision["guardrail_reason"] = cooldown_detail
+                        guardrail_summary["buy_blocked_by_post_loss"] += 1
+                        action = "QUEUED"
+
+                if action == "BUY" and self.settings.buy_substrategy_alignment_enabled:
+                    aligned, alignment_detail = self.strategy_engine.evaluate_buy_alignment(
+                        ticker,
+                        sub_results,
+                    )
+                    if not aligned:
+                        decision["action"] = "QUEUED"
+                        decision["guardrail_original_action"] = "BUY"
+                        decision["guardrail_reason_code"] = "substrategy_alignment_blocked"
+                        decision["guardrail_reason"] = (
+                            f"New BUY deferred: sub-strategy alignment failed — {alignment_detail}"
+                        )
+                        guardrail_summary["buy_blocked_by_substrategy"] += 1
+                        action = "QUEUED"
+
+                if action == "BUY" and kpi_buy_throttle.get("active"):
+                    min_conv = int(kpi_buy_throttle.get("min_conviction", self.settings.kpi_throttle_min_conviction))
+                    if conviction < min_conv:
+                        bl_rate = kpi_buy_throttle.get("big_loser_rate")
+                        bl_display = f"{bl_rate:.0%}" if isinstance(bl_rate, (int, float)) else "elevated"
+                        decision["action"] = "QUEUED"
+                        decision["guardrail_original_action"] = "BUY"
+                        decision["guardrail_reason_code"] = "kpi_throttle_buy_blocked"
+                        decision["guardrail_reason"] = (
+                            f"New BUY deferred: conviction {conviction} below {min_conv} while "
+                            f"rolling big_loser_rate is {bl_display} (KPI throttle active)"
+                        )
+                        guardrail_summary["buy_blocked_by_kpi"] += 1
+                        action = "QUEUED"
 
                 if action in ("HOLD", "QUEUED") and profit_lock.get("threshold_crossed") and not profit_lock.get("protected"):
                     reason_detail = self._profit_lock_reason_detail(
@@ -2805,6 +2927,8 @@ class Orchestrator:
                     target_alloc = 0.0
 
                 if action == "SELL":
+                    if str(decision.get("exit_trigger_type", "")).lower() == "hard_exit":
+                        guardrail_summary["hard_exit_proposed"] += 1
                     allow_sell, guardrail_code, guardrail_reason = self._evaluate_sell_guardrail(
                         ticker=ticker,
                         decision=decision,
@@ -2815,6 +2939,13 @@ class Orchestrator:
                         decision["guardrail_original_action"] = "SELL"
                         decision["guardrail_reason_code"] = guardrail_code
                         decision["guardrail_reason"] = guardrail_reason
+                        if str(decision.get("exit_trigger_type", "")).lower() == "hard_exit":
+                            guardrail_summary["hard_exit_blocked"] += 1
+                        if guardrail_code:
+                            code_key = str(guardrail_code)
+                            by_code = guardrail_summary["by_code"]
+                            if isinstance(by_code, dict):
+                                by_code[code_key] = int(by_code.get(code_key, 0)) + 1
                         action = "HOLD"
 
                 if action == "REDUCE":
@@ -3572,6 +3703,8 @@ class Orchestrator:
                             )
                         )
 
+            result["guardrail_summary"] = guardrail_summary
+
             # Dequeue executed BUY tickers from opportunity queue (P2-6)
             if self.settings.opportunity_enabled:
                 executed_buy_tickers = [
@@ -4239,6 +4372,8 @@ class Orchestrator:
             moderation_result=mod_result.consensus,
             risk_result=risk_verdict.verdict,
             quantity_override=quantity_override,
+            exit_trigger_type=decision.get("exit_trigger_type"),
+            deterministic_exit_reason_code=decision.get("deterministic_exit_reason_code"),
         )
 
         try:
@@ -5719,6 +5854,84 @@ class Orchestrator:
         }
         return rejected
 
+    def _is_post_loss_buy_blocked(self, ticker: str) -> tuple[bool, str]:
+        """Return whether a new BUY is blocked by post-loss cooldown (C9)."""
+        if not self.settings.post_loss_buy_cooldown_enabled:
+            return False, ""
+
+        session = get_session()
+        try:
+            latest = (
+                realized_trade_outcomes_query(session)
+                .filter(TradeOutcome.ticker == ticker)
+                .order_by(TradeOutcome.sell_timestamp.desc())
+                .first()
+            )
+            if latest is None or latest.sell_timestamp is None:
+                return False, ""
+
+            pnl_pct = float(latest.pnl_pct or 0.0)
+            if pnl_pct >= self.settings.post_loss_min_loss_pct:
+                return False, ""
+
+            sell_ts = latest.sell_timestamp
+            if sell_ts.tzinfo is None:
+                sell_ts = sell_ts.replace(tzinfo=timezone.utc)
+            else:
+                sell_ts = sell_ts.astimezone(timezone.utc)
+
+            hours = self.settings.post_loss_buy_cooldown_hours
+            elapsed = datetime.now(timezone.utc) - sell_ts
+            if elapsed >= timedelta(hours=hours):
+                return False, ""
+
+            remaining_h = max(0.0, hours - elapsed.total_seconds() / 3600.0)
+            return True, (
+                f"New BUY deferred: {ticker} closed at {pnl_pct:.1f}% loss "
+                f"{elapsed.total_seconds() / 3600.0:.0f}h ago "
+                f"(post-loss cooldown {hours:.0f}h; ~{remaining_h:.0f}h remaining)"
+            )
+        except Exception as exc:
+            logger.debug("Post-loss BUY cooldown check skipped for %s: %s", ticker, exc)
+            return False, ""
+        finally:
+            session.close()
+
+    def _compute_kpi_buy_throttle(self) -> dict[str, Any]:
+        """Return KPI throttle state when rolling big_loser_rate breaches configured max."""
+        if not self.settings.kpi_throttle_enabled:
+            return {"active": False}
+
+        session = get_session()
+        try:
+            rows = realized_trade_outcomes_query(session).all()
+            metrics = compute_north_star_metrics(
+                rows,
+                window_days=self.settings.kpi_throttle_window_days,
+            )
+            if not metrics.sufficient_data or metrics.big_loser_rate is None:
+                return {
+                    "active": False,
+                    "sufficient_data": metrics.sufficient_data,
+                    "total_trades": metrics.total_trades,
+                }
+            active = metrics.big_loser_rate > self.settings.kpi_throttle_big_loser_rate_max
+            return {
+                "active": active,
+                "sufficient_data": True,
+                "total_trades": metrics.total_trades,
+                "big_loser_rate": metrics.big_loser_rate,
+                "big_winner_hit_rate": metrics.big_winner_hit_rate,
+                "expectancy_gbp": metrics.expectancy_gbp,
+                "min_conviction": self.settings.kpi_throttle_min_conviction,
+                "window_days": self.settings.kpi_throttle_window_days,
+            }
+        except Exception as exc:
+            logger.debug("KPI buy throttle evaluation skipped: %s", exc)
+            return {"active": False, "error": str(exc)}
+        finally:
+            session.close()
+
     @staticmethod
     def _build_strategy_performance_summary() -> str:
         """Query latest performance snapshot plus recent trade-outcome context."""
@@ -5777,6 +5990,26 @@ class Orchestrator:
             lines.append(
                 f"- Realized take-profit exits (>= {threshold:.1f}% pnl): {take_profit_count} in last 30d"
             )
+
+            settings = get_settings()
+            if settings.kpi_throttle_enabled:
+                ns_rows = realized_trade_outcomes_query(session).all()
+                ns = compute_north_star_metrics(
+                    ns_rows,
+                    window_days=settings.kpi_throttle_window_days,
+                )
+                if ns.sufficient_data and ns.big_loser_rate is not None:
+                    lines.append(
+                        f"- North-star big_loser_rate ({settings.kpi_throttle_window_days}d): "
+                        f"{ns.big_loser_rate:.0%} (throttle above "
+                        f"{settings.kpi_throttle_big_loser_rate_max:.0%})"
+                    )
+                    if ns.big_loser_rate > settings.kpi_throttle_big_loser_rate_max:
+                        lines.append(
+                            f"- KPI THROTTLE ACTIVE: defer new BUYs below conviction "
+                            f"{settings.kpi_throttle_min_conviction}; hold winners, avoid rotation churn"
+                        )
+
             return "\n".join(lines) if lines else ""
         except Exception:
             return ""

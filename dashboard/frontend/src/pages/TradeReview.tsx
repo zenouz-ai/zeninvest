@@ -32,6 +32,9 @@ import { PageBrandHeader } from '../components/PageBrandHeader'
 import { Panel } from '../components/Panel'
 import { SectionHeader } from '../components/SectionHeader'
 import { SkeletonCard } from '../components/Skeleton'
+import { GuardrailTelemetryPanel } from '../components/trade-review/GuardrailTelemetryPanel'
+import { LossAttributionPanel } from '../components/trade-review/LossAttributionPanel'
+import { BaselineReviewPanel } from '../components/trade-review/BaselineReviewPanel'
 
 const LABEL_COLORS: Record<string, string> = {
   big_winner: '#22c55e',
@@ -535,6 +538,10 @@ export default function TradeReview() {
       <CommitteeLegend />
 
       <NorthStarPanel metrics={northStar} />
+
+      <BaselineReviewPanel />
+      <LossAttributionPanel />
+      <GuardrailTelemetryPanel />
 
       <Panel>
         <SectionHeader

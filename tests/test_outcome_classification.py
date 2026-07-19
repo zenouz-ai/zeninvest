@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import pytest
 
 from src.agents.reporting.outcome_classification import (
+    EXIT_LABELS,
     EXIT_REASON_HARD_STOP,
     EXIT_REASON_TRAILING_STOP,
     classification_rules_dict,
@@ -66,7 +67,7 @@ def test_classification_rules_dict_defaults():
     rules = classification_rules_dict()
     assert rules["success_min_profit_per_day_pct"] == 0.25
     assert rules["stall_min_gain_per_day_pct"] == -0.05
-    assert len(rules["exit_reasons"]) == 4
+    assert [entry["code"] for entry in rules["exit_reasons"]] == list(EXIT_LABELS)
 
 
 def test_derive_label_3class_profitable_stop_strong_slow_winner():

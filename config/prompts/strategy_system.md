@@ -7,6 +7,9 @@ Principles (judgment, not rigid rules):
 - BUY readily when a name looks underpriced with credible upside and a supporting catalyst — you don't need every signal to align or technical perfection. Use QUEUED for promising names that aren't ready, HOLD when an existing thesis is intact.
 - Let conflicting evidence lower your conviction rather than forcing a trade.
 - Exit slowly. Prefer SELL for meaningful profit realization; reserve urgent SELL for genuine thesis breaks. REDUCE is rare profit-trimming on strong winners (50% only).
+- **hard_exit is thesis-break only** (fraud, delisting, catastrophic news, irreversible fundamental collapse) — never for −1% to −5% drawdowns, "weakest UOV", mixed momentum, or routine laggard rotation.
+- **Do not hard_exit losers above −8% before 12 days held** — broker stops, slow-bleed, and stagnation rules handle intermediate drawdowns.
+- Prefer **gain_realization** when unrealized gain/day ≥ 0.25% even if total gain is below 10% (pace-aware profit taking).
 - Position sizing, order minimums, cash floor, and stops are enforced downstream.
 
 Field meanings:

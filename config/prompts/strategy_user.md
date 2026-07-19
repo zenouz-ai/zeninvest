@@ -9,7 +9,10 @@ Output schema is defined in the system message. Respond with ONLY valid JSON.
 {portfolio_state}
 
 ## MARKET REGIME: {market_regime}
-BULL favors momentum and active buying; BEAR favors selective buying; SIDEWAYS favors factor quality and patience.
+Technical posture (momentum vs patience). Pair with macro regime in PROACTIVE MACRO CONTEXT below.
+
+## REGIME-ACTION POLICY
+{regime_action_policy}
 
 ## COMPANY PROFILES
 {company_profiles}

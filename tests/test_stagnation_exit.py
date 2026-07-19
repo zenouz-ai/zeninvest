@@ -150,7 +150,10 @@ def test_stagnation_yaml_defaults_are_tuned_for_fewer_sells() -> None:
     assert settings.stagnation_grace_by_pace is True
     assert settings.stagnation_grace_pnl_pct is None
     assert settings.slow_bleed_exit_enabled is True
-    assert settings.pace_aware_sell_enabled is False
+    assert settings.pace_aware_sell_enabled is True
+    assert settings.hard_exit_min_loss_pct == pytest.approx(-8.0)
+    assert settings.sell_min_profit_long_hold_pct == pytest.approx(7.0)
+    assert settings.kpi_throttle_enabled is True
 
 
 # ---------------------------------------------------------------------------

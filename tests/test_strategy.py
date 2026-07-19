@@ -12,7 +12,7 @@ from src.agents.strategy.momentum import evaluate_momentum
 from src.agents.strategy.mean_reversion import evaluate_mean_reversion
 from src.agents.strategy.factor import calculate_factor_score, rank_by_factor
 from src.agents.strategy.engine import StrategyEngine
-from src.agents.strategy.prompts import STRATEGY_SYSTEM_PROMPT, build_strategy_prompt
+from src.agents.strategy.prompts import STRATEGY_SYSTEM_PROMPT, build_regime_action_policy, build_strategy_prompt
 
 
 @pytest.fixture
@@ -255,6 +255,39 @@ class TestPrompts:
         assert "50.0%" in prompt
         assert "ENTRY QUALITY GUARDS" in prompt
         assert "expected_holding_period" in STRATEGY_SYSTEM_PROMPT
+
+    def test_regime_action_policy_renders(self):
+        bear_off = build_regime_action_policy("BEAR", "Macro regime: RISK_OFF")
+        assert "BEAR/RISK_OFF" in bear_off
+        assert "QUEUED" in bear_off
+
+        bull_on = build_regime_action_policy("BULL", "Regime: RISK_ON")
+        assert "BULL/RISK_ON" in bull_on
+
+        prompt = build_strategy_prompt(
+            portfolio_state="Cash: £5000",
+            market_regime="BEAR",
+            momentum_proposals="None",
+            mean_reversion_proposals="None",
+            factor_proposals="None",
+            analyst_data="None",
+            news_sentiment="None",
+            macro_context="Regime: RISK_OFF",
+            company_profiles="None",
+            entry_quality_guards="None",
+            tickers_to_decide="T_US_EQ",
+            system_state="ACTIVE",
+            vix=22.0,
+            cash_pct=40.0,
+            max_position_pct=15.0,
+            num_positions=5,
+            max_positions=15,
+            momentum_weight=0.35,
+            mean_reversion_weight=0.30,
+            factor_weight=0.35,
+        )
+        assert "REGIME-ACTION POLICY" in prompt
+        assert "BEAR/RISK_OFF" in prompt
 
     def test_cautious_mode_prompt(self):
         prompt = build_strategy_prompt(

@@ -139,6 +139,7 @@ def _build_orchestrator(portfolio_value=9300.0):
         run_sub_strategies=lambda stocks_data, existing_tickers: {
             "momentum": [], "mean_reversion": [], "top_factor": [], "factor": [],
         },
+        _canonical_ranked_tickers=lambda sub_results, limit=None, ticker_filter=None: [],
         synthesize_with_claude=lambda **kw: {"decisions": [], "market_assessment": ""},
     )
 

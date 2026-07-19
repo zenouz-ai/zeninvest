@@ -177,7 +177,7 @@ def test_live_hold_cancels_stale_pending_market_sell(
     assert "newer HOLD decision" in cancel_calls[0][1]
 
 
-def test_risk_parity_runs_before_moderation_and_persists_adjusted_target(
+def test_risk_parity_runs_before_moderation_and_propagates_adjusted_target(
     orchestrator_test_harness,
     orchestrator_db_session,
     monkeypatch,
@@ -248,25 +248,35 @@ def test_risk_parity_runs_before_moderation_and_persists_adjusted_target(
 
     orchestrator.moderation_panel.review_trade = MethodType(wrapped_review_trade, orchestrator.moderation_panel)
 
+    # Dry-run cycles intentionally do not persist strategy_decisions rows, so the
+    # persistence path is asserted via the apply_risk_parity_metadata call the
+    # orchestrator makes after sizing (the engine updates rows when they exist).
+    original_apply_metadata = orchestrator.strategy_engine.apply_risk_parity_metadata
+
+    def wrapped_apply_metadata(cycle_id, decisions):
+        captured["metadata_decisions"] = decisions
+        return original_apply_metadata(cycle_id, decisions)
+
+    orchestrator.strategy_engine.apply_risk_parity_metadata = wrapped_apply_metadata
+
     result = orchestrator.run_cycle()
 
     orchestrator_db_session.expire_all()
-    strategy_row = orchestrator_db_session.query(StrategyDecision).filter(
-        StrategyDecision.cycle_id == result["cycle_id"],
-        StrategyDecision.ticker == "AAPL_US_EQ",
-    ).one()
     risk_row = orchestrator_db_session.query(RiskDecision).filter(
         RiskDecision.cycle_id == result["cycle_id"],
         RiskDecision.ticker == "AAPL_US_EQ",
     ).one()
 
     assert result["status"] == "completed"
-    assert strategy_row.target_allocation_pct == 10.0
-    assert strategy_row.risk_parity_target_allocation_pct is not None
-    assert strategy_row.risk_parity_trailing_vol_pct is not None
-    assert strategy_row.risk_parity_applied is True
-    assert captured["moderation_target_pct"] == strategy_row.risk_parity_target_allocation_pct
-    assert risk_row.proposed_allocation_pct == strategy_row.risk_parity_target_allocation_pct
+    sized = {
+        str(d.get("ticker", "")).upper(): d for d in captured["metadata_decisions"]
+    }["AAPL_US_EQ"]
+    assert sized["risk_parity_target_allocation_pct"] is not None
+    assert sized["risk_parity_trailing_vol_pct"] is not None
+    assert sized["risk_parity_applied"] is True
+    assert sized["target_allocation_pct"] == sized["risk_parity_target_allocation_pct"]
+    assert captured["moderation_target_pct"] == sized["risk_parity_target_allocation_pct"]
+    assert risk_row.proposed_allocation_pct == sized["risk_parity_target_allocation_pct"]
 
 
 def test_buy_execution_uses_delta_to_target_for_existing_holding(
@@ -374,21 +384,30 @@ def test_risk_parity_disabled_preserves_current_target_and_null_metadata(
     )
     monkeypatch.setitem(orchestrator.settings._config["risk"], "risk_parity_enabled", False)
 
+    captured = {}
+    original_apply_metadata = orchestrator.strategy_engine.apply_risk_parity_metadata
+
+    def wrapped_apply_metadata(cycle_id, decisions):
+        captured["metadata_decisions"] = decisions
+        return original_apply_metadata(cycle_id, decisions)
+
+    orchestrator.strategy_engine.apply_risk_parity_metadata = wrapped_apply_metadata
+
     result = orchestrator.run_cycle()
 
-    strategy_row = orchestrator_db_session.query(StrategyDecision).filter(
-        StrategyDecision.cycle_id == result["cycle_id"],
-        StrategyDecision.ticker == "AAPL_US_EQ",
-    ).one()
+    orchestrator_db_session.expire_all()
     risk_row = orchestrator_db_session.query(RiskDecision).filter(
         RiskDecision.cycle_id == result["cycle_id"],
         RiskDecision.ticker == "AAPL_US_EQ",
     ).one()
 
-    assert strategy_row.target_allocation_pct == 10.0
-    assert strategy_row.risk_parity_target_allocation_pct is None
-    assert strategy_row.risk_parity_trailing_vol_pct is None
-    assert strategy_row.risk_parity_applied is None
+    decision = {
+        str(d.get("ticker", "")).upper(): d for d in captured["metadata_decisions"]
+    }["AAPL_US_EQ"]
+    assert decision["target_allocation_pct"] == 10.0
+    assert decision.get("risk_parity_target_allocation_pct") is None
+    assert decision.get("risk_parity_trailing_vol_pct") is None
+    assert decision.get("risk_parity_applied") is None
     assert risk_row.proposed_allocation_pct == 10.0
 
 

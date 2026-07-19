@@ -22,7 +22,7 @@ from src.agents.reporting.outcome_classification import (
     derive_label_3class,
     exit_label,
     explain_classification,
-    infer_exit_reason,
+    resolve_exit_reason,
     simple_result,
     weighted_quote_return_pct,
 )
@@ -573,7 +573,8 @@ def build_trade_timeline(session: Session, outcome_id: int) -> dict[str, Any] | 
     buy_warning = stagnation_notes[0] if stagnation_notes else None
     pnl_pct = float(outcome.pnl_pct or 0.0)
     sell_order_type = sell_order.order_type if sell_order else None
-    exit_reason = infer_exit_reason(
+    exit_reason = resolve_exit_reason(
+        sell_order=sell_order,
         sell_timestamp=outcome.sell_timestamp,
         buy_warning_note=buy_warning,
         stop_adjustments=stop_adjustments,
@@ -670,6 +671,10 @@ def build_trade_timeline(session: Session, outcome_id: int) -> dict[str, Any] | 
         "cycle_id": sell_decision.cycle_id if sell_decision else None,
         "order_type": sell_order.order_type,
     }
+    if sell_order.exit_trigger_type:
+        sell_payload["exit_trigger_type"] = sell_order.exit_trigger_type
+    if sell_order.deterministic_exit_reason_code:
+        sell_payload["deterministic_exit_reason_code"] = sell_order.deterministic_exit_reason_code
     sell_per_share = wallet_per_share_gbp(sell_order)
     if sell_per_share is not None:
         sell_payload["value_gbp_per_share"] = round(sell_per_share, 4)

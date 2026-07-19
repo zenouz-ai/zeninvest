@@ -57,3 +57,22 @@ def test_merge_sanitizes_nested_datetime_values_for_json_columns():
     assert merged["order_sync"]["last_broker_sync_at"] == ts.isoformat()
     assert merged["slow_calls"][0]["started_at"] == ts.isoformat()
     assert merged["completed_at"] == ts.isoformat()
+
+
+def test_merge_preserves_guardrail_summary_and_kpi_throttle():
+    merged = merge_run_summary(
+        None,
+        {
+            "kpi_buy_throttle": {"active": True, "big_loser_rate": 0.55},
+            "guardrail_summary": {
+                "hard_exit_proposed": 2,
+                "hard_exit_blocked": 1,
+                "by_code": {"sell_guardrail_hard_exit_too_early": 1},
+                "buy_blocked_by_kpi": 1,
+            },
+        },
+        duration_seconds=300.0,
+    )
+    assert merged["kpi_buy_throttle"]["active"] is True
+    assert merged["guardrail_summary"]["hard_exit_blocked"] == 1
+    assert merged["guardrail_summary"]["by_code"]["sell_guardrail_hard_exit_too_early"] == 1

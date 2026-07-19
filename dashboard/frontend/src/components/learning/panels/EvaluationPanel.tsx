@@ -78,6 +78,7 @@ export function EvaluationPanel({ evaluation: initialEvaluation }: EvaluationPan
                   <th className="px-2 py-1">Bad rate (realized)</th>
                   <th className="px-2 py-1">n</th>
                   <th className="px-2 py-1">Net counterfactual £</th>
+                  <th className="px-2 py-1">Mean alpha</th>
                   <th className="px-2 py-1">Big-loser recall</th>
                   <th className="px-2 py-1">Veto precision</th>
                 </tr>
@@ -89,6 +90,7 @@ export function EvaluationPanel({ evaluation: initialEvaluation }: EvaluationPan
                     <td className="px-2 py-1">{formatPct(m.bad_decision_rate_realized as number | null)}</td>
                     <td className="px-2 py-1">{String(m.realized_n ?? '—')}</td>
                     <td className="px-2 py-1">{formatMoney(m.net_counterfactual_gbp as number | null)}</td>
+                    <td className="px-2 py-1">{formatPct(m.mean_alpha_pct as number | null)}</td>
                     <td className="px-2 py-1">{formatPct(m.big_loser_recall as number | null)}</td>
                     <td className="px-2 py-1">{formatPct(m.precision_at_veto as number | null)}</td>
                   </tr>

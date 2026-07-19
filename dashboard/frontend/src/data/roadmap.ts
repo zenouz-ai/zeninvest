@@ -10,6 +10,7 @@ export type Wave = 1 | 2 | 3 | 4
 
 export const EPICS = [
   { id: 'VER-1', name: 'Verification Foundation', wave: 1 as Wave },
+  { id: 'RES-1', name: 'Evidence & Publication', wave: 1 as Wave },
   { id: 'EQ-1', name: 'Decision Quality & Funnel', wave: 1 as Wave },
   { id: 'OPS-1', name: 'Latency Verification', wave: 1 as Wave },
   { id: 'MEM-1', name: 'Track B — Institutional Memory', wave: 1 as Wave },
@@ -1170,6 +1171,57 @@ export const MILESTONES: Milestone[] = [
     successCriteria:
       'Stagnation floor inherits learning.success_min_profit_per_day_pct; dashboard shows rolling big_winner/stall/loser rates; v6 evaluate baseline recorded.',
   },
+  {
+    id: 'US-10.2',
+    name: 'Trade-Loss Exit Guardrails & KPI Throttle',
+    topic: 'Foundation',
+    status: 'delivered',
+    start: '2026-07-11',
+    end: '2026-07-11',
+    effort: 'M',
+    priority: 'P0',
+    description:
+      'Hard-exit loss/hold gates, pace-aware + long-hold profit floors, north-star KPI buy throttle, exit attribution on orders, prompt/skeptic loss-cutting discipline, exit_parameter_grid sensitivity script. Addresses early discretionary market-sell losses identified in Jul 2026 trade review.',
+    architectureComponents: ['Orchestrator', 'Order Management', 'Reporting', 'Strategy', 'Moderation'],
+    track: 'North Star',
+    materiality: 'crucial',
+    successCriteria:
+      'hard_exit blocked above -8% before 12d; pace_aware_sell enabled; KPI throttle defers BUYs when big_loser_rate > 40%; orders persist exit_trigger_type; scripts/exit_parameter_grid.py runnable.',
+  },
+  {
+    id: 'US-10.3',
+    name: 'Trade-Loss Observability & Entry Quality',
+    topic: 'Foundation',
+    status: 'delivered',
+    start: '2026-07-11',
+    end: '2026-07-11',
+    effort: 'M',
+    priority: 'P0',
+    description:
+      'Loss attribution + guardrail telemetry on Trade Review; post-loss 72h BUY cooldown; sub-strategy alignment gate (momentum + factor); regime-action prompt matrix. C10 max_positions deferred to 2026-08-08 review.',
+    architectureComponents: ['Orchestrator', 'Reporting', 'Dashboard', 'Strategy'],
+    track: 'North Star',
+    materiality: 'crucial',
+    successCriteria:
+      'GET /api/outcomes/attribution and /guardrails live; guardrail_summary in runs.summary_json; post_loss_buy_cooldown and buy_substrategy_alignment kill-switchable; regime-action policy in strategy prompt.',
+  },
+  {
+    id: 'US-10.4',
+    name: 'Trade-Loss Monitoring Automation',
+    topic: 'Foundation',
+    status: 'delivered',
+    start: '2026-07-12',
+    end: '2026-07-12',
+    effort: 'M',
+    priority: 'P0',
+    description:
+      'Weekly baseline snapshot CLI + scheduler job; GET /api/outcomes/baseline-review and Trade Review 4-week checklist panel; optional Slack guardrail_summary alerts. Zero new live trading rules — unblocks 2026-08-08 formal review.',
+    architectureComponents: ['Reporting', 'Scheduler', 'Dashboard', 'Notifications'],
+    track: 'North Star',
+    materiality: 'crucial',
+    successCriteria:
+      'scripts/trade_loss_baseline_snapshot.py writes data/trade_loss_review/snapshot_*.json; Trade Review shows live vs Jul-11 baseline checklist; guardrail Slack digest kill-switchable.',
+  },
   // ── VER-1: Verification Foundation ────────────────────────────────────────
   // P0 prerequisite: nothing in CAL-1/ML-1/MLC-1/EVO-1 may influence live decisions
   // until this verification stack is in place.
@@ -1177,7 +1229,9 @@ export const MILESTONES: Milestone[] = [
     id: 'US-11.1',
     name: 'Alpha-Adjusted Counterfactual Metrics',
     topic: 'ML / Advanced',
-    status: 'pipeline',
+    status: 'delivered',
+    start: '2026-07-12',
+    end: '2026-07-12',
     effort: 'M',
     priority: 'P0',
     horizon: 'Pipeline',
@@ -1256,6 +1310,50 @@ export const MILESTONES: Milestone[] = [
     gate: 'Requires US-11.2 (regime-stratified outcome analysis). Measurement gate for US-9.13 Phase 3 adaptive routing.',
     successCriteria:
       'docs/COMMITTEE_ABLATION_PLAN.md committed; cli evaluate shows committee_ablation_results when verdict_changed_in_debate data present; debate health card surfaces ablation p-value.',
+  },
+  // ── RES-1: Evidence & Publication ─────────────────────────────────────────
+  // Honest-evidence track: literature review + first-hand deployment evidence,
+  // maturing toward an arXiv field note once the 2026-08-08 review and the
+  // 200-trade gates strengthen the dataset.
+  {
+    id: 'US-13.1',
+    name: 'Honest AI-Value Review (working paper)',
+    topic: 'Validation',
+    status: 'delivered',
+    start: '2026-07-18',
+    end: '2026-07-18',
+    effort: 'M',
+    priority: 'P1',
+    wave: 1,
+    epic: 'RES-1',
+    track: 'Evidence & Publication',
+    description:
+      'Working paper in docs/HONEST_AI_VALUE_REVIEW.md: audited ZenInvest broker-practice evidence (frozen 30d/90d baselines, observed failure mechanisms, cost hurdle) synthesized with a targeted review of live LLM-trading benchmarks, contamination critiques, primary regulator sources, and controlled evidence from coding and customer support. Claims are observational and scoped to the design. docs/ACADEMIC_PUBLICATION_PLAN.md defines the controls, power analysis, ablations, robustness checks, and reproducibility gates for stronger publication claims.',
+    architectureComponents: ['Docs'],
+    materiality: 'useful',
+    successCriteria:
+      'Paper committed with reproducible in-repo citations for every ZenInvest figure; COMPETITIVE_ANALYSIS.md, README, and CLAUDE.md cross-linked; public mirror manifest includes the paper.',
+  },
+  {
+    id: 'US-13.2',
+    name: 'Field-Note Publication (arXiv)',
+    topic: 'Validation',
+    status: 'pipeline',
+    effort: 'M',
+    priority: 'P2',
+    horizon: 'Future',
+    wave: 2,
+    epic: 'RES-1',
+    activeOrder: 8,
+    timeboxDays: 3,
+    track: 'Evidence & Publication',
+    description:
+      'Upgrade the working paper to an arXiv (q-fin.TR / cs.CE) experience report once the evidence base supports it: fold in the pre-registered 2026-08-08 guardrail-review outcome (before/after vs frozen baseline), the US-11.3 power analysis (negative-result bounds), and the US-11.4 committee-ablation result (does multi-LLM debate earn its cost). Claims stay scoped to what n supports; no submission before the gates land.',
+    architectureComponents: ['Docs', 'Learning Pipeline'],
+    materiality: 'optional',
+    gate: 'Requires the 2026-08-08 baseline review plus US-11.3 and US-11.4 results; ≥200 closed trades preferred for the ablation section.',
+    successCriteria:
+      'Preprint draft with power-calibrated claims; ablation and guardrail-review sections backed by frozen baselines; operator sign-off before submission.',
   },
   // ── MLC-1: Memory-Learning Curation ───────────────────────────────────────
   // P1 prerequisite: must be in place before memory_inject_strategy can be enabled

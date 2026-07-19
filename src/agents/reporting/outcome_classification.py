@@ -21,7 +21,44 @@ EXIT_LABELS: dict[str, str] = {
     EXIT_REASON_TRAILING_STOP: "Trailing stop (profit lock)",
     EXIT_REASON_STAGNATION: "Stagnation / stale exit",
     EXIT_REASON_MANUAL: "Market / strategy exit",
+    "hard_exit": "Strategy hard exit",
+    "gain_realization": "Gain realization exit",
+    "profit_trim": "Profit trim (REDUCE)",
+    "slow_bleed_exit": "Slow-bleed exit",
+    "stagnation_exit": "Stagnation exit",
+    "profit_lock_unprotected_exit": "Profit lock unprotected exit",
 }
+
+
+def resolve_exit_reason(
+    *,
+    sell_order=None,
+    sell_timestamp=None,
+    buy_warning_note: str | None = None,
+    stop_adjustments: list[dict] | None = None,
+    pnl_pct: float | None = None,
+    sell_order_type: str | None = None,
+) -> str:
+    """Prefer persisted order attribution; fall back to heuristic inference."""
+    if sell_order is not None:
+        reason_code = str(getattr(sell_order, "deterministic_exit_reason_code", "") or "").strip().lower()
+        if reason_code in EXIT_LABELS:
+            return reason_code
+        trigger = str(getattr(sell_order, "exit_trigger_type", "") or "").strip().lower()
+        if trigger in EXIT_LABELS:
+            return trigger
+        if trigger == "hard_exit":
+            return "hard_exit"
+        if trigger == "gain_realization":
+            return "gain_realization"
+
+    return infer_exit_reason(
+        sell_timestamp=sell_timestamp,
+        buy_warning_note=buy_warning_note,
+        stop_adjustments=stop_adjustments or [],
+        pnl_pct=pnl_pct,
+        sell_order_type=sell_order_type,
+    )
 
 
 def infer_exit_reason(

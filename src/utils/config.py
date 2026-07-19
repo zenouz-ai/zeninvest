@@ -151,7 +151,79 @@ class Settings:
     @property
     def sell_min_profit_pct(self) -> float:
         """Minimum unrealized gain for ordinary autonomous SELL decisions."""
-        return float(self.trading.get("sell_min_profit_pct", 15.0))
+        return float(self.trading.get("sell_min_profit_pct", 10.0))
+
+    @property
+    def sell_min_profit_long_hold_days(self) -> float:
+        """Minimum hold (days) before the reduced long-hold profit floor applies."""
+        return float(self.trading.get("sell_min_profit_long_hold_days", 15.0))
+
+    @property
+    def sell_min_profit_long_hold_pct(self) -> float:
+        """Reduced gain_realization profit floor for positions held beyond sell_min_profit_long_hold_days."""
+        return float(self.trading.get("sell_min_profit_long_hold_pct", 7.0))
+
+    @property
+    def hard_exit_min_loss_pct(self) -> float:
+        """Strategy hard_exit blocked when unrealized loss is above this (less negative) threshold."""
+        return float(self.trading.get("hard_exit_min_loss_pct", -8.0))
+
+    @property
+    def hard_exit_min_hold_days(self) -> float:
+        """Minimum hold (days) before discretionary hard_exit is allowed (unless deep loss)."""
+        explicit = self.trading.get("hard_exit_min_hold_days")
+        if explicit is not None:
+            return float(explicit)
+        return self.stagnation_min_days
+
+    @property
+    def hard_exit_min_hold_hours(self) -> float:
+        """Minimum hold (hours) before discretionary hard_exit (unless deep loss)."""
+        return float(self.trading.get("hard_exit_min_hold_hours", 24.0))
+
+    @property
+    def hard_exit_deep_loss_pct(self) -> float:
+        """Loss depth that bypasses hard_exit min-hold gates (aligns with default stop band)."""
+        return float(self.trading.get("hard_exit_deep_loss_pct", -12.0))
+
+    @property
+    def kpi_throttle_enabled(self) -> bool:
+        """Raise BUY conviction when rolling north-star big_loser_rate breaches threshold."""
+        return bool(self.trading.get("kpi_throttle_enabled", False))
+
+    @property
+    def kpi_throttle_window_days(self) -> int:
+        """Rolling window (days) for KPI throttle evaluation."""
+        return int(self.trading.get("kpi_throttle_window_days", 30))
+
+    @property
+    def kpi_throttle_big_loser_rate_max(self) -> float:
+        """Throttle new BUYs when big_loser_rate exceeds this fraction."""
+        return float(self.trading.get("kpi_throttle_big_loser_rate_max", 0.40))
+
+    @property
+    def kpi_throttle_min_conviction(self) -> int:
+        """Minimum conviction for new BUYs while KPI throttle is active."""
+        return int(self.trading.get("kpi_throttle_min_conviction", 80))
+
+    @property
+    def post_loss_buy_cooldown_enabled(self) -> bool:
+        """Block re-BUY on a ticker for N hours after a realized loss."""
+        return bool(self.trading.get("post_loss_buy_cooldown_enabled", False))
+
+    @property
+    def post_loss_buy_cooldown_hours(self) -> float:
+        """Hours to block new BUY after a losing close on the same ticker."""
+        return float(self.trading.get("post_loss_buy_cooldown_hours", 72.0))
+
+    @property
+    def post_loss_min_loss_pct(self) -> float:
+        """Realized pnl_pct threshold that triggers post-loss BUY cooldown."""
+        return float(self.trading.get("post_loss_min_loss_pct", 0.0))
+
+    @property
+    def trade_loss_review_snapshot_enabled(self) -> bool:
+        return bool(self.trading.get("trade_loss_review_snapshot_enabled", False))
 
     @property
     def reduce_25_min_profit_pct(self) -> float:
@@ -435,6 +507,26 @@ class Settings:
     @property
     def strategy_sub_strategy_compress_score_below(self) -> int:
         return int(self.strategy.get("sub_strategy_compress_score_below", 40))
+
+    @property
+    def buy_substrategy_alignment_enabled(self) -> bool:
+        return bool(self.strategy.get("buy_substrategy_alignment_enabled", False))
+
+    @property
+    def buy_alignment_require_momentum_buy(self) -> bool:
+        return bool(self.strategy.get("buy_alignment_require_momentum_buy", True))
+
+    @property
+    def buy_alignment_momentum_min_score(self) -> float:
+        return float(self.strategy.get("buy_alignment_momentum_min_score", 75.0))
+
+    @property
+    def buy_alignment_factor_min_composite(self) -> float:
+        return float(self.strategy.get("buy_alignment_factor_min_composite", 55.0))
+
+    @property
+    def buy_alignment_require_top_factor(self) -> bool:
+        return bool(self.strategy.get("buy_alignment_require_top_factor", False))
 
     # --- Moderation ---
     @property
@@ -1111,6 +1203,10 @@ class Settings:
         return bool(self.notifications.get("include_dry_run_alerts", True))
 
     @property
+    def guardrail_alerts_enabled(self) -> bool:
+        return bool(self.notifications.get("guardrail_alerts_enabled", False))
+
+    @property
     def notification_command_gateway_enabled(self) -> bool:
         command_gateway = self.notifications.get("command_gateway", {})
         if not isinstance(command_gateway, dict):
@@ -1452,6 +1548,10 @@ class Settings:
     @property
     def learning_alerts_min_shadow_scores(self) -> int:
         return int(self.learning.get("alerts_min_shadow_scores", 20))
+
+    @property
+    def learning_compute_alpha_enabled(self) -> bool:
+        return bool(self.learning.get("compute_alpha_enabled", True))
 
     # --- Dashboard ---
     @property

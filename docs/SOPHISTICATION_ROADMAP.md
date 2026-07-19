@@ -13,7 +13,7 @@ The roadmap uses a **Wave + Gate + ICE** framework (see the canonical repo for f
 3. **Live influence** stays data-gated; **diagnostics and shadow** work does not
 4. Lower-leverage investigations stay in later waves unless tied to an active epic
 
-**Current counts (machine-readable source in the repo):** **54 delivered · 24 pipeline · 78 total (~69%)**.
+**Current counts (machine-readable source in the repo):** **59 delivered · 24 pipeline · 83 total (~71%)**.
 
 ## Delivered Themes
 

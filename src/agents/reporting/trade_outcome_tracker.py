@@ -11,6 +11,7 @@ from src.agents.reporting.realized_trades import (
     realized_exit_orders_query,
 )
 from src.data.models import Order, TradeOutcome
+from src.utils.config import get_settings
 from src.utils.datetime_utils import ensure_utc_datetime
 from src.utils.logger import get_logger
 
@@ -39,9 +40,17 @@ def update_trade_outcomes(session: Session | None = None) -> int:
         )
 
         created = 0
+        alpha_enabled = get_settings().learning_compute_alpha_enabled
         for sell_order in sell_orders:
             outcome = _match_sell_to_buys(session, sell_order)
             if outcome:
+                if alpha_enabled:
+                    try:
+                        from src.learning.evaluation.alpha_calculator import populate_outcome_alpha
+
+                        populate_outcome_alpha(outcome, session=session, commit=False)
+                    except Exception as alpha_err:
+                        logger.debug("Incremental alpha populate skipped: %s", alpha_err)
                 session.add(outcome)
                 created += 1
         if created:

@@ -1,0 +1,421 @@
+% ZenInvest field note — arXiv preprint.
+% Build: latexmk -pdf main.tex   (or pdflatex + bibtex + pdflatex x2)
+% Style: self-contained single-column preprint layout (no external .sty),
+% following common arXiv preprint conventions (NeurIPS-preprint-like).
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{titlesec}
+\titleformat*{\section}{\large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+
+\newcommand{\gbp}{\pounds}
+
+\title{\textbf{Where LLMs Actually Add Value: An Audited Field Note from an
+Autonomous Multi-LLM Trading Deployment}}
+
+\author{%
+  Kayvan Nejabati Zenouz\\
+  ZenInvest (ZENOUZ.ai)\\
+  \texttt{kayvan.zenouz@gmail.com}%
+}
+
+\date{July 2026\\[0.5em]\normalsize Working paper v1.1 --- field-note / experience report
+(live-stats refresh 2026-07-19)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Commercial products and academic papers increasingly claim that large language
+models (LLMs) can autonomously generate trading profits and deliver large
+productivity gains across knowledge work. We examine these claims from two
+directions. First, we report first-hand evidence from ZenInvest, an autonomous
+multi-LLM trading system (Claude strategy synthesis, GPT-4o adversarial
+skeptic, Gemini risk assessor, deterministic rule-based risk veto) that has
+traded continuously on a Trading~212 practice account since early 2026 with a
+complete decision-level audit trail. Over the 30-day window frozen on
+2026-07-11 the system closed 71 trades with a 32.4\% win rate, $-$\gbp45.95 net
+PnL, and $-$\gbp0.65 expectancy per trade; over 90 days (same freeze), 152
+closed trades with $-$\gbp0.53 expectancy. An interim post-guardrail re-measure
+as of 2026-07-19 (all-time realized closes: 202) is included below; rolling
+30-day expectancy remained negative versus the freeze. The strongest observed
+failure mechanism was the strategy LLM's \emph{discretionary impatience} ---
+front-running deterministic hold-time discipline with early loss realizations
+--- compounded by an exit-policy asymmetry and a cost hurdle (LLM fees plus
+spreads $\approx$ 7--9\%/year on small capital). Second, we review selected
+public evidence: live benchmarks show inconsistent results across models and
+seasons; several studies identify lookahead bias and omitted frictions in LLM
+trading backtests; and regulators have acted against misleading AI claims.
+We contrast domains where randomized and quasi-experimental evidence shows
+real LLM value --- customer support, constrained code generation, drafting
+under human review --- against domains where measured value is negative or
+unproven. We propose a taxonomy of claim failure modes and a practical
+checklist for evaluating AI value claims. Our conclusion is deliberately
+unexciting: LLMs add real value when they augment a verified workflow with
+cheap error correction, and reliably disappoint when asked to be an
+information edge or an autonomous decision maker without independent checks.
+\end{abstract}
+
+\section{Introduction}
+
+Between 2023 and 2026 the claim moved from ``LLMs can help you work'' to
+``LLMs can autonomously make you money.'' Nowhere is the second claim made
+more often, or verified less often, than in retail trading. Products and
+open-source frameworks --- ``vibe trading'' agents~\citep{hkuds2026vibetrading},
+AI hedge-fund clones~\citep{virattt2024aihedgefund}, autonomous crypto bots ---
+present LLM committees that research markets, debate positions, and execute
+trades, frequently accompanied by large performance claims.
+
+ZenInvest is structurally similar to these systems, which makes it a useful
+case study. We built a multi-LLM adversarial committee with agentic web research, macro
+regime detection, deterministic risk guardrails, full decision logging, and
+autonomous execution against a broker practice API. We measured it, froze the
+baselines, investigated the losses, and compared the result with selected
+public evidence.
+
+This paper asks three questions. (1)~What does our own deployment actually
+show (\S\ref{sec:deployment})? (2)~What evidence supports public claims of LLM
+trading profit (\S\ref{sec:claims})? (3)~Where do LLMs
+genuinely add value, on the strength of real evidence
+(\S\ref{sec:crossdomain}--\S\ref{sec:recommendations})?
+
+\section{Relation to prior work}
+\label{sec:priorwork}
+
+The critique literature already exists and is strong. \citet{ye2026alphaillusion}
+argue that reported alpha from end-to-end LLM trading agents (FinCon, FinMem,
+TradingAgents, FinAgent, QuantAgent, FLAG-Trader) should not be treated as
+deployment evidence until it survives structural validity tests for temporal
+integrity, real-world frictions, counterfactual robustness, predictive
+calibration, numerical execution, and multi-agent disaggregation.
+\citet{li2025profitmirage} demonstrate information leakage in LLM financial
+agents. \citet{yan2025tradetrap} show LLM trading agents can be systematically
+misled by small system-level perturbations. \citet{li2026finsaber} show, over
+two decades and 100+ symbols, that previously reported LLM timing advantages
+deteriorate under broader cross-sections and longer horizons.
+\citet{gao2025lookahead} provide a statistical detector for lookahead bias
+(``Lookahead Propensity'') and show LLM forecast skill collapses essentially
+to zero after the training-data cutoff; \citet{glasserman2023lookahead} found
+related lookahead and distraction effects in GPT sentiment strategies.
+
+What this literature rarely provides is \emph{first-hand, longitudinal, fully
+audited deployment data from the builder's side}: a system built in good
+faith, run forward in broker practice for months, with every decision, moderation verdict, risk
+check, order, and cost logged --- and with the negative result published
+rather than shelved. Survivorship bias ensures such reports are rare. Our
+contribution is that field report, plus a cross-domain synthesis
+placing the trading result inside the broader 2023--2026 evidence on LLM
+value. We make no claim of statistical novelty: with a frozen 90-day
+$n{=}152$ (all-time realized closes $202$ as of 2026-07-19), our data support
+``no evidence of edge, with diagnosed mechanisms,'' not a precise effect size
+(\S\ref{sec:limitations}).
+
+\section{First-hand evidence: the ZenInvest broker-practice deployment}
+\label{sec:deployment}
+
+\subsection{The system under test}
+
+ZenInvest implements the architecture that LLM-trading marketing describes,
+with institutional-style discipline added: a three-model committee (Claude
+strategy synthesis over momentum, mean-reversion, and factor signals; GPT-4o
+adversarial skeptic; Gemini independent risk assessor) with multi-turn debate
+and deterministic (non-LLM) consensus aggregation; budgeted agentic research
+tools over live web, news, sector, SEC EDGAR, and macro search; eleven
+deterministic risk rules with absolute veto that no LLM can override;
+execution against the Trading~212 Practice API with broker-truth
+reconciliation; and full persistence of every strategy decision, moderation
+verdict, risk check, research call, order, and per-provider cost. Shadow
+machine-learning components are gated behind promotion thresholds and never
+influence live execution. The stack has run up to three scheduled cycles per
+trading day on a VPS since February 2026.
+
+\subsection{Measured results}
+
+All figures derive from frozen, repository-committed
+baselines~\citep{zeninvest2026baselines}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+\textbf{Metric (30d window, frozen 2026-07-11)} & \textbf{Value} \\
+\midrule
+Closed trades & 71 \\
+Win rate & 32.4\% (23W / 48L) \\
+Net PnL & $-$\gbp45.95 \\
+Expectancy per trade & $-$\gbp0.65 \\
+Mean gain/day & $-0.99$\%/day \\
+Big-winner hit rate (gain/day $\geq 0.25$\%) & 12.7\% \\
+Big-loser rate (gain/day $< -0.05$\%) & 62.0\% \\
+Losses held $<$ 12 days & 46 of 48 \\
+Wins held $\geq$ 12 days & 19 of 23 \\
+\bottomrule
+\end{tabular}
+\caption{ZenInvest 30-day realized-trade baseline. The 90-day window (same
+date) closed 152 trades with a 14.5\% big-winner hit rate, 57.9\% big-loser
+rate, and $-$\gbp0.53 expectancy per trade.}
+\label{tab:baseline}
+\end{table}
+
+\paragraph{Post-guardrail update (as of 2026-07-19).}
+Interim live re-measure (not a replacement of Table~\ref{tab:baseline}; not the
+formal 2026-08-08 review): rolling 30-day window closed 74 trades at 29.7\% win
+rate, $-$\gbp210.01 net PnL, and $-$\gbp2.84 expectancy (big-winner 14.9\%,
+big-loser 63.5\%; checklist 1/8 vs the Jul-11 freeze). Rolling 90-day: 163
+closes, expectancy $-$\gbp0.47. All-time realized closes: 202. Of 14 closes on
+or after 2026-07-11, 13 carry an attributed \texttt{exit\_trigger\_type}; early
+shallow loss cuts in the rolling 30d window remain 13 (target $\leq 3$). Rolling
+30d expectancy is \emph{worse} than the freeze; we make no causal claim about
+the US-10.2/10.3 guardrails before the pre-registered Aug-8 comparison.
+
+The system is not making money. The interesting question is \emph{why},
+because the audit trail makes the answer diagnosable.
+
+\subsection{Loss attribution}
+\label{sec:attribution}
+
+\paragraph{(a) Early discretionary exits were the strongest observed failure
+mechanism.} The July 2026 trade-loss investigation found an engineered asymmetry:
+profit-taking was blocked below $+10$\% unrealized gain, while discretionary
+loss exits were allowed at any loss after 1--10 days --- and the strategy LLM
+systematically front-ran the deterministic stagnation (12-day) and slow-bleed
+(10-day) rules with early loss cuts. 62 of 71 closes in the window were
+LLM-discretion market exits. Positions held at least 12 days were almost all
+winners; positions cut early were almost all losers. Mechanical protective
+exits (trailing stops and profit locks) averaged $+21.3$\% across four fills.
+This pattern is diagnostic, not causal: entry quality may confound the relation
+between holding period and outcome, and four mechanical exits are too few for a
+performance comparison. Guardrails patching the asymmetry shipped 2026-07-11,
+with a pre-registered follow-up on 2026-08-08.
+
+\paragraph{(b) Costs impose a high hurdle.} Projected LLM API
+spend of \gbp500--750/year against $\sim$\gbp10k capital is a 5--7.5\% annual
+drag, plus 1--2\% bid-ask spread drag: roughly a \textbf{7--9\%/year hurdle}
+before the first pound of profit.
+
+\paragraph{(c) No information edge has been demonstrated.} The signal inputs are
+eight textbook indicators over free daily OHLCV data plus budgeted web
+research. The deployment provides no evidence that committee reasoning adds
+predictive value beyond those public inputs or a simple benchmark.
+
+\paragraph{(d) The ``adversarial'' committee barely filters.} Moderation
+approves $\sim$96\% of strategy proposals. Whether the multi-LLM debate earns
+its $\sim$2$\times$ moderation cost is now a pre-registered ablation in the
+system's verification roadmap, not an assumption.
+
+\subsection{What the deployment did well}
+
+Honesty cuts both ways. Safety engineering worked: months of unattended
+Practice operation with zero unintended live-capital exposure, deterministic
+risk vetoes, cost-degradation ladder, and broker-truth reconciliation.
+Drawdown is monitored and logged; Practice mode keeps state ACTIVE
+(CAUTIOUS/HALTED transitions are not enforced until a live account). The
+system is \emph{diagnosable}: the exit-asymmetry bug was found from the
+system's own logs within days, with a frozen baseline and a falsifiable
+re-measurement date. Cost control held multi-LLM operation within
+\gbp2/\gbp1/\gbp1 daily provider budgets. And the dataset itself --- 202
+closed trades as of 2026-07-19 with full decision provenance, moderation
+telemetry, research logs, and benchmark-relative alpha --- is suitable for
+further analysis, although still small and observational.
+
+\subsection{Limitations of our evidence}
+\label{sec:limitations}
+
+Practice account (no real fills, slippage, or market impact); frozen-window
+samples ($n{=}71$ / $n{=}152$) with all-time realized closes $202$ as of
+2026-07-19; single deployment, single period, one configuration
+lineage, no counterfactual control arm; and confounded interventions
+(guardrail changes, prompt changes, and market drift overlap). These
+limitations are why \S\ref{sec:claims} leans on the external evidence base ---
+and why the external base's own limitations make audited field data
+complementary rather than redundant.
+
+\section{The LLM-trading evidence landscape}
+\label{sec:claims}
+
+This is a targeted evidence review, not a systematic review. We prioritized
+forward-only or live evaluations, studies that audit temporal leakage and
+frictions, and primary regulatory sources; citations were checked through
+2026-07-18. ``Audited live alpha'' means positive net performance over a
+disclosed forward period, with costs, execution rules, and an inspectable
+record. Absence from this review is not proof that no contrary evidence exists.
+
+\subsection{Live benchmarks show inconsistent results}
+
+The most informative public evidence is the small set of experiments that gave
+LLMs real or forward-only capital with no possibility of backtest
+contamination. In Alpha Arena Season~1~\citep{nof1alphaarena}, six frontier
+models traded \$10{,}000 each of real capital in live crypto perpetuals
+(Oct--Nov 2025): GPT-5 lost 62.7\%, Gemini~2.5~Pro lost 56.7\%, Grok~4 lost
+45.3\%, and Claude Sonnet~4.5 lost 30.8\%; only Qwen3~Max ($+22.3$\%) and
+DeepSeek~V3.1 ($+4.9$\%) finished positive. The organizers' own diagnosis ---
+PnL dominated by trading costs as agents over-traded and took quick, tiny
+gains that fees erased --- resembles our \S\ref{sec:attribution}(a) finding. In
+the longer-running TradeRank Arena~\citep{traderank2026} (44 models, 6
+seasons, 2{,}527 trades), 42.6\% of model-seasons finished profitable, with
+rankings reshuffling season to season. This does not establish a no-edge base
+rate because payoffs and observations are not independent.
+DeepFund~\citep{li2025deepfund}, a live arena evaluating LLMs strictly
+on post-training-cutoff data, likewise finds no consistent professional-grade
+fund-management capability.
+
+\subsection{Backtests face material contamination risk}
+
+MarketSenseAI~2.0's widely cited 125.9\% cumulative return (versus 73.5\% for
+the index)~\citep{fatouros2025marketsenseai} is a backtest. The
+lookahead-bias literature explains why such numbers must be heavily
+discounted: LLM forecast accuracy concentrates on firm-dates plausibly
+memorized in training and collapses after the training
+cutoff~\citep{gao2025lookahead, glasserman2023lookahead}; agent frameworks
+leak outcome information through the same channel~\citep{li2025profitmirage};
+and long-horizon, broad-universe backtests erase previously reported timing
+advantages~\citep{li2026finsaber}. \citet{ye2026alphaillusion} generalize:
+reported Sharpe ratios from this literature cannot be distinguished from
+contamination, friction omission, short-sample noise, and narrative fitting.
+
+\subsection{Regulators have acted against misleading AI claims}
+
+Open-source ``vibe trading'' frameworks, read carefully, label their
+performance numbers illustrative and recommend paper
+trading~\citep{hkuds2026vibetrading}; the profit claims live in the
+social-media halo around them. The U.S.\ CFTC maintains a customer advisory
+literally titled ``AI Won't Turn Trading Bots into Money
+Machines''~\citep{cftc2024ai}. The FTC's Operation AI Comply targeted deceptive
+AI earnings claims~\citep{ftc2024aicomply}; separate FTC data report \$12.5B in
+total U.S.\ fraud losses in 2024, including \$5.7B attributed to investment
+scams~\citep{ftc2025fraud}. The SEC has also settled cases involving false or
+misleading claims about advisers' use of AI~\citep{sec2024aiwashing}.
+
+\subsection{Verdict}
+
+We found no public example meeting our stated standard for sustained, audited,
+live LLM trading alpha. Existing results mix backtests, short live windows, and
+simulations under incompatible protocols. Our deployment adds one transparent
+negative case; it does not estimate the population performance of LLM traders.
+
+\section{Cross-domain evidence}
+\label{sec:crossdomain}
+
+For context, we compare the deployment with controlled evidence from two
+non-trading domains.
+
+\paragraph{Software engineering: real value and real mirage, sometimes
+simultaneously.} A controlled experiment with GitHub Copilot on a
+well-specified greenfield task found the treated group 55.8\% faster (95\% CI
+21--89\%)~\citep{peng2023copilot}, with gains concentrated among less
+experienced developers. Yet a randomized trial with 16 experienced open-source
+maintainers on 246 real issues in repositories they knew deeply found
+developers 19\% \emph{slower} with early-2025 AI tools --- while estimating
+afterward that AI had made them 20\% faster~\citep{becker2025metr}. Self-report
+is not measurement. LLM coding value is large where tasks are well-specified
+and verification is cheap; it shrinks or inverts where deep tacit context
+dominates.
+
+\paragraph{Customer support: the cleanest positive evidence.} A staggered
+rollout across 5{,}179 support agents raised issues-resolved-per-hour by 14\%
+on average and 34\% for novice agents, with no loss of customer satisfaction
+and improved retention~\citep{brynjolfsson2023generative}. The mechanism ---
+diffusing the tacit knowledge of top performers --- is augmentation with a
+human in the loop, in a domain where errors are cheap to correct.
+
+\paragraph{Autonomous agents: account for supervision cost.} Position work on
+agentic ROI argues that usefulness depends on information quality, completion
+time, and operating cost~\citep{liu2025agenticroi}. Our deployment adds error
+review and intervention cost to that accounting.
+
+\section{A taxonomy of claim failure modes}
+\label{sec:taxonomy}
+
+\begin{description}
+\item[Backtest contamination.] Training-period leakage or omitted frictions can
+inflate apparent performance~\citep{gao2025lookahead}.
+\item[Short-window luck.] Small samples and survivor selection can amplify a
+brief winner.
+\item[Perception--reality gap.] Users may report gains that measurement does not
+confirm~\citep{becker2025metr}.
+\item[Aggregate masking.] Averages can conceal failure by regime, user, or task.
+\item[Cost-blind accounting.] Gross gains omit APIs, spreads, review, and error
+correction.
+\item[Autonomy overreach.] Unchecked decisions can turn model error into an
+irreversible outcome.
+\end{description}
+
+\section{Where LLMs genuinely add value}
+\label{sec:recommendations}
+
+The evidence supports a simple discriminator: \emph{LLMs add value in
+proportion to how cheaply their errors can be caught, and destroy value in
+proportion to how much autonomous authority they hold over irreversible
+outcomes.}
+
+\textbf{Strong evidence (adopt):} novice uplift in supported workflows;
+drafting, summarization, and synthesis under human review; structured
+extraction checkable by schema, tests, or reconciliation; research
+augmentation with surfaced citations; conversational operations over audited,
+confirm-gated actions.
+
+\textbf{Weak or negative evidence (avoid, or gate hard):} LLMs as an
+information edge in efficient markets; unsupervised long-horizon autonomy over
+irreversible actions; and expert-workflow substitution in deeply familiar
+contexts.
+
+In design terms, the lessons are the architecture rules ZenInvest already
+enforces, now evidence-backed: keep risk deterministic; make every LLM
+authority kill-switchable; measure with benchmark-relative alpha (shipped) and
+regime-stratified promotion gates (planned); freeze baselines before
+interventions; treat the audit trail as the product.
+
+\section{A checklist for evaluating AI value claims}
+\label{sec:checklist}
+
+(1) Live forward test, or backtest --- and does the evaluation window postdate
+the model's training cutoff? (2) Net of \emph{all} costs? (3) What is $n$, and
+what effect size could that $n$ detect? (4) Stratified by regime, skill, and
+task type, or an aggregate? (5) Measured, or self-reported? (6) Who audits the
+number? (7) Is there a control arm? (8) Would the claimant publish a negative
+result? (This paper is our answer to item~8.)
+
+\section{Conclusion}
+
+We built a multi-LLM trading system, ran it in a broker practice environment,
+and measured negative expectancy. Early discretionary exits, high costs, and
+unproven incremental signal value are the leading observed explanations, but
+the observational design cannot isolate their causal effects. The broader
+evidence does not yet establish sustained live trading alpha under comparable,
+auditable protocols. LLMs can nevertheless improve bounded workflows such as
+customer support and well-specified coding tasks. The practical lesson is to
+measure net value and keep independent checks around consequential actions.
+
+\paragraph{Planned revisions.} Version~2 will incorporate the pre-registered
+2026-08-08 exit-guardrail review (a before/after comparison against the frozen
+baseline), a statistical power analysis calibrating what effect sizes the
+gate thresholds can detect, and a pre-registered ablation of the multi-LLM
+debate committee at $\geq$200 closed trades.
+
+\subsubsection*{Reproducibility}
+All ZenInvest figures are reproducible from committed repository artifacts
+and documented procedures~\citep{zeninvest2026baselines}.
+
+\subsubsection*{Acknowledgments}
+Drafting and literature synthesis were assisted by LLM-based coding and
+research tools operating inside the ZenInvest repository; all claims, data,
+and conclusions were verified by the author. This work received no external
+funding. The author has no positions or commercial relationships with the
+products or benchmarks discussed.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

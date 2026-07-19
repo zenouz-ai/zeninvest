@@ -11,7 +11,15 @@ from src.data.database import get_session
 from src.data.models import TradeOutcome
 from src.utils.config import get_settings
 
-from ..schemas import NorthStarMetricsSchema, OutcomesStatsSchema, TradeOutcomeSchema, TradeTimelineSchema
+from ..schemas import (
+    BaselineReviewSchema,
+    ExitAttributionReportSchema,
+    GuardrailTelemetrySchema,
+    NorthStarMetricsSchema,
+    OutcomesStatsSchema,
+    TradeOutcomeSchema,
+    TradeTimelineSchema,
+)
 
 router = APIRouter()
 settings = get_settings()
@@ -96,6 +104,60 @@ async def get_outcomes_stats():
             best_trade_pct=round(best, 2) if best is not None else None,
             worst_trade_pct=round(worst, 2) if worst is not None else None,
         )
+    finally:
+        session.close()
+
+
+@router.get("/attribution", response_model=ExitAttributionReportSchema)
+async def get_exit_attribution(
+    window_days: int = Query(default=30, ge=7, le=365),
+):
+    """Loss attribution rollup by exit trigger and deterministic reason code."""
+    if not settings.dashboard_enabled:
+        raise HTTPException(status_code=503, detail="Dashboard is disabled")
+
+    from src.agents.reporting.loss_attribution import compute_exit_attribution
+
+    session = get_session()
+    try:
+        report = compute_exit_attribution(session, window_days=window_days)
+        return report.to_dict()
+    finally:
+        session.close()
+
+
+@router.get("/guardrails", response_model=GuardrailTelemetrySchema)
+async def get_guardrail_telemetry(
+    window_days: int = Query(default=30, ge=7, le=365),
+):
+    """Hard-exit propose/block/execute rates and BUY guardrail counters."""
+    if not settings.dashboard_enabled:
+        raise HTTPException(status_code=503, detail="Dashboard is disabled")
+
+    from src.agents.reporting.loss_attribution import compute_guardrail_telemetry
+
+    session = get_session()
+    try:
+        telemetry = compute_guardrail_telemetry(session, window_days=window_days)
+        return telemetry.to_dict()
+    finally:
+        session.close()
+
+
+@router.get("/baseline-review", response_model=BaselineReviewSchema)
+async def get_baseline_review(
+    window_days: int = Query(default=30, ge=7, le=365),
+):
+    """4-week trade-loss review progress vs frozen Jul-11 baseline (US-10.4)."""
+    if not settings.dashboard_enabled:
+        raise HTTPException(status_code=503, detail="Dashboard is disabled")
+
+    from src.agents.reporting.trade_loss_review import build_baseline_review_report
+
+    session = get_session()
+    try:
+        report = build_baseline_review_report(session, window_days=window_days)
+        return report.to_dict()
     finally:
         session.close()
 

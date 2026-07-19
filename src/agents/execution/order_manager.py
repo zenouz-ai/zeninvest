@@ -669,6 +669,8 @@ class OrderManager:
         error_message: str | None = None,
         dedup_key: str | None = None,
         warning_note: str | None = None,
+        exit_trigger_type: str | None = None,
+        deterministic_exit_reason_code: str | None = None,
     ) -> Order:
         """Log an order to the database."""
         session = get_session()
@@ -697,6 +699,8 @@ class OrderManager:
                 warning_note=warning_note,
                 error_message=error_message,
                 dedup_key=dedup_key,
+                exit_trigger_type=exit_trigger_type,
+                deterministic_exit_reason_code=deterministic_exit_reason_code,
             )
             session.add(order)
             session.commit()
@@ -940,6 +944,8 @@ class OrderManager:
         moderation_result: str | None = None,
         risk_result: str | None = None,
         quantity_override: float | None = None,
+        exit_trigger_type: str | None = None,
+        deterministic_exit_reason_code: str | None = None,
     ) -> dict[str, Any]:
         """Execute a market order with deduplication.
 
@@ -1039,6 +1045,8 @@ class OrderManager:
                     risk_result=risk_result,
                     error_message=error_msg,
                     dedup_key=pre_dedup,
+                    exit_trigger_type=exit_trigger_type,
+                    deterministic_exit_reason_code=deterministic_exit_reason_code,
                 )
                 return {
                     "status": "failed",
@@ -1079,6 +1087,8 @@ class OrderManager:
                     risk_result=risk_result,
                     error_message=error_msg,
                     dedup_key=pre_dedup,
+                    exit_trigger_type=exit_trigger_type,
+                    deterministic_exit_reason_code=deterministic_exit_reason_code,
                 )
                 return {
                     "status": "failed",
@@ -1116,6 +1126,8 @@ class OrderManager:
                     risk_result=risk_result,
                     error_message=error_msg,
                     dedup_key=pre_dedup,
+                    exit_trigger_type=exit_trigger_type,
+                    deterministic_exit_reason_code=deterministic_exit_reason_code,
                 )
                 return {
                     "status": "failed",
@@ -1252,6 +1264,8 @@ class OrderManager:
                 resubmitted_from_order_id=resubmission_source.id if resubmission_source is not None else None,
                 dedup_key=dedup_key,
                 warning_note=warning_note,
+                exit_trigger_type=exit_trigger_type,
+                deterministic_exit_reason_code=deterministic_exit_reason_code,
             )
             
             # Log order_placed event
@@ -1318,6 +1332,8 @@ class OrderManager:
             resubmitted_from_order_id=resubmission_source.id if resubmission_source is not None else None,
             dedup_key=dedup_key,
             warning_note=warning_note,
+            exit_trigger_type=exit_trigger_type,
+            deterministic_exit_reason_code=deterministic_exit_reason_code,
         )
 
         try:

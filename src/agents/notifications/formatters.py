@@ -42,6 +42,8 @@ def _render_slack(event: NotificationEvent, *, slack_max_chars: int) -> list[Not
         body = _slack_execution_quality_alert(event.payload, prefix=prefix)
     elif event.event_type == "learning_alert":
         body = _slack_learning_alert(event.payload, prefix=prefix)
+    elif event.event_type == "guardrail_summary":
+        body = _slack_guardrail_summary(event.payload, prefix=prefix)
     else:
         body = _fallback_body(event)
 
@@ -88,6 +90,7 @@ def _title_for_event(event: NotificationEvent) -> str:
         "trade_without_stop": "Trade Without Stop-Loss",
         "execution_quality_alert": "Execution Quality Alert",
         "learning_alert": "Learning Shadow Alert",
+        "guardrail_summary": "Guardrail Summary",
     }
     return mapping.get(event.event_type, event.event_type)
 
@@ -542,6 +545,22 @@ def _slack_learning_alert(payload: dict[str, Any], *, prefix: str) -> str:
     )
 
 
+def _slack_guardrail_summary(payload: dict[str, Any], *, prefix: str) -> str:
+    by_code = payload.get("by_code") or {}
+    top_codes = ", ".join(f"{k}={v}" for k, v in sorted(by_code.items(), key=lambda x: -int(x[1]))[:5])
+    return (
+        f"{prefix} [GUARDRAILS]\n"
+        f"Cycle: {payload.get('cycle_id', 'N/A')}\n"
+        f"Hard exit blocked: {payload.get('hard_exit_blocked', 0)} "
+        f"(proposed {payload.get('hard_exit_proposed', 0)})\n"
+        f"KPI throttle active: {payload.get('kpi_throttle_active', False)}\n"
+        f"BUY blocks — post-loss: {payload.get('buy_blocked_by_post_loss', 0)}, "
+        f"substrategy: {payload.get('buy_blocked_by_substrategy', 0)}, "
+        f"KPI: {payload.get('buy_blocked_by_kpi', 0)}\n"
+        f"Top codes: {top_codes or 'none'}"
+    )
+
+
 def _email_execution_quality_alert(payload: dict[str, Any], *, prefix: str) -> str:
     return (
         f"{prefix} Execution Quality Alert\n"
@@ -712,8 +731,18 @@ def _human_reason(reason_code: Any, *, fallback: Any = "", context: dict[str, An
         return "Held instead of reducing because only 50% trims are allowed"
     if code == "sell_guardrail_below_profit_floor":
         return "Held instead of selling because unrealized profit has not reached the sell threshold"
+    if code == "sell_guardrail_hard_exit_too_early":
+        return "Held instead of hard_exit because the loss is shallow or the minimum holding window has not elapsed"
+    if code == "sell_guardrail_hard_exit_min_hold":
+        return "Held instead of hard_exit because the 24-hour minimum hold has not elapsed"
     if code == "sell_guardrail_invalid_trigger":
         return "Held instead of selling because there was no valid hard-exit or gain-realization trigger"
+    if code == "kpi_throttle_buy_blocked":
+        return "New BUY deferred because rolling loss-rate KPIs exceeded the throttle threshold"
+    if code == "post_loss_buy_cooldown":
+        return "New BUY deferred because the ticker recently closed at a loss within the cooldown window"
+    if code == "substrategy_alignment_blocked":
+        return "New BUY deferred because momentum and factor sub-strategy signals were not aligned"
     if code == "take_profit_full_sell":
         return "Profit-lock policy triggered a full SELL after the target profit threshold was reached"
     if code == "small_position_cleanup":

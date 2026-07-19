@@ -172,8 +172,16 @@ def _make_engine():
 
 
 def _synth(eng):
+    momentum_signal = SimpleNamespace(
+        ticker="AAPL_US_EQ", score=1.0, action="BUY", reasoning="ok"
+    )
     return eng.synthesize_with_claude(
-        sub_strategy_results={"momentum": [], "mean_reversion": [], "factor": [], "top_factor": []},
+        sub_strategy_results={
+            "momentum": [momentum_signal],
+            "mean_reversion": [],
+            "factor": [],
+            "top_factor": [],
+        },
         portfolio_state="Cash 5000",
         market_regime="BULL",
         analyst_data="",

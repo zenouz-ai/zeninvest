@@ -479,6 +479,24 @@ def _run_weekly_report() -> None:
     run_timed_job("weekly_report", "weekly_report", _impl)
 
 
+def _run_trade_loss_baseline_snapshot() -> None:
+    """Weekly trade-loss baseline checklist snapshot (US-10.4)."""
+    from src.utils.timed_job import run_timed_job
+
+    def _impl() -> dict[str, Any]:
+        from src.agents.reporting.trade_loss_review import write_baseline_snapshot
+        from src.data.database import get_session
+
+        session = get_session()
+        try:
+            path = write_baseline_snapshot(session, window_days=30)
+            return {"snapshot_path": str(path)}
+        finally:
+            session.close()
+
+    run_timed_job("trade_loss_baseline_snapshot", "trade_loss_baseline_snapshot", _impl)
+
+
 def _run_learning_export() -> None:
     """Weekly learning dataset export (audit + build + memory JSONL)."""
     from src.utils.timed_job import run_timed_job
@@ -671,6 +689,20 @@ def create_scheduler() -> BlockingScheduler:
         misfire_grace_time=3600,
         max_instances=1,
     )
+
+    if getattr(settings, "trade_loss_review_snapshot_enabled", False):
+        scheduler.add_job(
+            _run_trade_loss_baseline_snapshot,
+            "cron",
+            day_of_week="sun",
+            hour=22,
+            minute=30,
+            id="trade_loss_baseline_snapshot",
+            replace_existing=True,
+            misfire_grace_time=3600,
+            max_instances=1,
+        )
+        logger.info("Registered trade_loss_baseline_snapshot job (Sun 22:30 UTC)")
 
     # Instrument refresh: Sunday 12:00 UTC
     scheduler.add_job(

@@ -897,6 +897,54 @@ export interface NorthStarMetrics {
   thresholds: Record<string, number>
 }
 
+export interface ExitAttributionRow {
+  exit_trigger_type: string
+  deterministic_exit_reason_code: string
+  trade_count: number
+  loss_count: number
+  win_count: number
+  total_pnl_gbp: number
+  avg_pnl_pct: number | null
+  avg_holding_days: number | null
+}
+
+export interface ExitAttributionReport {
+  window_days: number
+  total_trades: number
+  total_losses: number
+  total_pnl_gbp: number
+  rows: ExitAttributionRow[]
+}
+
+export interface GuardrailTelemetry {
+  window_days: number
+  hard_exit_proposed: number
+  hard_exit_blocked: number
+  hard_exit_executed: number
+  hard_exit_approval_rate: number | null
+  blocked_by_code: Record<string, number>
+  kpi_throttle_cycles: number
+  buy_blocked_by_kpi: number
+  buy_blocked_by_post_loss: number
+  buy_blocked_by_substrategy: number
+}
+
+export interface BaselineChecklistItem {
+  metric: string
+  baseline: unknown
+  current: unknown
+  target: unknown
+  pass: boolean
+}
+
+export interface BaselineReviewReport {
+  baseline: Record<string, unknown>
+  current: Record<string, unknown>
+  checklist: BaselineChecklistItem[]
+  checklist_pass_count: number
+  checklist_total: number
+}
+
 export interface LearningEntryAdvisory {
   days: number
   total_buy_scores: number
@@ -940,6 +988,18 @@ export const outcomesApi = {
   },
   getNorthStar: async (windowDays = 90): Promise<NorthStarMetrics> => {
     const response = await api.get('/api/outcomes/north-star', { params: { window_days: windowDays } })
+    return response.data
+  },
+  getAttribution: async (windowDays = 30): Promise<ExitAttributionReport> => {
+    const response = await api.get('/api/outcomes/attribution', { params: { window_days: windowDays } })
+    return response.data
+  },
+  getGuardrails: async (windowDays = 30): Promise<GuardrailTelemetry> => {
+    const response = await api.get('/api/outcomes/guardrails', { params: { window_days: windowDays } })
+    return response.data
+  },
+  getBaselineReview: async (windowDays = 30): Promise<BaselineReviewReport> => {
+    const response = await api.get('/api/outcomes/baseline-review', { params: { window_days: windowDays } })
     return response.data
   },
   getTimeline: async (outcomeId: number): Promise<TradeTimeline> => {

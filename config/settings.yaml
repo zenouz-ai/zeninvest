@@ -5,6 +5,12 @@ trading:
   min_reduce_pct_of_position: 25  # Skip REDUCE below this % of position
   reduce_tiers_pct: [50]  # REDUCE is intentionally rare: only 50% trims are allowed
   sell_min_profit_pct: 10  # Ordinary autonomous SELL requires at least this unrealized gain unless hard-exit
+  sell_min_profit_long_hold_days: 15  # After this many days held, use the reduced profit floor below
+  sell_min_profit_long_hold_pct: 7  # Reduced gain_realization floor for long-held winners (pace-aligned exits)
+  hard_exit_min_loss_pct: -8  # Strategy hard_exit blocked above this loss unless min hold met
+  hard_exit_min_hold_days: null  # null => inherit stagnation_min_days (12)
+  hard_exit_min_hold_hours: 24  # Block hard_exit below this hold unless loss reaches hard_exit_deep_loss_pct
+  hard_exit_deep_loss_pct: -12  # Bypass min-hold when loss reaches this (aligns with default stop)
   reduce_25_min_profit_pct: 25  # REDUCE 25% only when unrealized gain reaches this threshold
   reduce_50_min_profit_pct: 40  # REDUCE 50% only when unrealized gain reaches this threshold
   buy_whole_shares_preferred: true  # Prefer integer-share autonomous buys
@@ -21,7 +27,15 @@ trading:
   stagnation_grace_pnl_pct: null  # Optional absolute pnl_pct grace (used when stagnation_grace_by_pace is false)
   slow_bleed_exit_enabled: true  # Exit slow losers when gain/day < stall floor before hard stop
   slow_bleed_min_days: 10  # Minimum hold before slow-bleed evaluation
-  pace_aware_sell_enabled: false  # Allow gain_realization SELL below sell_min_profit_pct when pace >= winner threshold
+  pace_aware_sell_enabled: true  # Allow gain_realization SELL below sell_min_profit_pct when pace >= winner threshold
+  kpi_throttle_enabled: true  # Raise BUY conviction floor when north-star big_loser_rate breaches threshold
+  kpi_throttle_window_days: 30  # Rolling window for KPI throttle evaluation
+  kpi_throttle_big_loser_rate_max: 0.40  # Throttle new BUYs when big_loser_rate exceeds this (interim target headroom)
+  kpi_throttle_min_conviction: 80  # Elevated min conviction for new BUYs while throttle is active
+  trade_loss_review_snapshot_enabled: true  # Weekly §6 checklist snapshot (US-10.4)
+  post_loss_buy_cooldown_enabled: true  # Block re-BUY on same ticker for N hours after a losing close
+  post_loss_buy_cooldown_hours: 72
+  post_loss_min_loss_pct: 0  # Any realized loss below this pnl_pct triggers cooldown (0 = any loss)
   base_url: https://demo.trading212.com/api/v0
   cycle_frequency: intraday  # standard = 2 fixed UTC cycles; intraday = 3 DST-aware market-session cycles
   schedule_mode: market_session  # market_session = America/New_York-local cycle times; fixed_utc = legacy UTC cron
@@ -82,6 +96,11 @@ strategy:
   actionable_reasoning_max_sentences: 2
   sub_strategy_full_reasoning_top_n: 15  # Full sub-strategy reasoning for top-N by score
   sub_strategy_compress_score_below: 40    # Below this score: ticker+action+score only
+  buy_substrategy_alignment_enabled: true  # Require momentum + factor alignment for new BUYs
+  buy_alignment_require_momentum_buy: true  # momentum.action must be BUY
+  buy_alignment_momentum_min_score: 75
+  buy_alignment_factor_min_composite: 55
+  buy_alignment_require_top_factor: false  # When true, ticker must appear in top_factor list
 
 moderation:
   require_consensus: true
@@ -271,6 +290,8 @@ notifications:
     trade_without_stop: ["slack", "email"]
     execution_quality_alert: ["slack"]
     learning_alert: ["slack", "email"]
+    guardrail_summary: ["slack"]
+  guardrail_alerts_enabled: true  # Slack digest when guardrail_summary shows blocks (US-10.4)
   timeout_seconds: 5
   max_retries: 2
   dedup_window_seconds: 300
@@ -353,3 +374,4 @@ learning:
   alerts_enabled: true
   alerts_shadow_disagreement_threshold: 0.5
   alerts_min_shadow_scores: 20
+  compute_alpha_enabled: true  # Per-trade alpha_pct on trade_outcomes (US-11.1)

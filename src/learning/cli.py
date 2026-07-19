@@ -119,6 +119,10 @@ def _parse_args() -> argparse.Namespace:
 
     sub.add_parser("shadow-outcome-join", help="Mature shadow scores with trade outcomes")
 
+    p_alpha = sub.add_parser("alpha-backfill", help="Backfill trade_outcomes.alpha_pct from benchmark returns")
+    p_alpha.add_argument("--dry-run", action="store_true", help="Compute without committing")
+    p_alpha.add_argument("--limit", type=int, default=None, help="Max outcomes to process")
+
     return parser.parse_args()
 
 
@@ -244,6 +248,19 @@ def _run_shadow_outcome_join() -> int:
     result = join_shadow_outcomes()
     print(json.dumps(result, indent=2))
     return 1 if result.get("status") == "failed" else 0
+
+
+def _run_alpha_backfill(*, dry_run: bool, limit: int | None) -> int:
+    from src.data.database import get_session
+    from src.learning.evaluation.alpha_calculator import backfill_trade_outcome_alpha
+
+    session = get_session()
+    try:
+        summary = backfill_trade_outcome_alpha(session, dry_run=dry_run, limit=limit)
+    finally:
+        session.close()
+    print(json.dumps(summary, indent=2))
+    return 0 if int(summary.get("errors") or 0) == 0 else 1
 
 
 def _run_sync_embeddings() -> int:
@@ -667,6 +684,8 @@ def main() -> int:
             return _run_gates_check(args.run_id)
     if args.command == "shadow-outcome-join":
         return _run_shadow_outcome_join()
+    if args.command == "alpha-backfill":
+        return _run_alpha_backfill(dry_run=args.dry_run, limit=args.limit)
     return 1
 
 

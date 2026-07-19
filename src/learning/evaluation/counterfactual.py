@@ -426,6 +426,57 @@ def _attach_memory_signals(df: pd.DataFrame, project_root: Path, k: int = 5) -> 
     return out
 
 
+def _attach_trade_alpha(df: pd.DataFrame) -> pd.DataFrame:
+    """Join per-trade alpha_pct from trade_outcomes when parquet lacks it."""
+    out = df.copy()
+    if "alpha_pct" in out.columns and out["alpha_pct"].notna().any():
+        return out
+
+    if "trade_sell_timestamp" not in out.columns or "ticker" not in out.columns:
+        out["alpha_pct"] = pd.NA
+        return out
+
+    from src.data.database import get_session
+    from src.data.models import TradeOutcome
+
+    session = get_session()
+    try:
+        rows = (
+            session.query(
+                TradeOutcome.ticker,
+                TradeOutcome.sell_timestamp,
+                TradeOutcome.alpha_pct,
+            )
+            .filter(TradeOutcome.alpha_pct.isnot(None))
+            .all()
+        )
+    finally:
+        session.close()
+
+    if not rows:
+        out["alpha_pct"] = pd.NA
+        return out
+
+    lookup: dict[tuple[str, str], float] = {}
+    for ticker, sell_ts, alpha in rows:
+        if sell_ts is None or alpha is None:
+            continue
+        key = (str(ticker).upper(), str(sell_ts)[:19])
+        lookup[key] = float(alpha)
+
+    alphas: list[Any] = []
+    for _, row in out.iterrows():
+        ticker = str(row.get("ticker") or "").upper()
+        sell_ts = row.get("trade_sell_timestamp")
+        if sell_ts is None or pd.isna(sell_ts):
+            alphas.append(pd.NA)
+            continue
+        key = (ticker, str(sell_ts)[:19])
+        alphas.append(lookup.get(key, pd.NA))
+    out["alpha_pct"] = alphas
+    return out
+
+
 def _policy_metrics(
     df: pd.DataFrame,
     policy_id: PolicyId,
@@ -476,6 +527,11 @@ def _policy_metrics(
         "veto_count": int(vetoed),
         "low_confidence": realized_mask.sum() < 200,
     }
+
+    if "alpha_pct" in df.columns and realized_mask.any():
+        alpha_series = pd.to_numeric(df.loc[realized_mask, "alpha_pct"], errors="coerce")
+        if alpha_series.notna().any():
+            metrics["mean_alpha_pct"] = float(alpha_series.dropna().mean())
 
     if policy_id == PolicyId.CHALLENGER_MEMORY and "_memory_bad_frac" in df.columns:
         valid = df["_memory_bad_frac"].dropna()
@@ -538,6 +594,7 @@ def run_counterfactual_evaluation(
     df = _attach_gbm_probs(df, root)
     df = _attach_calibrator(df, root)
     df = _attach_memory_signals(df, root)
+    df = _attach_trade_alpha(df)
 
     policy_metrics: dict[str, dict[str, Any]] = {}
     recommenders: dict[PolicyId, pd.Series] = {}

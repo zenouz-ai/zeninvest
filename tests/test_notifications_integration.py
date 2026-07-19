@@ -219,6 +219,9 @@ def test_orchestrator_emits_summary_without_pre_execution_instruction(monkeypatc
             "top_factor": [],
             "factor": [],
         },
+        _canonical_ranked_tickers=lambda sub_results, limit=None, ticker_filter=None: [],
+
+        evaluate_buy_alignment=lambda ticker, sub_results: (True, ""),
         synthesize_with_claude=lambda **kwargs: {"decisions": [decision], "market_assessment": ""},
     )
 
@@ -465,6 +468,9 @@ def test_run_cycle_skips_small_buy_when_minimum_order_has_no_cash(
             "top_factor": [],
             "factor": [],
         },
+        _canonical_ranked_tickers=lambda sub_results, limit=None, ticker_filter=None: [],
+
+        evaluate_buy_alignment=lambda ticker, sub_results: (True, ""),
         synthesize_with_claude=lambda **kwargs: {"decisions": [decision], "market_assessment": ""},
     )
 
@@ -874,6 +880,9 @@ def test_run_cycle_cleanup_sell_skips_strategy_and_uses_live_quantity(monkeypatc
             "top_factor": [],
             "factor": [],
         },
+        _canonical_ranked_tickers=lambda sub_results, limit=None, ticker_filter=None: [],
+
+        evaluate_buy_alignment=lambda ticker, sub_results: (True, ""),
         synthesize_with_claude=lambda **kwargs: {"decisions": [], "market_assessment": ""},
     )
 
@@ -964,6 +973,9 @@ def test_scheduled_cycle_marks_live_off_hours_warning(monkeypatch) -> None:
     )
     orchestrator.strategy_engine = SimpleNamespace(
         run_sub_strategies=lambda *args, **kwargs: {"momentum": [], "mean_reversion": [], "top_factor": [], "factor": []},
+        _canonical_ranked_tickers=lambda sub_results, limit=None, ticker_filter=None: [],
+
+        evaluate_buy_alignment=lambda ticker, sub_results: (True, ""),
         synthesize_with_claude=lambda **kwargs: {"market_assessment": "off-hours", "decisions": []},
         apply_risk_parity_metadata=lambda *args, **kwargs: None,
     )
@@ -1373,6 +1385,9 @@ def test_orchestrator_continues_when_moderation_modifications_is_string(monkeypa
             "top_factor": [],
             "factor": [],
         },
+        _canonical_ranked_tickers=lambda sub_results, limit=None, ticker_filter=None: [],
+
+        evaluate_buy_alignment=lambda ticker, sub_results: (True, ""),
         synthesize_with_claude=lambda **kwargs: {"decisions": [decision], "market_assessment": ""},
     )
 

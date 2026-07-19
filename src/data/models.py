@@ -146,6 +146,8 @@ class Order(Base):
     error_message = Column(Text, nullable=True)
     journal_path = Column(String(500), nullable=True)
     dedup_key = Column(String(200), nullable=True, index=True)
+    exit_trigger_type = Column(String(50), nullable=True)
+    deterministic_exit_reason_code = Column(String(80), nullable=True)
 
 
 class StrategyDecision(Base):
@@ -572,6 +574,8 @@ class TradeOutcome(Base):
     sell_value_gbp = Column(Float, nullable=False)
     pnl_gbp = Column(Float, nullable=False)
     pnl_pct = Column(Float, nullable=False)
+    alpha_pct = Column(Float, nullable=True)
+    benchmark_return_pct = Column(Float, nullable=True)
     conviction = Column(Integer, nullable=True)
     strategy = Column(String(50), nullable=True)
     moderation_result = Column(String(20), nullable=True)
