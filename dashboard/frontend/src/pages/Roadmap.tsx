@@ -522,7 +522,7 @@ function MilestoneDetailCard({ milestone }: { milestone: Milestone }) {
           </div>
         </div>
 
-        <div className="min-w-[12rem] rounded-2xl border border-terminal-border/70 bg-terminal-bg/45 p-3 text-sm text-terminal-text-dim">
+        <div className="mt-4 min-w-0 w-full rounded-2xl border border-terminal-border/70 bg-terminal-bg/45 p-3 text-sm text-terminal-text-dim md:mt-0 md:min-w-[12rem] md:w-auto">
           <div className="flex items-center justify-between gap-3">
             <span>Window</span>
             <span className="font-medium text-terminal-text">{windowLabel}</span>

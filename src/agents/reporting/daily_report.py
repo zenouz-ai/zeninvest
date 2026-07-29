@@ -115,13 +115,17 @@ def _build_daily_md(
     lines.append("## Portfolio Summary")
     lines.append("")
     if snapshot:
-        lines.append(f"- **Total Value:** \u00a3{snapshot.get('total_value', 0):,.2f}")
-        lines.append(f"- **Cash:** \u00a3{snapshot.get('cash', 0):,.2f}")
-        lines.append(f"- **Invested:** \u00a3{snapshot.get('invested', 0):,.2f}")
-        lines.append(f"- **Positions:** {snapshot.get('num_positions', 0)}")
-        lines.append(f"- **P&L:** {snapshot.get('pnl_pct', 0):+.2f}%")
+        total_value = snapshot.get("total_value") or 0
+        cash = snapshot.get("cash") or 0
+        invested = snapshot.get("invested") or 0
+        pnl_pct = snapshot.get("pnl_pct") or 0
+        lines.append(f"- **Total Value:** \u00a3{total_value:,.2f}")
+        lines.append(f"- **Cash:** \u00a3{cash:,.2f}")
+        lines.append(f"- **Invested:** \u00a3{invested:,.2f}")
+        lines.append(f"- **Positions:** {snapshot.get('num_positions') or 0}")
+        lines.append(f"- **P&L:** {pnl_pct:+.2f}%")
         if snapshot.get("alpha_pct") is not None:
-            lines.append(f"- **Alpha vs S&P 500:** {snapshot.get('alpha_pct', 0):+.2f}%")
+            lines.append(f"- **Alpha vs S&P 500:** {snapshot['alpha_pct']:+.2f}%")
         lines.append(f"- **System State:** {snapshot.get('state', 'N/A')}")
     else:
         lines.append("*No snapshot available*")
@@ -135,10 +139,16 @@ def _build_daily_md(
         lines.append("|------|--------|--------|-----|-------|-------|----------|--------|")
         for t in trades:
             ts = t["timestamp"].strftime("%H:%M") if t.get("timestamp") else "N/A"
+            qty = t.get("quantity")
+            price = t.get("price")
+            value = t.get("value_gbp")
+            qty_s = f"{abs(qty):.2f}" if qty is not None else "N/A"
+            price_s = f"{price:.2f}" if price is not None else "N/A"
+            value_s = f"\u00a3{value:,.2f}" if value is not None else "N/A"
             lines.append(
                 f"| {ts} | {t['action']} | {t['ticker']} | "
-                f"{abs(t.get('quantity', 0)):.2f} | {t.get('price', 0):.2f} | "
-                f"\u00a3{t.get('value_gbp', 0):,.2f} | {t.get('strategy', 'N/A')} | "
+                f"{qty_s} | {price_s} | "
+                f"{value_s} | {t.get('strategy', 'N/A')} | "
                 f"{t['status']} |"
             )
     else:

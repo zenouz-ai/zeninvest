@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from src.learning.models.gbm import leaking_feature_columns
 from src.learning.registry import active_dataset_version, resolve_champion_run
 from src.utils.logger import get_logger
 
@@ -47,7 +48,16 @@ def latest_gbm_artifact(
             return None, None, list(DEFAULT_CLASSES)
         metrics = json.loads(metrics_path.read_text())
         gbm = metrics.get("gbm") or {}
-        return row.run_id, gbm.get("feature_columns"), gbm.get("classes") or list(DEFAULT_CLASSES)
+        feature_columns = gbm.get("feature_columns")
+        leaked = leaking_feature_columns(feature_columns or [])
+        if leaked:
+            logger.warning(
+                "Ignoring unsafe GBM artifact %s with post-outcome features: %s",
+                row.run_id,
+                sorted(leaked),
+            )
+            return None, None, list(DEFAULT_CLASSES)
+        return row.run_id, feature_columns, gbm.get("classes") or list(DEFAULT_CLASSES)
     finally:
         session.close()
 
@@ -97,12 +107,15 @@ def predict_gbm_probs(
         conv = float(series.get("conviction", conviction_fallback) or conviction_fallback)
         return heuristic_probs(conv)
 
-    available = [c for c in feature_cols if c in series.index]
-    if not available:
+    if not any(c in series.index for c in feature_cols):
         conv = float(series.get("conviction", conviction_fallback) or conviction_fallback)
         return heuristic_probs(conv)
 
-    X = pd.DataFrame([{c: float(pd.to_numeric(series.get(c), errors="coerce") or 0.0) for c in available}])
+    values: dict[str, float] = {}
+    for col in feature_cols:
+        value = pd.to_numeric(series.get(col), errors="coerce")
+        values[col] = float(value) if pd.notna(value) else 0.0
+    X = pd.DataFrame([values], columns=feature_cols)
     prob_sum = None
     for path in boosters:
         model = lgb.Booster(model_file=str(path))

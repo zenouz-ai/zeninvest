@@ -179,8 +179,8 @@ function DashboardShell() {
   const homePath = authenticated ? '/dashboard' : '/'
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-terminal-bg">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+    <div className="relative min-h-screen overflow-x-hidden bg-terminal-bg">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute left-[-10rem] top-[-9rem] h-[24rem] w-[24rem] rounded-full bg-violet/14 blur-3xl" />
         <div className="absolute right-[-8rem] top-28 h-[22rem] w-[22rem] rounded-full bg-cyan/10 blur-3xl" />
         <div className="absolute bottom-[-10rem] left-1/3 h-[24rem] w-[24rem] rounded-full bg-emerald/8 blur-3xl" />
@@ -193,25 +193,26 @@ function DashboardShell() {
         />
       </div>
 
-      <div className="relative z-10">
+      <div className="relative z-10 min-w-0">
       <nav
         className="sticky top-0 z-40 border-b border-terminal-border-strong"
         style={{
           background: 'rgba(6, 6, 10, 0.80)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
+          paddingTop: 'env(safe-area-inset-top)',
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-14">
-            <div className="flex items-center gap-6">
+          <div className="flex justify-between h-14 min-w-0">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-6">
               <Link
                 to={homePath}
-                className="flex items-center gap-2.5 py-2 text-xl font-semibold focus:outline-none focus:ring-2 focus:ring-cyan/40 focus:ring-offset-2 focus:ring-offset-transparent rounded-xs"
+                className="flex min-w-0 items-center gap-2 py-2 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-cyan/40 focus:ring-offset-2 focus:ring-offset-transparent rounded-xs sm:gap-2.5 sm:text-xl"
               >
-                <img src="/logo.svg" alt="ZENOUZ.ai" className="h-6 w-6" />
-                <span className="text-white tracking-wide font-heading font-semibold">ZENOUZ</span>
-                <span className="brand-gradient-text font-body font-normal">.ai</span>
+                <img src="/logo.svg" alt="" className="h-7 w-7 flex-shrink-0 sm:h-6 sm:w-6" />
+                <span className="truncate text-white tracking-wide font-heading font-semibold">ZENOUZ</span>
+                <span className="brand-gradient-text font-body font-normal flex-shrink-0">.ai</span>
               </Link>
               <div className="hidden sm:flex sm:items-center sm:gap-1">
                 {primaryNavItems.map((item) => (
@@ -308,7 +309,7 @@ function DashboardShell() {
 
       {authenticated && <AlertBanner sseDisconnectedAlert={sseDisconnectedAlert} />}
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto min-w-0 px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<PublicOverview />} />

@@ -30,6 +30,8 @@ def _build_decisions(n: int = 20) -> pd.DataFrame:
                 "label_3class": "big_winner" if ret > 0 else "big_loser" if ret < 0 else "neutral",
                 "ret_30d": ret,
                 "realized_pnl_pct": ret * 1.1 if i % 5 == 0 else None,
+                "trade_pnl_gbp": ret * 10,
+                "barrier_days_to_touch": abs(ret),
             }
         )
     return pd.DataFrame(rows)
@@ -60,6 +62,16 @@ def test_env_constructs_offline_dataset() -> None:
     assert ACTIONS[first] == "buy_full"
     second = behaviour_action_from_row(df.iloc[1])
     assert ACTIONS[second] == "queue"
+
+
+def test_env_auto_features_exclude_all_forward_and_realized_labels() -> None:
+    from src.learning.rl.env import DecisionReplayEnv
+
+    env = DecisionReplayEnv(_build_decisions())
+
+    assert "conviction" in env.feature_columns
+    assert "trade_pnl_gbp" not in env.feature_columns
+    assert "barrier_days_to_touch" not in env.feature_columns
 
 
 def test_env_reward_uses_realized_when_present() -> None:

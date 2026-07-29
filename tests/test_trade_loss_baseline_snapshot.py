@@ -43,6 +43,15 @@ def test_load_baseline_fixture() -> None:
     assert "targets_4w" in baseline
 
 
+def test_load_baseline_fixture_missing(tmp_path) -> None:
+    missing = tmp_path / "missing_baseline.json"
+    try:
+        load_baseline_fixture(missing)
+        raise AssertionError("expected FileNotFoundError")
+    except FileNotFoundError as exc:
+        assert "missing_baseline.json" in str(exc)
+
+
 def test_build_checklist_pass_fail() -> None:
     baseline = load_baseline_fixture()
     current = {

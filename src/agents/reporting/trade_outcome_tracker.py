@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from src.agents.execution.order_wallet import effective_filled_shares, fifo_wallet_slice, wallet_value_gbp
@@ -74,6 +75,14 @@ def recompute_trade_outcomes(session: Session | None = None) -> int:
         session = get_session()
     updated = 0
     try:
+        prior_alpha: dict[Any, dict[str, Any]] = {
+            row.sell_order_id: {
+                "buy_timestamp": row.buy_timestamp,
+                "sell_timestamp": row.sell_timestamp,
+                "benchmark_return_pct": row.benchmark_return_pct,
+            }
+            for row in session.query(TradeOutcome).all()
+        }
         session.query(TradeOutcome).delete()
         sell_orders = (
             realized_exit_orders_query(session)
@@ -83,6 +92,23 @@ def recompute_trade_outcomes(session: Session | None = None) -> int:
         for sell_order in sell_orders:
             outcome = _match_sell_to_buys(session, sell_order)
             if outcome:
+                previous = prior_alpha.get(outcome.sell_order_id)
+                if (
+                    previous
+                    and _same_instant(previous["buy_timestamp"], outcome.buy_timestamp)
+                    and _same_instant(previous["sell_timestamp"], outcome.sell_timestamp)
+                    and previous["benchmark_return_pct"] is not None
+                ):
+                    # Benchmark return depends only on the holding window.  Keep
+                    # it across wallet/P&L rebuilds and derive alpha from the new
+                    # wallet-truth P&L instead of silently erasing both fields.
+                    benchmark = float(previous["benchmark_return_pct"])
+                    setattr(outcome, "benchmark_return_pct", benchmark)
+                    setattr(
+                        outcome,
+                        "alpha_pct",
+                        round(float(outcome.pnl_pct or 0.0) - benchmark, 4),
+                    )
                 session.add(outcome)
                 updated += 1
         session.commit()
@@ -94,6 +120,13 @@ def recompute_trade_outcomes(session: Session | None = None) -> int:
     finally:
         if own_session:
             session.close()
+
+
+def _same_instant(left: Any, right: Any) -> bool:
+    """Compare possibly-naive ORM timestamps as UTC instants."""
+    left_utc = ensure_utc_datetime(left)
+    right_utc = ensure_utc_datetime(right)
+    return left_utc is not None and right_utc is not None and left_utc == right_utc
 
 
 def _match_sell_to_buys(session: Session, sell_order: Order) -> TradeOutcome | None:
@@ -114,35 +147,62 @@ def _match_sell_to_buys(session: Session, sell_order: Order) -> TradeOutcome | N
         return None
     sell_cutoff = sell_ts_utc.replace(tzinfo=None)
 
-    buys = (
+    # Reconstruct the open FIFO lots immediately before this exit.  Looking at
+    # every historical BUY independently is incorrect after the first SELL: it
+    # reuses quantities that earlier exits already consumed and can link a new
+    # trade back to a long-closed entry.
+    prior_orders = (
         session.query(Order)
         .filter(
             Order.ticker == ticker,
-            Order.action == "BUY",
+            Order.action.in_(["BUY", "SELL", "REDUCE"]),
             Order.status == REALIZED_ORDER_STATUS,
-            Order.timestamp < sell_cutoff,
+            or_(
+                Order.timestamp < sell_cutoff,
+                and_(Order.timestamp == sell_cutoff, Order.id < sell_order.id),
+            ),
         )
-        .order_by(Order.timestamp.asc())
+        .order_by(Order.timestamp.asc(), Order.id.asc())
         .all()
     )
+
+    open_lots: list[list[Any]] = []
+    for prior in prior_orders:
+        prior_qty = effective_filled_shares(prior)
+        if prior_qty <= 0:
+            prior_qty = abs(float(prior.quantity or 0))
+        if prior_qty <= 0:
+            continue
+        if str(prior.action or "").upper() == "BUY":
+            open_lots.append([prior, prior_qty])
+            continue
+
+        consumed = prior_qty
+        for lot in open_lots:
+            if consumed <= 0:
+                break
+            available = float(lot[1])
+            take = min(consumed, available)
+            lot[1] = available - take
+            consumed -= take
 
     remaining = sell_qty
     buy_value_total = 0.0
     first_buy: Order | None = None
     first_buy_ts = None
 
-    for buy in buys:
+    for buy, available_qty in open_lots:
         if remaining <= 0:
             break
-        buy_qty = effective_filled_shares(buy)
-        if buy_qty <= 0:
-            buy_qty = float(buy.quantity or 0)
-        if buy_qty <= 0:
+        if available_qty <= 0:
             continue
         if first_buy is None:
             first_buy = buy
             first_buy_ts = buy.timestamp
-        take = min(remaining, buy_qty)
+        buy_qty = effective_filled_shares(buy)
+        if buy_qty <= 0:
+            buy_qty = abs(float(buy.quantity or 0))
+        take = min(remaining, float(available_qty))
         slice_wallet = fifo_wallet_slice(buy, take)
         if slice_wallet is None:
             buy_wallet = wallet_value_gbp(buy) or float(buy.value_gbp or 0)

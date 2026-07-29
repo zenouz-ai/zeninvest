@@ -142,3 +142,99 @@ def test_promotion_gates_low_sample_not_ready(eval_sandbox) -> None:
     assert gates.tiers[0].passed is True
     assert gates.promotion_ready is False
     assert "Not promotion-ready" in gates.summary or "Continue shadow" in gates.summary
+
+
+def test_realized_trade_metrics_count_each_outcome_once(eval_sandbox) -> None:
+    buy_ts = datetime(2026, 4, 10, 14, 5, tzinfo=timezone.utc)
+    sell_ts = datetime(2026, 4, 20, 14, 5, tzinfo=timezone.utc)
+    rows = [
+        {
+            "cycle_id": "old-thesis",
+            "ticker": "DUP_US_EQ",
+            "decision_ts": datetime(2026, 4, 1, tzinfo=timezone.utc),
+            "action": "BUY",
+            "conviction": 70,
+            "label_3class": "big_loser",
+            "actually_traded": True,
+            "trade_buy_timestamp": buy_ts,
+            "trade_sell_timestamp": sell_ts,
+            "trade_pnl_gbp": -10.0,
+            "realized_pnl_pct": -2.0,
+        },
+        {
+            "cycle_id": "entry-thesis",
+            "ticker": "DUP_US_EQ",
+            "decision_ts": buy_ts - pd.Timedelta(minutes=2),
+            "action": "BUY",
+            "conviction": 80,
+            "label_3class": "big_loser",
+            "actually_traded": True,
+            "trade_buy_timestamp": buy_ts,
+            "trade_sell_timestamp": sell_ts,
+            "trade_pnl_gbp": -10.0,
+            "realized_pnl_pct": -2.0,
+        },
+        {
+            "cycle_id": "second-trade",
+            "ticker": "WIN_US_EQ",
+            "decision_ts": datetime(2026, 4, 12, tzinfo=timezone.utc),
+            "action": "BUY",
+            "conviction": 85,
+            "label_3class": "big_winner",
+            "actually_traded": True,
+            "trade_outcome_id": 22,
+            "trade_buy_timestamp": datetime(2026, 4, 12, 0, 5, tzinfo=timezone.utc),
+            "trade_sell_timestamp": datetime(2026, 4, 25, tzinfo=timezone.utc),
+            "trade_pnl_gbp": 20.0,
+            "realized_pnl_pct": 4.0,
+        },
+    ]
+    parquet = eval_sandbox / "data" / "learning" / "parquet" / "v6" / "merged.parquet"
+    pd.DataFrame(rows).to_parquet(parquet, index=False)
+
+    result = run_counterfactual_evaluation(
+        project_root=eval_sandbox,
+        run_id="eval-unique-trades",
+        policies=[PolicyId.CHAMPION_AS_IS],
+    )
+
+    champion = result["policies"][PolicyId.CHAMPION_AS_IS.value]
+    assert result["closed_trades"] == 2
+    assert champion["realized_n"] == 2
+    assert champion["realized_pnl_gbp_sum"] == pytest.approx(10.0)
+
+
+def test_gate_summary_reports_actual_failed_requirement() -> None:
+    evaluation = {
+        "run_id": "eval-summary",
+        "policies": {
+            PolicyId.CHAMPION_AS_IS.value: {"realized_n": 250},
+            PolicyId.CHALLENGER_COMBINED.value: {
+                "net_counterfactual_gbp": 100.0,
+                "mean_alpha_pct": -0.5,
+            },
+        },
+    }
+    train_metrics = {
+        "gbm": {
+            "aggregate_metrics": {
+                "n_folds": 2,
+                "per_class_recall": {"big_loser": 0.8, "big_winner": 0.5},
+            },
+            "decile_lift": [
+                {"decile": 1, "mean_ret_30d_pct": -1.0},
+                {"decile": 10, "mean_ret_30d_pct": 4.0},
+            ],
+        }
+    }
+
+    gates = check_promotion_gates(
+        evaluation_metrics=evaluation,
+        train_metrics=train_metrics,
+        closed_trades=250,
+        compute_alpha_enabled=True,
+    )
+
+    assert gates.promotion_ready is False
+    assert "Mean alpha not positive" in gates.summary
+    assert "realized n < 200" not in gates.summary

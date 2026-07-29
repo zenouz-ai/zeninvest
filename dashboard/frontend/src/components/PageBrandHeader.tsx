@@ -10,16 +10,16 @@ type PageBrandHeaderProps = {
 
 export function PageBrandHeader({ title, description, eyebrow, titleMeta }: PageBrandHeaderProps) {
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
-      <div className="space-y-3">
+    <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
+      <div className="min-w-0 space-y-3">
         {eyebrow && (
           <p className="label-mono tracking-[0.22em]">
             {eyebrow}
           </p>
         )}
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="space-y-2">
-            <h1 className={`text-3xl font-bold tracking-[-0.03em] sm:text-4xl lg:text-[2.8rem] ${eyebrow ? 'mt-1' : ''}`}>
+          <div className="min-w-0 space-y-2">
+            <h1 className={`break-words text-2xl font-bold tracking-[-0.03em] sm:text-4xl lg:text-[2.8rem] ${eyebrow ? 'mt-1' : ''}`}>
               {title}
             </h1>
             <div className="h-px w-20 brand-gradient opacity-80" />
@@ -30,7 +30,7 @@ export function PageBrandHeader({ title, description, eyebrow, titleMeta }: Page
           {description}
         </p>
       </div>
-      <div className="pointer-events-none select-none">
+      <div className="pointer-events-none hidden select-none lg:block">
         <div
           className="flex items-center justify-center rounded-hero border border-terminal-border-strong px-6 py-5"
           style={{

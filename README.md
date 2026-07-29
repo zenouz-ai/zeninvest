@@ -141,7 +141,7 @@ The public mirror keeps stable entrypoints at the root while separating source, 
 
 ### Prerequisites
 
-- Python `3.11+`
+- Python `3.11–3.13` (3.11 recommended)
 - [Poetry](https://python-poetry.org/docs/#installation)
 - Core API keys in a project-root `.env` copied from `config/.env.example`
 
@@ -150,7 +150,7 @@ The public mirror keeps stable entrypoints at the root while separating source, 
 ```bash
 git clone https://github.com/zenouz-ai/zeninvest.git
 cd zeninvest
-poetry install
+poetry install --with learning
 cp config/.env.example .env
 poetry run alembic upgrade head
 ```

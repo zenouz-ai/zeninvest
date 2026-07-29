@@ -7,7 +7,7 @@ Usage::
     poetry run python -m src.learning.cli train --run-id 2026-05-11-baseline
     poetry run python -m src.learning.cli report --run-id 2026-05-11-baseline
 
-``train`` builds the dataset (if missing) and trains the calibrator, GBM
+``train`` rebuilds the dataset and trains the calibrator, GBM
 scorer, and stall model. ``report`` regenerates the HTML/JSON report from
 already-persisted artifacts.
 """
@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,6 +30,7 @@ from src.learning.audit import run_audit
 from src.learning.dataset.builder import DatasetBuilder
 from src.learning.export import run_learning_export
 from src.learning.spec import DatasetSpec, get_default_spec, get_text_corpus_spec
+from src.utils.fingerprints import get_repo_sha
 from src.utils.logger import get_logger
 
 logger = get_logger("learning.cli")
@@ -50,16 +50,10 @@ def _resolve_project_root() -> Path:
 
 def _git_commit_short() -> str | None:
     """Best-effort git SHA for model governance metadata."""
-    try:
-        out = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"],
-            cwd=_resolve_project_root(),
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        return out.strip()[:12] or None
-    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+    sha = get_repo_sha()
+    if sha == "unknown":
         return None
+    return sha[:12]
 
 
 def _parse_args() -> argparse.Namespace:
@@ -226,6 +220,18 @@ def _run_gates_check(run_id: str | None) -> int:
             metrics_path = _resolve_project_root() / "data" / "learning" / "reports" / artifact_id / "metrics.json"
             if metrics_path.exists():
                 train_metrics = json.loads(metrics_path.read_text())
+                from src.learning.models.gbm import leaking_feature_columns
+
+                leaked = leaking_feature_columns(
+                    (train_metrics.get("gbm") or {}).get("feature_columns") or []
+                )
+                if leaked:
+                    logger.warning(
+                        "Ignoring unsafe training metrics for %s with post-outcome features: %s",
+                        artifact_id,
+                        sorted(leaked),
+                    )
+                    train_metrics = {}
         from src.learning.evaluation.outcome_join import shadow_summary
 
         shadow = shadow_summary(days=30)

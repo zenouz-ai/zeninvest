@@ -1,6 +1,7 @@
 """Order management with deduplication and execution logic."""
 
 import json
+import math
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
@@ -87,6 +88,22 @@ def _is_instrument_not_tradable_error(exc: BaseException) -> bool:
     return "instrument-invisible" in low or "instrument can not be traded" in low
 
 
+def _is_max_position_quantity_error(exc: BaseException) -> bool:
+    """Detect T212 max-open-quantity rejects — sizing bugs, not permanent denials."""
+    _, status_code, body_snip = _unwrap_order_http_error(exc)
+    if status_code != 400:
+        return False
+    low = (body_snip or "").lower()
+    return "max-position-quantity-exceeded" in low or "maximum position quantity" in low
+
+
+def _floor_qty(quantity: float) -> float:
+    """Floor share quantity to T212's usual 2-decimal precision."""
+    if quantity <= 0:
+        return 0.0
+    return math.floor(quantity * 100) / 100
+
+
 class OrderManager:
     """Manages order execution with deduplication and logging."""
 
@@ -94,6 +111,114 @@ class OrderManager:
         self.client = client or T212Client()
         self.dry_run = dry_run
         self.settings = get_settings()
+
+    def _lookup_instrument_quantity_limits(
+        self, ticker: str
+    ) -> tuple[float | None, float | None]:
+        """Return (max_open_quantity, min_trade_quantity) from cached instruments."""
+        session = get_session()
+        try:
+            row = session.query(Instrument).filter_by(ticker=ticker).first()
+            if row is None:
+                return None, None
+            max_open = row.max_open_quantity
+            min_trade = row.min_trade_quantity
+            max_open_f = float(max_open) if max_open is not None else None
+            min_trade_f = float(min_trade) if min_trade is not None else None
+            return max_open_f, min_trade_f
+        except Exception as exc:
+            logger.warning("Instrument quantity limit lookup failed for %s: %s", ticker, exc)
+            return None, None
+        finally:
+            session.close()
+
+    def _broker_held_quantity(self, ticker: str) -> float | None:
+        """Current broker position size for ticker.
+
+        Returns ``None`` when the position cannot be read so callers can fail closed
+        rather than assuming held=0 (which would oversize above maxOpenQuantity).
+        """
+        try:
+            pos = self.client.get_position(ticker)
+        except Exception as exc:
+            logger.warning(
+                "Could not fetch position for %s while applying max-open clamp: %s",
+                ticker,
+                exc,
+            )
+            return None
+        try:
+            return max(0.0, float((pos or {}).get("quantity", 0) or 0))
+        except (TypeError, ValueError):
+            return None
+
+    def _clamp_buy_quantity_to_open_limit(
+        self,
+        ticker: str,
+        quantity: float,
+    ) -> tuple[float, dict[str, Any]]:
+        """Cap a BUY order so total open quantity stays within T212 maxOpenQuantity.
+
+        Uses ``instruments.max_open_quantity`` (synced from T212) minus any shares
+        already held. Returns (clamped_qty, meta). When room is zero / below min
+        trade size, clamped_qty is 0 and meta includes a skip reason.
+        """
+        meta: dict[str, Any] = {
+            "clamped": False,
+            "requested_quantity": float(quantity),
+            "max_open_quantity": None,
+            "held_quantity": 0.0,
+            "room": None,
+            "reason": None,
+        }
+        if quantity <= 0:
+            meta["reason"] = "zero_quantity"
+            return 0.0, meta
+
+        max_open, min_trade = self._lookup_instrument_quantity_limits(ticker)
+        meta["max_open_quantity"] = max_open
+        if max_open is None:
+            return float(quantity), meta
+        # Explicit 0 (or negative) means the broker will not allow an open position.
+        if max_open <= 0:
+            meta["reason"] = "max_open_quantity_zero"
+            meta["room"] = 0.0
+            return 0.0, meta
+
+        held = self._broker_held_quantity(ticker)
+        if held is None:
+            meta["reason"] = "held_quantity_unknown"
+            meta["held_quantity"] = None
+            return 0.0, meta
+        meta["held_quantity"] = held
+        room = max(0.0, max_open - held)
+        meta["room"] = room
+        if room <= 0:
+            meta["reason"] = "max_open_quantity_reached"
+            return 0.0, meta
+
+        clamped = min(float(quantity), room)
+        clamped = _floor_qty(clamped)
+        if min_trade is not None and min_trade > 0 and 0 < clamped < min_trade:
+            meta["reason"] = "below_min_trade_quantity"
+            meta["min_trade_quantity"] = min_trade
+            return 0.0, meta
+        if clamped <= 0:
+            meta["reason"] = "zero_quantity_after_max_open_clamp"
+            return 0.0, meta
+        if clamped + 1e-9 < float(quantity):
+            meta["clamped"] = True
+            logger.info(
+                "Clamping BUY %s quantity from %.4f to %.4f "
+                "(max_open=%.4f held=%.4f room=%.4f)",
+                ticker,
+                quantity,
+                clamped,
+                max_open,
+                held,
+                room,
+            )
+        return clamped, meta
 
     def _passes_min_order_value(
         self,
@@ -255,6 +380,37 @@ class OrderManager:
         finally:
             session.close()
 
+    def mark_order_cancelled_local(self, t212_order_id: str, *, reason: str) -> bool:
+        """Persist a confirmed broker cancellation immediately.
+
+        Broker-history sync is eventually consistent and can fail independently.
+        Updating the local row at the cancellation point prevents replaced stops
+        from remaining falsely pending until a later reconciliation cycle.
+        """
+        session = get_session()
+        try:
+            row = (
+                session.query(Order)
+                .filter(
+                    Order.t212_order_id == str(t212_order_id),
+                    Order.status.in_(["pending", "submitting"]),
+                )
+                .order_by(Order.id.desc())
+                .first()
+            )
+            if row is None:
+                return False
+            row.status = "cancelled"
+            row.error_message = reason
+            session.commit()
+            return True
+        except Exception as exc:
+            session.rollback()
+            logger.warning("Failed to persist cancellation for order %s: %s", t212_order_id, exc)
+            return False
+        finally:
+            session.close()
+
     def cancel_conflicting_stops(self, ticker: str) -> dict[str, Any]:
         """Cancel pending stop-loss orders for a ticker before SELL/REDUCE.
 
@@ -327,25 +483,10 @@ class OrderManager:
                     f"Cancelled stop-loss for {ticker} before SELL/REDUCE: "
                     f"order_id={order_id}"
                 )
-                # Update local DB record
-                session = get_session()
-                try:
-                    row = (
-                        session.query(Order)
-                        .filter(
-                            Order.t212_order_id == str(order_id),
-                            Order.status == "pending",
-                        )
-                        .first()
-                    )
-                    if row:
-                        row.status = "cancelled"
-                        row.error_message = "Cancelled before SELL/REDUCE execution"
-                        session.commit()
-                except Exception:
-                    session.rollback()
-                finally:
-                    session.close()
+                self.mark_order_cancelled_local(
+                    str(order_id),
+                    reason="Cancelled before SELL/REDUCE execution",
+                )
 
                 # Dashboard event
                 if DASHBOARD_AVAILABLE and log_event is not None:
@@ -372,6 +513,10 @@ class OrderManager:
                         f"(HTTP {status_code}): {body_snip[:120]!r}"
                     )
                     cancelled.append(str(order_id))
+                    self.mark_order_cancelled_local(
+                        str(order_id),
+                        reason="Broker reports stop already cancelled or no longer pending",
+                    )
                     continue
                 err_flat = f"{inner_exc} {body_snip}".lower()
                 if "404" in err_flat or "not found" in err_flat:
@@ -379,6 +524,10 @@ class OrderManager:
                         f"Stop-loss {order_id} for {ticker} already gone (triggered or cancelled)"
                     )
                     cancelled.append(str(order_id))
+                    self.mark_order_cancelled_local(
+                        str(order_id),
+                        reason="Broker reports stop already gone",
+                    )
                     continue
                 error_msg = f"Failed to cancel stop-loss {order_id} for {ticker}: {e}"
                 logger.error(
@@ -1012,6 +1161,32 @@ class OrderManager:
                 "value_gbp": 0.0,
             }
 
+        buy_qty_clamped = False
+        if action == "BUY":
+            quantity, clamp_meta = self._clamp_buy_quantity_to_open_limit(ticker, quantity)
+            buy_qty_clamped = bool(clamp_meta.get("clamped"))
+            if quantity <= 0:
+                reason = clamp_meta.get("reason") or "max_open_quantity_reached"
+                logger.info(
+                    "Skipping BUY %s: %s (requested=%.4f max_open=%s held=%s)",
+                    ticker,
+                    reason,
+                    float(clamp_meta.get("requested_quantity") or 0),
+                    clamp_meta.get("max_open_quantity"),
+                    clamp_meta.get("held_quantity"),
+                )
+                return {
+                    "status": "skipped",
+                    "reason": reason,
+                    "ticker": ticker,
+                    "action": action,
+                    "quantity": 0.0,
+                    "price": current_price,
+                    "value_gbp": 0.0,
+                    "max_open_quantity": clamp_meta.get("max_open_quantity"),
+                    "held_quantity": clamp_meta.get("held_quantity"),
+                }
+
         if action in ("SELL", "REDUCE"):
             quantity = -quantity
 
@@ -1192,9 +1367,10 @@ class OrderManager:
         computed_value_gbp = abs(quantity) * (price_gbp or current_price)
         # Min-order policy is based on the *target* trade value (pre quantity flooring)
         # for BUY orders. This avoids off-by-a-few-pence skips when the share quantity
-        # is rounded down to 2 decimals.
+        # is rounded down to 2 decimals. After a max-open clamp, use the actual notional
+        # so we do not submit a sub-minimum order that only looked large pre-clamp.
         if action == "BUY":
-            if resubmission_source is not None:
+            if resubmission_source is not None or buy_qty_clamped:
                 value_gbp = computed_value_gbp
             else:
                 value_gbp = float(abs(target_amount_gbp))
@@ -1482,7 +1658,9 @@ class OrderManager:
                     "t212_instrument_not_tradable",
                 )
             # P4-4: time-bounded BUY denial list for transient broker rejections.
-            if action == "BUY":
+            # Skip sizing rejects (max-position-quantity) — those are fixed by clamping,
+            # not by 24h BUY bans.
+            if action == "BUY" and not _is_max_position_quantity_error(e):
                 _, rej_status, rej_body = _unwrap_order_http_error(e)
                 if rej_status in set(self.settings.instrument_denylist_status_codes):
                     instrument_denylist.record_rejection(

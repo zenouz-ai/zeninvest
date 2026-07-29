@@ -2,7 +2,7 @@
 title: Where LLMs Actually Add Value — An Honest Review
 tags: [research, evidence, llm-value, literature-review, governance]
 status: active
-last_updated: 2026-07-19
+last_updated: 2026-07-21
 related: [COMPETITIVE_ANALYSIS.md, OPERATING_TARGETS.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md]
 canonical: true
 ---
@@ -23,8 +23,10 @@ canonical: true
 
 > **Operator summary.** Over the 30-day window frozen 2026-07-11, ZenInvest closed 71
 > Practice trades at 32.4% win rate and −£0.65 expectancy; 90-day expectancy was
-> −£0.53. As of 2026-07-19 (interim, pre–2026-08-08 review): rolling 30d expectancy
-> −£2.84 and checklist 1/8 vs freeze; all-time realized closes **202**. Strongest
+> −£0.53. As of 2026-07-21 (interim, pre–2026-08-08 review): rolling 30d expectancy
+> −£8.06 and checklist 1/8 vs freeze. The integrity-rebuilt database contains **214**
+> outcome rows, **198** unique closed buy orders, and **196** independent,
+> decision-linked entries eligible for the learning gate. Strongest
 > observed failure mechanism: early strategy-LLM exits; cost hurdle ~7–9%/year
 > on ~£10k. Keep risk deterministic; gate arXiv (US-13.2) on the formal Aug-8 review
 > and VER-1 (US-11.3/11.4).
@@ -42,8 +44,8 @@ veto) that has traded continuously on a Trading 212 practice account since early
 with a complete decision-level audit trail. Over the 30-day window frozen on
 2026-07-11 the system closed 71 trades with a 32.4% win rate, −£45.95 net PnL, and
 −£0.65 expectancy per trade; over 90 days (same freeze), 152 closed trades with
-−£0.53 expectancy. An interim post-guardrail re-measure as of 2026-07-19 (all-time
-realized closes: 202) is reported in §3.2; rolling 30-day expectancy remained
+−£0.53 expectancy. An interim post-guardrail re-measure as of 2026-07-21 is
+reported in §3.2; rolling 30-day expectancy remained
 negative and had not yet improved versus the freeze. The strongest observed failure
 mechanism was the strategy
 LLM's *discretionary impatience* — front-running deterministic hold-time discipline
@@ -117,10 +119,11 @@ multi-LLM committee deployment with committed reproducible baselines and honest
 negative results. Realistic venues are arXiv q-fin.TR or cs.CE as a field note, an
 experience-report track at a workshop (e.g., FinNLP, AI-in-finance workshops), or a
 practitioner venue. A top-tier peer-reviewed publication would require more
-statistical power than the frozen 90-day n=152 (all-time realized closes: 202 as of
-2026-07-19) can provide — a limitation we state plainly in §3.5. The 2026-08-08
-guardrail review and continued accumulation past the 200-trade evaluation gate will
-materially strengthen the dataset; §9 sets out the publication path.
+statistical power than the frozen 90-day n=152 can provide — a limitation we state
+plainly in §3.5. The 2026-07-21 integrity audit found 214 outcome rows but only 198
+unique closed buy orders and 196 independently evaluable, decision-linked entries.
+The 2026-08-08 guardrail review and continued accumulation past the 200-entry review
+gate will materially strengthen the dataset; §9 sets out the publication path.
 
 ## 3. First-hand evidence: the ZenInvest broker-practice deployment
 
@@ -171,7 +174,7 @@ All figures are from the frozen, committed baselines
 **v6 learning dataset baseline (2026-06-14, 162 realized rows):** 30.9% fast winners,
 54.3% big losers, 14.8% stalls.
 
-#### Post-guardrail update (as of 2026-07-19)
+#### Post-guardrail and integrity update (as of 2026-07-21)
 
 Interim re-measure from live `data/investment_agent.db` via
 `scripts/trade_loss_baseline_snapshot.py` and
@@ -180,16 +183,23 @@ replacement of the frozen baseline, and **not** the formal 2026-08-08 review.
 
 | Window | Closed | Win rate | Net PnL | Expectancy | `big_winner` | `big_loser` | Notes |
 |--------|--------|----------|---------|------------|--------------|-------------|-------|
-| 30d rolling | 74 | 29.7% (22W/52L) | −£210.01 | −£2.84 | 14.9% | 63.5% | Checklist **1/8** vs Jul-11 freeze |
-| 90d rolling | 163 | 37.4% | −£75.97 | −£0.47 | 16.0% | 56.4% | Still negative expectancy |
-| All-time | **202** | — | — | — | — | — | Crossed the 200-trade evaluation gate |
+| 30d rolling | 86 outcome rows | 24.4% (21W/65L) | −£693.24 | −£8.06 | 10.5% | 69.8% | Checklist **1/8** vs Jul-11 freeze |
+| 90d rolling | 160 outcome rows | 30.6% | −£843.68 | −£5.27 | 13.8% | 63.8% | Still negative expectancy |
+| All-time | **214 outcome rows** | — | −£1,354.09 | — | — | — | 198 unique closed buys; 196 decision-linked gate entries, so the 200-entry review gate is **not met** |
 
-Exit mix (factual only): of **14** closes with `sell_timestamp ≥ 2026-07-11`, **13**
-carry an `exit_trigger_type` (mostly `hard_exit` / `slow_bleed_exit`,
-`gain_realization`, `stagnation_exit`); early shallow loss cuts in the rolling 30d
-window are still **13** (checklist target ≤ 3). Rolling 30d expectancy and PnL are
+Exit mix remains attribution-limited: 61 of the 86 rolling-30d outcome rows have no
+`exit_trigger_type`; the attributed rows are mostly `hard_exit`, `gain_realization`,
+and `stagnation_exit`. Early shallow loss cuts in the rolling 30d window are still
+**13** (checklist target ≤ 3). Rolling 30d expectancy and PnL are
 **worse** than the freeze; we make **no causal claim** about the US-10.2/10.3
 guardrails until the pre-registered 2026-08-08 comparison.
+
+The 2026-07-21 maintenance audit repaired historical FIFO entry matching before this
+remeasurement. The prior `202` figure counted raw outcome rows as if they were
+independent completed trades. Gate evaluation now deduplicates partial/multiple exits
+to one causal entry-outcome match and requires a BUY/QUEUED decision within ±1 hour,
+leaving 196 eligible entries. Raw row counts remain useful for exit accounting but do
+not establish statistical independence or promotion readiness.
 
 The system is not making money. The interesting question is *why*, because the answer
 is diagnosable from the audit trail rather than a shrug about market efficiency.
@@ -240,16 +250,18 @@ Honesty cuts both ways. The audit trail supports real positives:
 - **Cost control worked.** Multi-LLM operation was sustained within £2/£1/£1 daily
   provider budgets and a £60 monthly cap, with graceful degradation instead of
   failure.
-- **The dataset is the asset.** 202 closed realized trades (as of 2026-07-19) with full
-  decision provenance, moderation telemetry, research logs, and benchmark-relative
-  alpha (US-11.1) is suitable for further analysis, although still small and observational.
+- **The dataset is the asset.** The integrity-rebuilt database contains 198 unique
+  closed buy orders, of which 196 have a causal decision link suitable for gate
+  evaluation, with moderation telemetry, research logs, and benchmark-relative alpha
+  (US-11.1). It is suitable for further analysis, although still small and observational.
 
 ### 3.5 Limitations of our evidence
 
 - **Practice account.** No real fills, slippage, or market impact; PnL is
   paper-realistic, not real.
-- **Small sample.** Frozen windows: n=71 (30d) / n=152 (90d). All-time realized closes
-  as of 2026-07-19: **202**. At the observed ~54–64% big-loser rate, the minimum
+- **Small sample.** Frozen windows: n=71 (30d) / n=152 (90d). The 2026-07-21 audit has
+  198 unique closed buy orders and 196 independent decision-linked gate entries. At
+  the observed ~54–70% big-loser rate, the minimum
   detectable effect at these n is large (the exact power analysis is US-11.3); we can
   support "no evidence of edge," not a precise negative effect size.
 - **Single deployment, single period.** One account, one market regime mix
@@ -433,8 +445,8 @@ has proven valuable.
   [`papers/arxiv/`](../papers/arxiv/) with the build and submission checklist.
 - **After 2026-08-08:** incorporate the pre-registered guardrail-review outcome
   (§3.3(a)) — a before/after natural experiment against a frozen baseline.
-- **At ≥200 closed trades (all-time count met 2026-07-19: 202):** incorporate the
-  US-11.3 power analysis and US-11.4 committee-ablation result once those stories
+- **At ≥200 independent, decision-linked closes (196 on 2026-07-21):** incorporate
+  the US-11.3 power analysis and US-11.4 committee-ablation result once those stories
   ship, giving the field note its two most publishable ingredients (a
   pre-registered ablation of multi-LLM debate value, and power-calibrated
   negative-result bounds).

@@ -3722,10 +3722,40 @@ class Orchestrator:
             # --- STEP 7: Intelligent order management (stop-loss reassessment) ---
             if self.settings.order_management_enabled:
                 try:
+                    # Full SELL exits: portfolio_data is often still pre-fill (T212 NEW→pending),
+                    # and re-placing stops on exited names yields selling-equity-not-owned 400s.
+                    # REDUCE keeps residual shares — refresh portfolio so stop qty matches
+                    # remaining size rather than excluding REDUCE from stop management.
+                    sold_tickers = {
+                        t.get("ticker")
+                        for t in result.get("trades", [])
+                        if t.get("action") == "SELL"
+                        and t.get("execution", {}).get("status")
+                        in self._submitted_execution_statuses()
+                        and t.get("ticker")
+                    }
+                    reduced_tickers = {
+                        t.get("ticker")
+                        for t in result.get("trades", [])
+                        if t.get("action") == "REDUCE"
+                        and t.get("execution", {}).get("status")
+                        in self._submitted_execution_statuses()
+                        and t.get("ticker")
+                    }
+                    if (sold_tickers or reduced_tickers) and not self.dry_run:
+                        try:
+                            portfolio_data = self._get_portfolio_state()
+                        except Exception as refresh_err:
+                            logger.warning(
+                                "Portfolio refresh before order management skipped: %s",
+                                refresh_err,
+                            )
                     current_positions = [
                         pos
                         for pos in portfolio_data.get("positions", [])
-                        if (ticker := self._ticker_from_position(pos)) and ticker not in pre_strategy_cleanup_tickers
+                        if (ticker := self._ticker_from_position(pos))
+                        and ticker not in pre_strategy_cleanup_tickers
+                        and ticker not in sold_tickers
                     ]
                     all_adjustments: list[dict[str, Any]] = list(result.get("order_adjustments", []))
                     position_context = self._build_position_context_map(portfolio_data)

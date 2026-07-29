@@ -610,10 +610,10 @@ export const MILESTONES: Milestone[] = [
     epic: 'ML-1',
     activeOrder: 15,
     timeboxDays: 2,
-    description: 'Shadow LightGBM trade-outcome classifier (calibrator + GBM + stall) on v6 parquet. Model lab on /learning; not consulted by live trading. Promotion gated via src/learning/evaluation/gates.py: 200 closed trades for influence review, 500 + sign-off for live influence.',
+    description: 'Shadow LightGBM trade-outcome classifier (calibrator + GBM + stall) on v6 parquet. Model lab on /learning; not consulted by live trading. Promotion gated via src/learning/evaluation/gates.py: 200 independent decision-linked closes for influence review, 500 + sign-off for live influence.',
     architectureComponents: ['Strategy Engine', 'Learning Pipeline', 'Dashboard'],
     materiality: 'optional',
-    gate: 'Influence review at ≥200 realized trade_outcomes (net counterfactual GBP > 0, +3% decile lift); live influence at ≥500 + operator sign-off.',
+    gate: 'Influence review at ≥200 independent decision-linked closes (net counterfactual GBP > 0, +3% decile lift); live influence at ≥500 + operator sign-off.',
   },
   {
     id: 'US-6.6',
@@ -770,7 +770,7 @@ export const MILESTONES: Milestone[] = [
     description: 'Offline-RL research surface scaffolded May 12 under src/learning/rl/: decision-replay gymnasium env, d3rlpy CQL/IQL training, FQE + weighted-importance-sampling OPE. Strictly research-only; promotion gates documented in docs/RL_RESEARCH.md.',
     architectureComponents: ['Learning Pipeline', 'Future ML layer'],
     materiality: 'optional',
-    gate: 'Influence review at ≥200 realized outcomes + positive OPE; live influence at ≥500 + operator sign-off (src/learning/evaluation/gates.py).',
+    gate: 'Influence review at ≥200 independent decision-linked closes + positive OPE; live influence at ≥500 + operator sign-off (src/learning/evaluation/gates.py).',
   },
   {
     id: 'US-7.0',
@@ -1058,7 +1058,7 @@ export const MILESTONES: Milestone[] = [
     epic: 'PARK',
     activeOrder: 17,
     description:
-      'Agentic plan sections 0 and 1 (deferred): supply-chain / cross-holding edges (T0 SEC EDGAR 13F/10-K, Wikidata/OpenCorporates entity IDs) extending US-6.4. Mostly overkill now — 104 closed trades and no proven memory lift. If ever built, prefer embedded Kùzu (file-based graph+vector) over expanding Neo4j; any edge feeding a deterministic risk rule must be verifiable filing data, never LLM-inferred.',
+      'Agentic plan sections 0 and 1 (deferred): supply-chain / cross-holding edges (T0 SEC EDGAR 13F/10-K, Wikidata/OpenCorporates entity IDs) extending US-6.4. Mostly overkill now — 196 independent decision-linked closes and no proven memory lift. If ever built, prefer embedded Kùzu (file-based graph+vector) over expanding Neo4j; any edge feeding a deterministic risk rule must be verifiable filing data, never LLM-inferred.',
     architectureComponents: ['Market Data', 'Memory', 'Risk'],
     track: 'Agentic Maturity',
     materiality: 'optional',
@@ -1314,7 +1314,7 @@ export const MILESTONES: Milestone[] = [
   // ── RES-1: Evidence & Publication ─────────────────────────────────────────
   // Honest-evidence track: literature review + first-hand deployment evidence,
   // maturing toward an arXiv field note once the 2026-08-08 review and the
-  // 200-trade gates strengthen the dataset.
+  // 200-entry review gates strengthen the dataset; the separate live gate is 500 + sign-off.
   {
     id: 'US-13.1',
     name: 'Honest AI-Value Review (working paper)',

@@ -1,0 +1,42 @@
+{
+  "baseline_date": "2026-07-11",
+  "follow_up_date": "2026-08-08",
+  "intervention": "US-10.2",
+  "window_days": 30,
+  "closed_trades": 71,
+  "wins": 23,
+  "losses": 48,
+  "win_rate_pct": 32.4,
+  "total_pnl_gbp": -45.95,
+  "expectancy_gbp": -0.65,
+  "avg_gain_per_day_pct": -0.9937,
+  "avg_pnl_pct": 1.71,
+  "big_winner_hit_rate": 0.1268,
+  "big_loser_rate": 0.6197,
+  "stall_rate": 0.2535,
+  "losses_hold_under_12d": 46,
+  "wins_hold_12d_plus": 19,
+  "window_90d": {
+    "window_days": 90,
+    "closed_trades": 152,
+    "big_winner_hit_rate": 0.145,
+    "big_loser_rate": 0.579,
+    "expectancy_gbp": -0.53
+  },
+  "exit_pattern_30d": {
+    "trailing_or_profit_lock_fills": 4,
+    "trailing_or_profit_lock_avg_pnl_pct": 21.3,
+    "inferred_manual_or_strategy_market_exits": 62,
+    "closes_in_minus12_to_0_zone": 48,
+    "closes_above_plus10_pct": 5
+  },
+  "targets_4w": {
+    "win_rate_pct_min": 45,
+    "big_loser_rate_max": 0.30,
+    "big_winner_hit_rate_min": 0.25,
+    "expectancy_gbp_min": 0,
+    "avg_loss_hold_days_min": 10,
+    "early_shallow_loss_cuts_max": 3
+  },
+  "notes": "Frozen at trade-loss investigation. 90d and exit_pattern_30d mirror docs/TRADE_LOSS_REVIEW_BASELINE.md §2. Re-measure with docs/TRADE_LOSS_REVIEW_BASELINE.md §5."
+}

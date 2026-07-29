@@ -67,6 +67,11 @@ def _synthetic_dataset(n: int = 600, seed: int = 7) -> pd.DataFrame:
             "realized_holding_days": rng.integers(1, 40, n).astype(float),
             "exit_reason": "n/a",
             "actually_traded": True,
+            "trade_pnl_gbp": ret_30d * 10,
+            "trade_buy_value_gbp": 100.0,
+            "trade_sell_value_gbp": 100.0 + ret_30d,
+            "barrier_days_to_touch": np.abs(ret_30d),
+            "barrier_mtm_max_drawdown_pct": ret_30d - 5,
             "label_3class": labels,
         }
     )
@@ -95,6 +100,8 @@ def test_train_lightgbm_walk_forward_returns_metrics() -> None:
     assert splits.n_folds >= 1
     result = train_lightgbm_walk_forward(df, walk_forward=splits)
     assert result.feature_columns
+    assert "trade_pnl_gbp" not in result.feature_columns
+    assert "barrier_days_to_touch" not in result.feature_columns
     assert result.aggregate_metrics["n_folds"] >= 1
     # Confusion matrix is square and full.
     classes = result.classes
@@ -103,6 +110,14 @@ def test_train_lightgbm_walk_forward_returns_metrics() -> None:
         for inner in classes:
             assert inner in result.confusion_matrix[cls]
     assert result.feature_importance
+
+
+def test_leaking_feature_columns_identifies_post_outcome_inputs() -> None:
+    from src.learning.models.gbm import leaking_feature_columns
+
+    assert leaking_feature_columns(
+        ["conviction", "trade_pnl_gbp", "barrier_days_to_touch"]
+    ) == {"trade_pnl_gbp", "barrier_days_to_touch"}
 
 
 def test_train_stall_model_handles_synthetic_dataset() -> None:
@@ -115,3 +130,5 @@ def test_train_stall_model_handles_synthetic_dataset() -> None:
     # Either trained folds or skipped gracefully.
     assert result.aggregate_metrics is not None
     assert result.feature_columns
+    assert "trade_pnl_gbp" not in result.feature_columns
+    assert "barrier_days_to_touch" not in result.feature_columns

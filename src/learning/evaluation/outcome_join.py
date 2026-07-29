@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import and_
+from sqlalchemy import and_, func
 
 from src.agents.reporting.outcome_classification import derive_label_3class
 from src.agents.reporting.realized_trades import count_realized_trade_outcomes, realized_trade_outcomes_query
@@ -29,31 +29,41 @@ def join_shadow_outcomes(*, lookback_days: int = 90) -> dict[str, Any]:
             session.query(DecisionShadowScore)
             .filter(
                 DecisionShadowScore.decision_ts >= cutoff,
-                DecisionShadowScore.outcome_json.is_(None),
             )
             .all()
         )
         for row in rows:
             outcome = _match_outcome(session, row.ticker, row.decision_ts)
             if outcome is None:
+                # Causal matching rules can tighten over time.  Remove a stale
+                # attachment instead of leaving the dashboard/evaluator with an
+                # outcome that no longer belongs to this decision.
+                if row.outcome_json is not None or row.matured_at is not None:
+                    row.outcome_json = None
+                    row.matured_at = None
+                    updated += 1
                 continue
             matched += 1
             label = _outcome_label(outcome)
             champion_bad = label in BAD_LABELS or label == "big_loser"
             challenger_would_skip = row.recommended_action == "skip"
-            row.outcome_json = json.dumps(
-                {
-                    "trade_outcome_id": outcome.id,
-                    "pnl_gbp": outcome.pnl_gbp,
-                    "pnl_pct": outcome.pnl_pct,
-                    "label_3class": label,
-                    "champion_bad": champion_bad,
-                    "challenger_would_skip": challenger_would_skip,
-                    "counterfactual_correct": challenger_would_skip and champion_bad,
-                    "counterfactual_missed_winner": challenger_would_skip and not champion_bad,
-                },
-                default=str,
-            )
+            payload = {
+                "trade_outcome_id": outcome.id,
+                "pnl_gbp": outcome.pnl_gbp,
+                "pnl_pct": outcome.pnl_pct,
+                "label_3class": label,
+                "champion_bad": champion_bad,
+                "challenger_would_skip": challenger_would_skip,
+                "counterfactual_correct": challenger_would_skip and champion_bad,
+                "counterfactual_missed_winner": challenger_would_skip and not champion_bad,
+            }
+            try:
+                existing = json.loads(row.outcome_json) if row.outcome_json else None
+            except (TypeError, json.JSONDecodeError):
+                existing = None
+            if existing == payload and row.matured_at is not None:
+                continue
+            row.outcome_json = json.dumps(payload, default=str, sort_keys=True)
             row.matured_at = datetime.now(timezone.utc)
             updated += 1
         session.commit()
@@ -69,14 +79,14 @@ def join_shadow_outcomes(*, lookback_days: int = 90) -> dict[str, Any]:
 
 
 def _match_outcome(session, ticker: str, decision_ts: datetime) -> TradeOutcome | None:
-    window_end = decision_ts + timedelta(days=60)
+    match_window = timedelta(hours=1)
     return (
         realized_trade_outcomes_query(session)
         .filter(
             and_(
                 TradeOutcome.ticker == ticker,
-                TradeOutcome.buy_timestamp >= decision_ts - timedelta(hours=1),
-                TradeOutcome.buy_timestamp <= window_end,
+                TradeOutcome.buy_timestamp >= decision_ts - match_window,
+                TradeOutcome.buy_timestamp <= decision_ts + match_window,
             )
         )
         .order_by(TradeOutcome.buy_timestamp.asc())
@@ -133,16 +143,19 @@ def shadow_summary(*, days: int = 30) -> dict[str, Any]:
             if outcome.get("counterfactual_missed_winner"):
                 bucket["veto_missed_winner"] += 1
 
-        span_days = days
-        if rows:
-            first = min(r.decision_ts for r in rows if r.decision_ts)
-            if first.tzinfo is None:
-                first = first.replace(tzinfo=timezone.utc)
-            span_days = max(1, (datetime.now(timezone.utc) - first).days)
+        first_score, last_score = session.query(
+            func.min(DecisionShadowScore.decision_ts),
+            func.max(DecisionShadowScore.decision_ts),
+        ).one()
+        span_days = 0
+        if first_score is not None and last_score is not None:
+            span_days = max(1, (last_score - first_score).days + 1)
 
         return {
             "days": days,
             "span_days": span_days,
+            "first_score_at": first_score,
+            "last_score_at": last_score,
             "total_scores": len(rows),
             "by_policy": by_policy,
         }

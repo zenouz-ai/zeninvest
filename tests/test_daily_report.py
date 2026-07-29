@@ -121,6 +121,34 @@ def test_build_daily_md_no_data():
     assert "*No trades today*" in md
 
 
+def test_build_daily_md_handles_null_trade_fields():
+    """Stop orders often have null price/value — must not crash formatting."""
+    trades = [
+        {
+            "timestamp": _now(),
+            "action": "SELL",
+            "ticker": "AAPL_US_EQ",
+            "quantity": -10.0,
+            "price": None,
+            "value_gbp": None,
+            "strategy": None,
+            "status": "pending",
+        }
+    ]
+    snapshot = {
+        "total_value": None,
+        "cash": None,
+        "invested": None,
+        "pnl_pct": None,
+        "num_positions": None,
+        "state": "ACTIVE",
+    }
+    md = _build_daily_md(_now(), snapshot, trades, {"total": 0})
+    assert "AAPL_US_EQ" in md
+    assert "N/A" in md
+    assert "£0.00" in md
+
+
 # --- generate_daily_report (integration) ---
 
 

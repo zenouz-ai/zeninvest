@@ -56,8 +56,8 @@ export const EpisodeCard: React.FC<EpisodeCardProps> = ({ episode, onClick }) =>
       `}
     >
       {/* Header: Title + Badge */}
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <h4 className="text-sm font-medium text-slate-100 flex-1">{episode.title}</h4>
+      <div className="flex items-start justify-between gap-3 mb-2 min-w-0">
+        <h4 className="text-sm font-medium text-slate-100 flex-1 min-w-0 break-words">{episode.title}</h4>
         <div
           className={`
             px-2.5 py-0.5 text-xs font-semibold rounded-full border

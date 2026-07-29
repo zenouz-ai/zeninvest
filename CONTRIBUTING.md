@@ -8,7 +8,7 @@ materials are intentionally omitted from the public tree.
 
 ## Prerequisites
 
-- Python `3.11+`
+- Python `3.11–3.13` (3.11 recommended)
 - [Poetry](https://python-poetry.org/docs/#installation)
 - Docker is optional for local experimentation
 
@@ -17,7 +17,7 @@ materials are intentionally omitted from the public tree.
 ```bash
 git clone https://github.com/zenouz-ai/zeninvest.git
 cd zeninvest
-poetry install
+poetry install --with learning
 cp config/.env.example .env
 poetry run alembic upgrade head
 ```

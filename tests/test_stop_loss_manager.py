@@ -448,6 +448,44 @@ class TestReplaceStop:
             "cancel_order must be called before place_stop_order"
         )
 
+    def test_replacement_marks_cancelled_stop_in_local_db(self, mock_settings, db_session):
+        """A broker-confirmed cancellation is reflected locally without waiting for sync."""
+        db_session.add(Order(
+            timestamp=datetime.now(timezone.utc),
+            ticker="LNG_US_EQ",
+            action="SELL",
+            order_type="stop",
+            quantity=-1.0,
+            stop_price=90.0,
+            status="pending",
+            t212_order_id="old_id_local",
+        ))
+        db_session.commit()
+
+        mock_client = MagicMock()
+        mock_client.cancel_order.return_value = {}
+        mock_client.place_stop_order.return_value = {"id": "new_id_local", "status": "NEW"}
+        mock_client.get_pending_orders.return_value = []
+
+        slm = self._make_live_manager(mock_settings, mock_client)
+        slm._replace_stop(
+            ticker="LNG_US_EQ",
+            quantity=1.0,
+            new_stop_price=95.0,
+            current_price=100.0,
+            old_stop_info={"id": "old_id_local", "stopPrice": 90.0},
+            adjustment_type="trailing",
+            trigger_reason="trailing_ratchet",
+        )
+
+        old_order = (
+            db_session.query(Order)
+            .filter(Order.t212_order_id == "old_id_local")
+            .one()
+        )
+        assert old_order.status == "cancelled"
+        assert "replacement" in old_order.error_message
+
     def test_emergency_fallback_when_new_stop_fails(self, mock_settings, db_session):
         """When new stop fails after old is cancelled, emergency stop at old price is placed."""
         mock_client = MagicMock()

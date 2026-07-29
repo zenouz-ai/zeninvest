@@ -153,6 +153,7 @@ class LabelComputer:
 
         Each input row must include ``cycle_id``, ``ticker``, and ``timestamp``.
         """
+        decision_rows = list(decision_rows)
         records: list[dict[str, object]] = []
         order_pairs = self._load_trade_outcomes_for_tickers(
             {str(r["ticker"]) for r in decision_rows}
@@ -169,10 +170,10 @@ class LabelComputer:
             prices = self._fetch_prices(ticker, decision_ts, max(self.cfg.horizons_days) + 5)
             barrier = self._barrier_from_prices(prices, decision_ts)
             realized = self._first_realized_outcome_after(
-                order_pairs.get(ticker, ()),
+                order_pairs.get(ticker, []),
                 decision_ts,
             )
-            exit_reason = self._infer_exit_reason(realized, stop_losses.get(ticker, ()))
+            exit_reason = self._infer_exit_reason(realized, stop_losses.get(ticker, []))
             actually_traded = realized is not None
             label = self._derive_label(
                 forward_returns=forward_returns,
@@ -437,12 +438,16 @@ class LabelComputer:
         outcomes: list[dict],
         decision_ts: datetime,
     ) -> dict | None:
+        match_window = timedelta(hours=1)
         for outcome in outcomes:
             buy_ts = outcome.get("buy_timestamp")
             if buy_ts is None:
                 continue
-            # The BUY must be at or after the decision (we only keep one match per decision).
-            if buy_ts >= decision_ts - timedelta(hours=1):
+            # Attribute a realized trade only to the decision that caused the
+            # entry.  The former open-ended upper bound attached the same later
+            # trade to every historical BUY/QUEUED decision for that ticker,
+            # inflating closed-trade counts and leaking outcomes across folds.
+            if decision_ts - match_window <= buy_ts <= decision_ts + match_window:
                 return outcome
         return None
 

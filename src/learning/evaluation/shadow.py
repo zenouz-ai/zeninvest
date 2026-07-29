@@ -190,15 +190,10 @@ class ShadowEvaluator:
             return []
 
     def _latest_artifact_run_id(self) -> str | None:
-        from src.data.database import get_session
-        from src.learning.registry import active_dataset_version, resolve_champion_run
+        from src.learning.evaluation.gbm_inference import latest_gbm_artifact
 
-        session = get_session()
-        try:
-            row = resolve_champion_run(session, dataset_version=active_dataset_version())
-            return row.run_id if row else None
-        finally:
-            session.close()
+        run_id, _, _ = latest_gbm_artifact()
+        return run_id
 
     def _persist(self, entry: dict[str, Any]) -> None:
         session = get_session()

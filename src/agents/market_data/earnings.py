@@ -98,12 +98,18 @@ def count_trading_days_between(start_date: date, end_date: date) -> int | None:
 
 
 def _extract_next_earnings_date(calendar_data: Any) -> date | None:
-    if not calendar_data:
+    # yfinance has returned dicts, DataFrames, Series, and NumPy arrays across
+    # releases.  A direct truth-value check raises for array-like payloads.
+    if calendar_data is None:
         return None
     if isinstance(calendar_data, dict):
+        if not calendar_data:
+            return None
         raw = calendar_data.get("Earnings Date")
-        if isinstance(raw, list) and raw:
-            raw = raw[0]
+        if isinstance(raw, (list, tuple, pd.Series, pd.Index)):
+            raw = raw[0] if len(raw) else None
+        elif hasattr(raw, "size") and hasattr(raw, "flat"):
+            raw = next(iter(raw.flat), None) if int(raw.size) else None
         return _normalize_to_date(raw)
     return None
 

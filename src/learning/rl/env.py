@@ -33,6 +33,8 @@ from typing import Any, Sequence
 import numpy as np
 import pandas as pd
 
+from src.learning.spec import label_columns
+
 # Lazy gymnasium import: callers without the `rl` extra can still import
 # everything else in src.learning.rl.
 try:  # pragma: no cover - import gate
@@ -249,7 +251,7 @@ class DecisionReplayEnv:  # pragma: no cover - exercised in unit test
     # ------------------------------------------------------------------
 
     def _auto_features(self) -> list[str]:
-        exclude = {
+        exclude = set(label_columns()) | {
             "cycle_id",
             "ticker",
             "decision_ts",

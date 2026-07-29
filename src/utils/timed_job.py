@@ -79,7 +79,7 @@ def timed_job(job_id: str, *, run_type: str | None = None, reraise: bool = False
                             "started_at": started_at.isoformat(),
                         },
                     )
-                except Exception:
+                except Exception:  # nosec B110
                     pass
 
             outcome: Any = None
@@ -138,7 +138,7 @@ def timed_job(job_id: str, *, run_type: str | None = None, reraise: bool = False
                                 "duration_seconds": duration_seconds,
                             },
                         )
-                    except Exception:
+                    except Exception:  # nosec B110
                         pass
 
             return outcome

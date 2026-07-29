@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from src.learning.dataset.splits import WalkForwardSplits, WalkForwardSplitter
+from src.learning.spec import label_columns
 from src.utils.logger import get_logger
 
 logger = get_logger("learning.gbm")
@@ -45,6 +46,11 @@ DEFAULT_MONOTONIC: dict[str, int] = {
 }
 
 DEFAULT_CLASSES: tuple[str, ...] = ("big_loser", "stall", "big_winner")
+
+
+def leaking_feature_columns(columns: Iterable[str]) -> set[str]:
+    """Return outcome/label columns that are unsafe as decision-time inputs."""
+    return set(columns) & set(label_columns())
 
 
 @dataclass
@@ -126,7 +132,10 @@ def _lazy_lightgbm():
 
 def _select_numeric_features(df: pd.DataFrame, label_col: str) -> list[str]:
     """Pick numeric feature columns, excluding metadata and labels."""
-    exclude = {label_col, "cycle_id", "ticker", "decision_ts"}
+    # The merged parquet intentionally contains both decision-time features and
+    # forward/realized labels.  Excluding only the primary target leaks P&L,
+    # barrier timing, and other post-decision facts into training.
+    exclude = set(label_columns()) | {label_col, "cycle_id", "ticker", "decision_ts"}
     cols = []
     for col in df.columns:
         if col in exclude:

@@ -599,6 +599,10 @@ class StopLossManager:
                 try:
                     self.client.cancel_order(str(old_order_id))
                     cancelled_order_id = str(old_order_id)
+                    self.order_manager.mark_order_cancelled_local(
+                        cancelled_order_id,
+                        reason=f"Cancelled before {adjustment_type} stop replacement",
+                    )
                     logger.info(f"Cancelled old stop for {ticker}: order_id={old_order_id}")
                 except Exception as e:
                     logger.warning(

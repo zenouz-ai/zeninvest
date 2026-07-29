@@ -13,6 +13,7 @@ import pandas as pd
 
 from src.data.database import get_session
 from src.data.models import LearningRun
+from src.learning.evaluation.gates import GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW
 from src.learning.evaluation.policies import (
     BAD_LABELS,
     DEFAULT_EVAL_POLICIES,
@@ -63,6 +64,70 @@ def _has_realized(row: pd.Series) -> bool:
     return bool(row.get("actually_traded")) or (
         row.get("trade_pnl_gbp") is not None and not pd.isna(row.get("trade_pnl_gbp"))
     )
+
+
+def _realized_trade_representative_mask(df: pd.DataFrame) -> pd.Series:
+    """Select one causal decision row per unique realized trade.
+
+    Older exported datasets can contain the same realized outcome on several
+    historical decisions for a ticker.  Prefer an explicit outcome id when a
+    dataset provides one; otherwise use the trade timestamps as a stable
+    fingerprint and keep the decision closest to (but not after) the BUY.
+    """
+    raw_mask = df.apply(_has_realized, axis=1)
+    if not raw_mask.any():
+        return pd.Series(False, index=df.index, dtype=bool)
+
+    realized = df.loc[raw_mask].copy()
+    realized["_source_index"] = realized.index
+    keys = pd.Series(pd.NA, index=realized.index, dtype="object")
+
+    if "trade_outcome_id" in realized.columns:
+        has_id = realized["trade_outcome_id"].notna()
+        keys.loc[has_id] = "id:" + realized.loc[has_id, "trade_outcome_id"].astype(str)
+
+    legacy_cols = ["ticker", "trade_buy_timestamp", "trade_sell_timestamp"]
+    if all(col in realized.columns for col in legacy_cols):
+        missing_key = keys.isna()
+        complete = realized[legacy_cols].notna().all(axis=1) & missing_key
+        keys.loc[complete] = (
+            "legacy:"
+            + realized.loc[complete, "ticker"].astype(str)
+            + "|"
+            + realized.loc[complete, "trade_buy_timestamp"].astype(str)
+            + "|"
+            + realized.loc[complete, "trade_sell_timestamp"].astype(str)
+        )
+
+    # Synthetic/test rows without a durable trade fingerprint remain distinct.
+    for position, idx in enumerate(realized.index):
+        if pd.isna(keys.loc[idx]):
+            keys.loc[idx] = f"row:{position}"
+    realized["_trade_key"] = keys
+
+    decision_values = (
+        realized["decision_ts"]
+        if "decision_ts" in realized.columns
+        else pd.Series(pd.NaT, index=realized.index)
+    )
+    buy_values = (
+        realized["trade_buy_timestamp"]
+        if "trade_buy_timestamp" in realized.columns
+        else pd.Series(pd.NaT, index=realized.index)
+    )
+    decision_ts = pd.to_datetime(decision_values, errors="coerce", utc=True)
+    buy_ts = pd.to_datetime(buy_values, errors="coerce", utc=True)
+    realized["_pre_entry"] = decision_ts.notna() & buy_ts.notna() & (decision_ts <= buy_ts)
+    realized["_entry_distance"] = (buy_ts - decision_ts).abs().dt.total_seconds().fillna(float("inf"))
+    realized = realized.sort_values(
+        ["_trade_key", "_pre_entry", "_entry_distance", "decision_ts"],
+        ascending=[True, False, True, False],
+        kind="stable",
+    )
+    representatives = realized.drop_duplicates("_trade_key", keep="first")["_source_index"]
+    result = pd.Series(False, index=df.index, dtype=bool)
+    result.loc[representatives.tolist()] = True
+    return result
 
 
 def _recommend_champion(row: pd.Series) -> RecommendedAction:
@@ -229,7 +294,7 @@ def _recommend_combined(
 
 def _compute_outcome_kpis(df: pd.DataFrame) -> dict[str, Any]:
     """Aggregate fast-winner and slow-win KPIs on realized subset."""
-    realized_mask = df.apply(_has_realized, axis=1)
+    realized_mask = _realized_trade_representative_mask(df)
     realized = df.loc[realized_mask]
     if realized.empty:
         return {"fast_winner_hit_rate": None, "slow_win_rate": None}
@@ -276,6 +341,7 @@ def _attach_gbm_probs(df: pd.DataFrame, project_root: Path) -> pd.DataFrame:
 
 def _latest_gbm_artifact(project_root: Path) -> tuple[str | None, list[str] | None, list[str]]:
     from src.data.database import get_session
+    from src.learning.models.gbm import leaking_feature_columns
     from src.learning.registry import active_dataset_version, resolve_champion_run
 
     session = get_session()
@@ -288,7 +354,16 @@ def _latest_gbm_artifact(project_root: Path) -> tuple[str | None, list[str] | No
             return None, None, ["big_loser", "stall", "big_winner"]
         metrics = json.loads(metrics_path.read_text())
         gbm = metrics.get("gbm") or {}
-        return row.run_id, gbm.get("feature_columns"), gbm.get("classes") or [
+        feature_columns = gbm.get("feature_columns")
+        leaked = leaking_feature_columns(feature_columns or [])
+        if leaked:
+            logger.warning(
+                "Ignoring unsafe GBM artifact %s with post-outcome features: %s",
+                row.run_id,
+                sorted(leaked),
+            )
+            return None, None, ["big_loser", "stall", "big_winner"]
+        return row.run_id, feature_columns, gbm.get("classes") or [
             "big_loser",
             "stall",
             "big_winner",
@@ -318,11 +393,10 @@ def _predict_gbm(
     if not boosters:
         return None
 
-    available = [c for c in feature_cols if c in df.columns]
-    if not available:
+    if not any(c in df.columns for c in feature_cols):
         return None
-    X = df[available].copy()
-    for col in available:
+    X = df.reindex(columns=feature_cols).copy()
+    for col in feature_cols:
         X[col] = pd.to_numeric(X[col], errors="coerce").fillna(0.0)
 
     prob_sum = None
@@ -484,34 +558,31 @@ def _policy_metrics(
 ) -> dict[str, Any]:
     n = len(df)
     bad_mask = df.apply(_is_bad_row, axis=1)
-    realized_mask = df.apply(_has_realized, axis=1)
-    realized_df = df.loc[realized_mask]
+    realized_mask = _realized_trade_representative_mask(df)
     realized_bad = bad_mask & realized_mask
 
     would_skip = recommendations.isin(["skip"])
-    would_trade = ~would_skip
 
     saved = 0.0
     missed = 0.0
     if "trade_pnl_gbp" in df.columns and realized_mask.any():
-        pnl = pd.to_numeric(df.loc[realized_mask, "trade_pnl_gbp"], errors="coerce").fillna(0.0)
-        skip_realized = would_skip & realized_mask
-        trade_realized = would_trade & realized_mask
-        saved = float(-pnl[skip_realized & bad_mask.loc[realized_mask]].sum())
-        missed = float(pnl[skip_realized & ~bad_mask.loc[realized_mask]].sum())
+        pnl = pd.to_numeric(df["trade_pnl_gbp"], errors="coerce").fillna(0.0)
+        saved = float(-pnl[realized_mask & would_skip & bad_mask].sum())
+        missed = float(pnl[realized_mask & would_skip & ~bad_mask].sum())
 
     vetoed = would_skip.sum()
     veto_hits = int((would_skip & bad_mask).sum())
     veto_total = int(would_skip.sum())
     losers = int(bad_mask.sum())
     loser_flagged = int((would_skip & bad_mask).sum())
+    realized_count = int(realized_mask.sum())
 
     metrics: dict[str, Any] = {
         "policy_id": policy_id.value,
         "n_rows": n,
         "bad_decision_rate": float(bad_mask.mean()) if n else 0.0,
-        "realized_n": int(realized_mask.sum()),
-        "bad_decision_rate_realized": float(realized_bad.sum() / realized_mask.sum())
+        "realized_n": realized_count,
+        "bad_decision_rate_realized": float(realized_bad.sum() / realized_count)
         if realized_mask.any()
         else None,
         "realized_pnl_gbp_sum": float(
@@ -525,7 +596,7 @@ def _policy_metrics(
         "precision_at_veto": float(veto_hits / veto_total) if veto_total else None,
         "big_loser_recall": float(loser_flagged / losers) if losers else None,
         "veto_count": int(vetoed),
-        "low_confidence": realized_mask.sum() < 200,
+        "low_confidence": realized_count < GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW,
     }
 
     if "alpha_pct" in df.columns and realized_mask.any():
@@ -622,6 +693,7 @@ def run_counterfactual_evaluation(
         policy_metrics[PolicyId.CHAMPION_AS_IS.value].update(outcome_kpis)
 
     train_metrics = _load_latest_train_metrics(root)
+    safe_artifact_run_id, _, _ = _latest_gbm_artifact(root)
     closed_trades = int(policy_metrics.get(PolicyId.CHAMPION_AS_IS.value, {}).get("realized_n") or 0)
 
     from src.learning.evaluation.gates import check_promotion_gates
@@ -635,7 +707,7 @@ def run_counterfactual_evaluation(
         "closed_trades": closed_trades,
         "policies": policy_metrics,
         "rl_ope": rl_ope,
-        "artifact_run_id": _latest_train_run_id(root),
+        "artifact_run_id": safe_artifact_run_id,
         "thresholds": {
             "gbm_veto": gbm_veto,
             "memory_veto": mem_veto,
@@ -643,10 +715,20 @@ def run_counterfactual_evaluation(
         },
         "outcome_kpis": outcome_kpis,
     }
+    try:
+        from src.learning.evaluation.outcome_join import shadow_summary
+
+        shadow = shadow_summary(days=30)
+    except Exception as exc:
+        logger.warning("Shadow gate context unavailable: %s", exc)
+        shadow = {}
+
     gates = check_promotion_gates(
         evaluation_metrics=eval_payload,
         train_metrics=train_metrics,
         closed_trades=closed_trades,
+        shadow_days=int(shadow.get("span_days") or 0),
+        shadow_rows=int(shadow.get("total_scores") or 0),
     )
     eval_payload["gates"] = gates.to_dict()
 
@@ -703,6 +785,8 @@ def run_counterfactual_evaluation(
 
 
 def _load_latest_train_metrics(root: Path) -> dict[str, Any]:
+    from src.learning.models.gbm import leaking_feature_columns
+
     run_id = _latest_train_run_id(root)
     if not run_id:
         return {}
@@ -710,9 +794,18 @@ def _load_latest_train_metrics(root: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     try:
-        return json.loads(path.read_text())
+        metrics = json.loads(path.read_text())
     except json.JSONDecodeError:
         return {}
+    leaked = leaking_feature_columns((metrics.get("gbm") or {}).get("feature_columns") or [])
+    if leaked:
+        logger.warning(
+            "Ignoring unsafe training metrics for %s with post-outcome features: %s",
+            run_id,
+            sorted(leaked),
+        )
+        return {}
+    return metrics
 
 
 def _build_disagreements(

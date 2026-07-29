@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from src.learning.dataset.splits import WalkForwardSplits, WalkForwardSplitter
+from src.learning.spec import label_columns
 from src.utils.logger import get_logger
 
 logger = get_logger("learning.stall")
@@ -112,7 +113,7 @@ def train_stall_model(
         raise ValueError(f"Missing label column: {label_col}")
 
     work = df.copy().sort_values("decision_ts").reset_index(drop=True)
-    exclude = {
+    exclude = set(label_columns()) | {
         label_col,
         "cycle_id",
         "ticker",

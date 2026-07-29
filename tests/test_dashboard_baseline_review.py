@@ -62,3 +62,13 @@ def test_baseline_review_disabled_when_dashboard_off(client) -> None:
         mock_settings.dashboard_enabled = False
         resp = client.get("/api/outcomes/baseline-review")
         assert resp.status_code == 503
+
+
+def test_baseline_review_missing_fixture_returns_503(client) -> None:
+    with patch(
+        "src.agents.reporting.trade_loss_review.load_baseline_fixture",
+        side_effect=FileNotFoundError("baseline missing"),
+    ):
+        resp = client.get("/api/outcomes/baseline-review", params={"window_days": 30})
+    assert resp.status_code == 503
+    assert "baseline missing" in resp.json()["detail"]

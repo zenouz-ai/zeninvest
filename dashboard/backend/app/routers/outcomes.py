@@ -158,6 +158,8 @@ async def get_baseline_review(
     try:
         report = build_baseline_review_report(session, window_days=window_days)
         return report.to_dict()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     finally:
         session.close()
 

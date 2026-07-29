@@ -4,14 +4,24 @@ from datetime import date, datetime
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import numpy as np
 import pandas as pd
 
 from src.agents.market_data.earnings import (
+    _extract_next_earnings_date,
     count_trading_days_between,
     count_trading_days_until,
     default_earnings_context,
     get_earnings_context,
 )
+
+
+def test_extract_next_earnings_date_handles_array_like_payloads() -> None:
+    assert _extract_next_earnings_date(np.array([])) is None
+    assert _extract_next_earnings_date({"Earnings Date": np.array([])}) is None
+    assert _extract_next_earnings_date(
+        {"Earnings Date": np.array([datetime(2026, 4, 20)])}
+    ) == date(2026, 4, 20)
 
 
 def _price_history() -> pd.DataFrame:

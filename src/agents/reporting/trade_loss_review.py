@@ -31,6 +31,11 @@ def _ensure_utc(dt: datetime | None) -> datetime | None:
 
 def load_baseline_fixture(path: Path | str | None = None) -> dict[str, Any]:
     fixture_path = Path(path) if path else DEFAULT_BASELINE_FIXTURE
+    if not fixture_path.is_file():
+        raise FileNotFoundError(
+            f"Trade-loss baseline fixture missing: {fixture_path}. "
+            "Ensure fixtures/dev/*.json is present in the image or mounted at /app/fixtures."
+        )
     return json.loads(fixture_path.read_text())
 
 

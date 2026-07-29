@@ -91,6 +91,10 @@
   * {
     @apply border-terminal-border;
   }
+  html {
+    /* Avoid iOS rubber-band revealing white edges; keep dark chrome. */
+    background-color: var(--color-bg);
+  }
   input, select {
     @apply focus:outline-none focus:ring-2 focus:ring-cyan/40 focus:ring-offset-2 focus:ring-offset-terminal-bg;
   }
@@ -102,11 +106,33 @@
       linear-gradient(90deg, rgba(99, 50, 255, 0.05) 1px, transparent 1px);
     background-size: 72px 72px;
     -webkit-mask-image: none;
+    /* Prefer wrapping long tickers / mono blobs over horizontal page scroll */
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   /* Atmospheric grid mask overlay via pseudo is not possible on body — handled in App shell */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    overflow-wrap: anywhere;
+  }
+
+  img, svg, video, canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  pre, code {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  table {
+    max-width: 100%;
   }
 }
 
@@ -119,8 +145,15 @@
       rgba(14, 16, 28, 0.86);
     box-shadow: var(--shadow-panel);
     border-radius: var(--radius-md);
-    padding: var(--space-5);
+    padding: var(--space-4);
     transition: box-shadow var(--transition-base);
+    min-width: 0;
+    overflow-x: auto;
+  }
+  @media (min-width: 640px) {
+    .card {
+      padding: var(--space-5);
+    }
   }
   .card:hover {
     box-shadow: var(--shadow-card-hover);
@@ -135,7 +168,13 @@
       rgba(14, 16, 28, 0.92);
     box-shadow: var(--shadow-glow-strong);
     border-radius: var(--radius-lg);
-    padding: var(--space-6);
+    padding: var(--space-4);
+    min-width: 0;
+  }
+  @media (min-width: 640px) {
+    .dashboard-panel {
+      padding: var(--space-6);
+    }
   }
 
   /* Nested / soft surface */
@@ -249,6 +288,11 @@
   /* Text level helpers */
   .text-dim   { color: var(--color-text-dim); }
   .text-muted-brand { color: var(--color-text-muted); }
+
+  /* Mobile layout guardrails — keep tables inside the viewport */
+  .mobile-scroll-x {
+    @apply -mx-1 max-w-[100vw] overflow-x-auto px-1;
+  }
 }
 
 /* Respect reduced motion */
@@ -256,5 +300,12 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .card,
+  .dashboard-panel {
+    border-radius: var(--radius-sm);
   }
 }

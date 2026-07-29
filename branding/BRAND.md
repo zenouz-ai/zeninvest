@@ -22,6 +22,10 @@ The Z letterform is constructed entirely from graph nodes and edges — no solid
 - `graph-theory-z.svg` — dark background version (cyan→emerald nodes)
 - `graph-theory-z-light.svg` — light background version (deeper teal→green nodes)
 - `zenouz-final.html` — full brand kit with all 5 shortlisted concepts for future use
+- Dashboard home-screen / PWA icons (Graph Theory Z on atmospheric dark field):
+  - `dashboard/frontend/public/apple-touch-icon.png` (180×180 — iOS Add to Home Screen)
+  - `dashboard/frontend/public/icon-192.png` / `icon-512.png` / `icon-512-maskable.png`
+  - Regenerate with `poetry run python scripts/generate_app_icons.py` (requires Pillow)
 
 ---
 

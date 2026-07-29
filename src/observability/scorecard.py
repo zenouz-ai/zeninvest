@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -12,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from dashboard.backend.app.database import Run
 from src.data.database import get_session
+from src.utils.fingerprints import get_repo_sha
 
 # Frozen Jun 2026 baseline (fixtures/dev snapshot) — see docs/AGENTIC_TRANSFORMATION_PLAN.md
 FROZEN_BASELINE = {
@@ -105,19 +105,10 @@ def compute_latency_scorecard(
 
 
 def _git_commit() -> str | None:
-    try:
-        result = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-            check=False,
-        )
-        if result.returncode == 0:
-            return result.stdout.strip() or None
-    except Exception:
-        pass
-    return None
+    sha = get_repo_sha()
+    if sha == "unknown":
+        return None
+    return sha[:7]
 
 
 def write_scorecard(

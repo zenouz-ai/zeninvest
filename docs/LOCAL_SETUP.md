@@ -44,10 +44,10 @@ From the repository root:
 ```bash
 poetry env use python3.11
 poetry config virtualenvs.in-project true
-poetry install --no-interaction
+poetry install --with learning --no-interaction
 ```
 
-This installs runtime and development dependencies, including pytest, mypy, and notebook tooling.
+This installs runtime and development dependencies, including the public learning and Parquet checks exercised by CI.
 
 ### 3. Create a local `.env`
 

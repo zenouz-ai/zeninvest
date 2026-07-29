@@ -31,7 +31,7 @@ Autonomous Multi-LLM Trading Deployment}}
 }
 
 \date{July 2026\\[0.5em]\normalsize Working paper v1.1 --- field-note / experience report
-(live-stats refresh 2026-07-19)}
+(live-stats refresh 2026-07-21)}
 
 \begin{document}
 \maketitle
@@ -47,8 +47,8 @@ traded continuously on a Trading~212 practice account since early 2026 with a
 complete decision-level audit trail. Over the 30-day window frozen on
 2026-07-11 the system closed 71 trades with a 32.4\% win rate, $-$\gbp45.95 net
 PnL, and $-$\gbp0.65 expectancy per trade; over 90 days (same freeze), 152
-closed trades with $-$\gbp0.53 expectancy. An interim post-guardrail re-measure
-as of 2026-07-19 (all-time realized closes: 202) is included below; rolling
+closed trades with $-$\gbp0.53 expectancy. An interim post-guardrail and
+data-integrity re-measure as of 2026-07-21 is included below; rolling
 30-day expectancy remained negative versus the freeze. The strongest observed
 failure mechanism was the strategy LLM's \emph{discretionary impatience} ---
 front-running deterministic hold-time discipline with early loss realizations
@@ -117,7 +117,8 @@ rather than shelved. Survivorship bias ensures such reports are rare. Our
 contribution is that field report, plus a cross-domain synthesis
 placing the trading result inside the broader 2023--2026 evidence on LLM
 value. We make no claim of statistical novelty: with a frozen 90-day
-$n{=}152$ (all-time realized closes $202$ as of 2026-07-19), our data support
+$n{=}152$ and 196 independent decision-linked closes at the 2026-07-21
+integrity audit, our data support
 ``no evidence of edge, with diagnosed mechanisms,'' not a precise effect size
 (\S\ref{sec:limitations}).
 
@@ -169,14 +170,16 @@ rate, and $-$\gbp0.53 expectancy per trade.}
 \label{tab:baseline}
 \end{table}
 
-\paragraph{Post-guardrail update (as of 2026-07-19).}
+\paragraph{Post-guardrail and integrity update (as of 2026-07-21).}
 Interim live re-measure (not a replacement of Table~\ref{tab:baseline}; not the
-formal 2026-08-08 review): rolling 30-day window closed 74 trades at 29.7\% win
-rate, $-$\gbp210.01 net PnL, and $-$\gbp2.84 expectancy (big-winner 14.9\%,
-big-loser 63.5\%; checklist 1/8 vs the Jul-11 freeze). Rolling 90-day: 163
-closes, expectancy $-$\gbp0.47. All-time realized closes: 202. Of 14 closes on
-or after 2026-07-11, 13 carry an attributed \texttt{exit\_trigger\_type}; early
-shallow loss cuts in the rolling 30d window remain 13 (target $\leq 3$). Rolling
+formal 2026-08-08 review): the rolling 30-day window contains 86 outcome rows
+at 24.4\% win rate, $-$\gbp693.24 net PnL, and $-$\gbp8.06 expectancy
+(big-winner 10.5\%, big-loser 69.8\%; checklist 1/8 vs the Jul-11 freeze).
+Rolling 90-day: 160 outcome rows, expectancy $-$\gbp5.27. The database has 214
+outcome rows, but the repaired FIFO and causal matching identify 198 unique
+closed buy orders and 196 independently evaluable decision-linked entries;
+the 200-entry influence-review gate is therefore not met. Early shallow loss
+cuts in the rolling 30d window remain 13 (target $\leq 3$). Rolling
 30d expectancy is \emph{worse} than the freeze; we make no causal claim about
 the US-10.2/10.3 guardrails before the pre-registered Aug-8 comparison.
 
@@ -225,17 +228,17 @@ Drawdown is monitored and logged; Practice mode keeps state ACTIVE
 system is \emph{diagnosable}: the exit-asymmetry bug was found from the
 system's own logs within days, with a frozen baseline and a falsifiable
 re-measurement date. Cost control held multi-LLM operation within
-\gbp2/\gbp1/\gbp1 daily provider budgets. And the dataset itself --- 202
-closed trades as of 2026-07-19 with full decision provenance, moderation
-telemetry, research logs, and benchmark-relative alpha --- is suitable for
+\gbp2/\gbp1/\gbp1 daily provider budgets. And the dataset itself --- 198 unique
+closed buy orders, 196 with causal decision links, plus moderation telemetry,
+research logs, and benchmark-relative alpha --- is suitable for
 further analysis, although still small and observational.
 
 \subsection{Limitations of our evidence}
 \label{sec:limitations}
 
 Practice account (no real fills, slippage, or market impact); frozen-window
-samples ($n{=}71$ / $n{=}152$) with all-time realized closes $202$ as of
-2026-07-19; single deployment, single period, one configuration
+samples ($n{=}71$ / $n{=}152$) and 196 independent decision-linked closes at
+the 2026-07-21 integrity audit; single deployment, single period, one configuration
 lineage, no counterfactual control arm; and confounded interventions
 (guardrail changes, prompt changes, and market drift overlap). These
 limitations are why \S\ref{sec:claims} leans on the external evidence base ---

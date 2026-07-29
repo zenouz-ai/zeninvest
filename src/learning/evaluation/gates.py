@@ -209,7 +209,14 @@ def check_promotion_gates(
     )
 
     promotion_ready = tiers[2].passed and not stop
-    summary = _build_summary(champion, combined, realized_n, promotion_ready, stop)
+    summary = _build_summary(
+        champion,
+        combined,
+        realized_n,
+        promotion_ready,
+        stop,
+        tier3_reasons,
+    )
     return GateReport(tiers=tiers, stop_the_line=stop, promotion_ready=promotion_ready, summary=summary)
 
 
@@ -235,6 +242,7 @@ def _build_summary(
     realized_n: int,
     promotion_ready: bool,
     stop: list[str],
+    influence_reasons: list[str],
 ) -> str:
     bad_rate = champion.get("bad_decision_rate_realized")
     net_pnl = champion.get("realized_pnl_gbp_sum")
@@ -259,8 +267,8 @@ def _build_summary(
         parts.append("Influence review tier passed — operator sign-off still required for live wiring.")
     elif stop:
         parts.append(f"Stop-the-line: {'; '.join(stop)}")
+    elif influence_reasons:
+        parts.append(f"Not promotion-ready: {'; '.join(influence_reasons)}")
     else:
-        parts.append(
-            f"Not promotion-ready: realized n < {GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW}. Continue shadow logging."
-        )
+        parts.append("Not promotion-ready: influence-review requirements are incomplete.")
     return " ".join(p for p in parts if p)

@@ -114,6 +114,65 @@ def test_update_trade_outcomes_idempotent(db_session) -> None:
     assert db_session.query(TradeOutcome).count() == 1
 
 
+def test_fifo_does_not_reuse_buy_consumed_by_earlier_sell(db_session) -> None:
+    base = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+    orders = [
+        Order(
+            timestamp=base,
+            ticker="FIFO_US_EQ",
+            action="BUY",
+            order_type="market",
+            quantity=10.0,
+            filled_quantity=10.0,
+            value_gbp=1000.0,
+            status="filled",
+        ),
+        Order(
+            timestamp=base + timedelta(days=1),
+            ticker="FIFO_US_EQ",
+            action="SELL",
+            order_type="market",
+            quantity=-10.0,
+            filled_quantity=10.0,
+            value_gbp=1100.0,
+            status="filled",
+        ),
+        Order(
+            timestamp=base + timedelta(days=2),
+            ticker="FIFO_US_EQ",
+            action="BUY",
+            order_type="market",
+            quantity=2.0,
+            filled_quantity=2.0,
+            value_gbp=400.0,
+            status="filled",
+        ),
+        Order(
+            timestamp=base + timedelta(days=3),
+            ticker="FIFO_US_EQ",
+            action="SELL",
+            order_type="market",
+            quantity=-2.0,
+            filled_quantity=2.0,
+            value_gbp=440.0,
+            status="filled",
+        ),
+    ]
+    db_session.add_all(orders)
+    db_session.commit()
+
+    assert update_trade_outcomes(session=db_session) == 2
+    outcomes = (
+        db_session.query(TradeOutcome)
+        .order_by(TradeOutcome.sell_timestamp.asc())
+        .all()
+    )
+    assert outcomes[0].buy_order_id == orders[0].id
+    assert outcomes[1].buy_order_id == orders[2].id
+    assert outcomes[1].buy_value_gbp == pytest.approx(400.0)
+    assert outcomes[1].pnl_gbp == pytest.approx(40.0)
+
+
 def test_recompute_trade_outcomes_rebuilds_from_wallet(db_session) -> None:
     db_session.add(
         Order(
@@ -164,6 +223,56 @@ def test_recompute_trade_outcomes_rebuilds_from_wallet(db_session) -> None:
     assert out.buy_value_gbp == 1000.0
     assert out.sell_value_gbp == 1100.0
     assert out.pnl_gbp == 100.0
+
+
+def test_recompute_preserves_benchmark_and_rederives_alpha(db_session) -> None:
+    buy_ts = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+    sell_ts = buy_ts + timedelta(days=5)
+    buy = Order(
+        timestamp=buy_ts,
+        ticker="ALPHA_US_EQ",
+        action="BUY",
+        order_type="market",
+        quantity=10.0,
+        filled_quantity=10.0,
+        value_gbp=1000.0,
+        status="filled",
+    )
+    sell = Order(
+        timestamp=sell_ts,
+        ticker="ALPHA_US_EQ",
+        action="SELL",
+        order_type="market",
+        quantity=-10.0,
+        filled_quantity=10.0,
+        value_gbp=1100.0,
+        status="filled",
+    )
+    db_session.add_all([buy, sell])
+    db_session.commit()
+    db_session.add(TradeOutcome(
+        buy_order_id=buy.id,
+        sell_order_id=sell.id,
+        ticker="ALPHA_US_EQ",
+        buy_timestamp=buy_ts,
+        sell_timestamp=sell_ts,
+        holding_days=5.0,
+        buy_value_gbp=999.0,
+        sell_value_gbp=1100.0,
+        pnl_gbp=101.0,
+        pnl_pct=10.1101,
+        benchmark_return_pct=2.0,
+        alpha_pct=8.1101,
+    ))
+    db_session.commit()
+
+    from src.agents.reporting.trade_outcome_tracker import recompute_trade_outcomes
+
+    assert recompute_trade_outcomes(session=db_session) == 1
+    outcome = db_session.query(TradeOutcome).one()
+    assert outcome.benchmark_return_pct == pytest.approx(2.0)
+    assert outcome.pnl_pct == pytest.approx(10.0)
+    assert outcome.alpha_pct == pytest.approx(8.0)
 
 
 def test_holding_days_mixed_naive_and_aware_timestamps_no_typeerror(db_session) -> None:

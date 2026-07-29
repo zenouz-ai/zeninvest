@@ -226,6 +226,38 @@ def test_spec_label_columns_includes_horizons() -> None:
     assert "realized_pnl_pct" in cols
 
 
+def test_realized_outcome_requires_decision_near_entry(learning_session) -> None:
+    computer = LabelComputer(learning_session)
+    decision_ts = datetime(2026, 4, 1, 14, 0)
+    nearby = {
+        "buy_timestamp": decision_ts + timedelta(minutes=5),
+    }
+    future = {
+        "buy_timestamp": decision_ts + timedelta(days=10),
+    }
+
+    assert computer._first_realized_outcome_after([nearby], decision_ts) == nearby
+    assert computer._first_realized_outcome_after([future], decision_ts) is None
+
+
+def test_label_computer_accepts_single_pass_iterables(learning_session) -> None:
+    computer = LabelComputer(learning_session)
+    computer._mtm_returns = lambda *_args: ({}, {}, {})  # type: ignore[method-assign]
+    computer._fetch_prices = lambda *_args: None  # type: ignore[method-assign]
+    rows = iter([
+        {
+            "cycle_id": "generator-cycle",
+            "ticker": "AAPL_US_EQ",
+            "timestamp": datetime(2026, 4, 1, 14, 0),
+        }
+    ])
+
+    result = computer.compute(rows)
+
+    assert len(result) == 1
+    assert result.iloc[0]["cycle_id"] == "generator-cycle"
+
+
 def test_parse_expected_holding_period() -> None:
     assert _parse_expected_holding_period("3 months") == pytest.approx(90.0)
     assert _parse_expected_holding_period("2 weeks") == pytest.approx(14.0)

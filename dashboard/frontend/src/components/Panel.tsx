@@ -17,7 +17,7 @@ interface PanelProps {
 export function Panel({ children, hero = false, className }: PanelProps) {
   return (
     <div
-      className={clsx('animate-fade-up overflow-hidden', className)}
+      className={clsx('animate-fade-up min-w-0 overflow-x-auto', className)}
       style={
         hero
           ? {
@@ -29,7 +29,7 @@ export function Panel({ children, hero = false, className }: PanelProps) {
               `,
               boxShadow: 'var(--shadow-glow-strong)',
               borderRadius: 'var(--radius-lg)',
-              padding: 'var(--space-6)',
+              padding: 'clamp(1rem, 3vw, var(--space-6))',
             }
           : {
               border: '1px solid var(--color-border)',
@@ -39,7 +39,7 @@ export function Panel({ children, hero = false, className }: PanelProps) {
               `,
               boxShadow: 'var(--shadow-panel)',
               borderRadius: 'var(--radius-md)',
-              padding: 'var(--space-5)',
+              padding: 'clamp(0.9rem, 2.5vw, var(--space-5))',
               transition: 'box-shadow var(--transition-base)',
             }
       }

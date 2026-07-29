@@ -162,7 +162,7 @@ def get_effective_label_config() -> LabelConfig:
                 overrides[key] = float(learning[yaml_key])
         if overrides:
             return replace(base, **overrides)
-    except Exception:
+    except Exception:  # nosec B110
         pass
     return base
 

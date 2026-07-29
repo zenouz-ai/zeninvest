@@ -541,6 +541,126 @@ class TestOrderManager:
         inst = db_session.query(Instrument).filter(Instrument.ticker == "BIO_B_US_EQ").one()
         assert inst.data_available is False
 
+    def test_buy_clamps_to_max_open_quantity(self, db_session):
+        """ENGGY-style case: allocation sizes above T212 maxOpenQuantity must clamp."""
+        db_session.add(
+            Instrument(ticker="ENGGY_US_EQ", max_open_quantity=64.0, currency="USD")
+        )
+        db_session.commit()
+
+        mock_client = MagicMock()
+        mock_client.get_position.return_value = {}
+        manager = OrderManager(client=mock_client, dry_run=True)
+
+        # £497.65 / £7.43 ≈ 67 shares — must clamp to 64
+        result = manager.execute_market_order(
+            ticker="ENGGY_US_EQ",
+            action="BUY",
+            target_amount_gbp=497.65,
+            current_price=7.43,
+            price_gbp=7.43,
+            strategy="factor",
+            conviction=81,
+        )
+
+        assert result["status"] == "dry_run"
+        assert result["quantity"] == 64.0
+        order = db_session.query(Order).one()
+        assert order.quantity == 64.0
+
+    def test_buy_clamps_max_open_minus_held(self, db_session):
+        db_session.add(Instrument(ticker="FE_US_EQ", max_open_quantity=20.0))
+        db_session.commit()
+
+        mock_client = MagicMock()
+        mock_client.get_position.return_value = {"quantity": 5.0}
+        manager = OrderManager(client=mock_client, dry_run=True)
+
+        result = manager.execute_market_order(
+            ticker="FE_US_EQ",
+            action="BUY",
+            target_amount_gbp=1000.0,
+            current_price=50.0,
+            price_gbp=50.0,
+        )
+
+        assert result["status"] == "dry_run"
+        assert result["quantity"] == 15.0  # room = 20 - 5
+
+    def test_buy_skips_when_max_open_already_reached(self, db_session):
+        db_session.add(Instrument(ticker="FE_US_EQ", max_open_quantity=10.0))
+        db_session.commit()
+
+        mock_client = MagicMock()
+        mock_client.get_position.return_value = {"quantity": 10.0}
+        manager = OrderManager(client=mock_client, dry_run=True)
+
+        result = manager.execute_market_order(
+            ticker="FE_US_EQ",
+            action="BUY",
+            target_amount_gbp=500.0,
+            current_price=50.0,
+        )
+
+        assert result["status"] == "skipped"
+        assert result["reason"] == "max_open_quantity_reached"
+        mock_client.place_market_order.assert_not_called()
+        assert db_session.query(Order).count() == 0
+
+    def test_buy_skips_when_held_quantity_unknown(self, db_session):
+        db_session.add(Instrument(ticker="ENGGY_US_EQ", max_open_quantity=64.0))
+        db_session.commit()
+
+        mock_client = MagicMock()
+        mock_client.get_position.side_effect = RuntimeError("rate limited")
+        manager = OrderManager(client=mock_client, dry_run=True)
+
+        result = manager.execute_market_order(
+            ticker="ENGGY_US_EQ",
+            action="BUY",
+            target_amount_gbp=500.0,
+            current_price=7.5,
+        )
+
+        assert result["status"] == "skipped"
+        assert result["reason"] == "held_quantity_unknown"
+        mock_client.place_market_order.assert_not_called()
+
+    def test_buy_max_position_quantity_error_does_not_denylist(self, db_session, monkeypatch):
+        db_session.add(Instrument(ticker="ENGGY_US_EQ", max_open_quantity=None))
+        db_session.commit()
+
+        recorded: list[str] = []
+        monkeypatch.setattr(
+            "src.agents.execution.order_manager.instrument_denylist.record_rejection",
+            lambda *args, **kwargs: recorded.append(args[0] if args else kwargs.get("ticker")),
+        )
+
+        mock_client = MagicMock()
+        mock_client.get_position.return_value = {}
+        response = MagicMock()
+        response.status_code = 400
+        response.text = (
+            '{"type":"/api-errors/max-position-quantity-exceeded",'
+            '"detail":"The maximum position quantity for this instrument is 64.0000000000"}'
+        )
+        mock_client.place_market_order.side_effect = httpx.HTTPStatusError(
+            "400 Bad Request",
+            request=MagicMock(),
+            response=response,
+        )
+
+        manager = OrderManager(client=mock_client, dry_run=False)
+        result = manager.execute_market_order(
+            ticker="ENGGY_US_EQ",
+            action="BUY",
+            target_amount_gbp=500.0,
+            current_price=7.5,
+        )
+
+        assert result["status"] == "failed"
+        assert recorded == []
+
     def test_portfolio_state(self):
         mock_client = MagicMock()
         mock_client.get_cash.return_value = {"free": 5000.0, "total": 10000.0}
