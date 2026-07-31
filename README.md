@@ -4,6 +4,13 @@
 [![Tests](https://img.shields.io/badge/pytest-1000%2B%20cases-00c853.svg)](#quick-start)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+> **Disclaimer.** This is a personal, non-commercial research and development
+> project maintained in a personal capacity. It is unrelated to and
+> independent of my professional employment, generates no commercial revenue,
+> and is not affiliated with any employer or registered business. Nothing
+> here is financial advice; shared for research and demonstration purposes
+> only.
+
 <p align="center">
   <img src="branding/ZenInvest.png" alt="ZenInvest" width="820" />
 </p>
