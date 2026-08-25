@@ -230,3 +230,7 @@ data/zeninvest_imports/
 credentials/
 *.key
 /journals/
+
+# Dependencies kept out of iCloud sync via the .nosync suffix
+node_modules
+node_modules.nosync/

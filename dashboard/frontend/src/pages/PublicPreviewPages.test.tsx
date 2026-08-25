@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom/server'
+import { StaticRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import PublicChat from './PublicChat'
 import PublicEvolution from './PublicEvolution'

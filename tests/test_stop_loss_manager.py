@@ -2,7 +2,7 @@
 
 import pytest
 from unittest.mock import MagicMock, patch
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -44,6 +44,9 @@ def mock_settings():
     settings.limit_order_default_offset_pct = 2.0
     settings.limit_order_time_validity = "GTC"
     settings.default_stop_loss_pct = -15.0
+    settings.early_wide_stop_enabled = False
+    settings.early_wide_stop_hold_days = 12.0
+    settings.early_stop_loss_pct = -20.0
     settings.min_order_value_gbp = 500.0
     settings.atr_multiplier = 2.0
     settings.min_stop_distance_pct = 3.0
@@ -698,3 +701,337 @@ class TestSettingsProperties:
         assert settings.profit_lock_tiers_enabled is True
         assert len(settings.profit_lock_tiers) == 1
         assert settings.profit_lock_tiers[0]["unrealized_gain_pct"] == 20.0
+
+
+class TestEarlyWideStop:
+    def test_place_missing_uses_minus_20_for_young_lot(self, manager, db_session, mock_settings):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.early_stop_loss_pct = -20.0
+        mock_settings.early_wide_stop_hold_days = 12.0
+        mock_settings.default_stop_loss_pct = -12.0
+        mock_settings.reassess_stops_enabled = False
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=2),
+                ticker="NEW_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.commit()
+
+        results = manager.place_missing_stops(
+            positions=[{"ticker": "NEW_US_EQ", "quantity": 10, "currentPrice": 100.0}],
+            stocks_data=[{"ticker": "NEW_US_EQ", "indicators": {}}],
+        )
+        assert len(results) == 1
+        assert results[0]["new_stop_price"] == 80.0
+
+    def test_reassess_widens_premature_tight_stop_on_young_lot(
+        self, manager, db_session, mock_settings
+    ):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.early_stop_loss_pct = -20.0
+        mock_settings.early_wide_stop_hold_days = 12.0
+        mock_settings.only_tighten_stops = True
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=1),
+                ticker="AAPL_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc),
+                ticker="AAPL_US_EQ",
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=88.0,
+                status="dry_run",
+                t212_order_id="tight-stop",
+            )
+        )
+        db_session.commit()
+
+        results = manager.reassess_stops(
+            positions=[{"ticker": "AAPL_US_EQ", "quantity": 10, "currentPrice": 100.0}],
+            stocks_data=[{"ticker": "AAPL_US_EQ", "indicators": {"atr_14": 5.0}}],
+        )
+        assert len(results) == 1
+        assert results[0]["new_stop_price"] == 80.0
+
+    def test_reassess_widens_young_lot_without_atr(self, manager, db_session, mock_settings):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.early_stop_loss_pct = -20.0
+        mock_settings.early_wide_stop_hold_days = 12.0
+        mock_settings.default_stop_loss_pct = -12.0
+        mock_settings.only_tighten_stops = True
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=1),
+                ticker="NOATR_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc),
+                ticker="NOATR_US_EQ",
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=88.0,
+                status="dry_run",
+                t212_order_id="tight-stop-no-atr",
+            )
+        )
+        db_session.commit()
+
+        results = manager.reassess_stops(
+            positions=[{"ticker": "NOATR_US_EQ", "quantity": 10, "currentPrice": 100.0}],
+            stocks_data=[{"ticker": "NOATR_US_EQ", "indicators": {}}],
+        )
+        assert len(results) == 1
+        assert results[0]["new_stop_price"] == 80.0
+        assert results[0]["trigger_reason"] == "early_wide_align"
+
+    def test_reassess_does_not_ratchet_stop_down_as_price_falls(
+        self, manager, db_session, mock_settings
+    ):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.early_stop_loss_pct = -20.0
+        mock_settings.early_wide_stop_hold_days = 12.0
+        mock_settings.only_tighten_stops = True
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=2),
+                ticker="FALL_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc),
+                ticker="FALL_US_EQ",
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=80.0,
+                status="dry_run",
+                t212_order_id="entry-floor-stop",
+            )
+        )
+        db_session.commit()
+
+        results = manager.reassess_stops(
+            positions=[{
+                "ticker": "FALL_US_EQ",
+                "quantity": 10,
+                "currentPrice": 90.0,
+                "averagePrice": 100.0,
+            }],
+            stocks_data=[{"ticker": "FALL_US_EQ", "indicators": {"atr_14": 4.5}}],
+        )
+        assert results == []
+
+    def test_reassess_keeps_tier_profit_lock_on_young_lot(
+        self, manager, db_session, mock_settings
+    ):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.early_stop_loss_pct = -20.0
+        mock_settings.early_wide_stop_hold_days = 12.0
+        mock_settings.only_tighten_stops = True
+        mock_settings.profit_lock_tiers_enabled = True
+        mock_settings.profit_lock_tier_for_gain = MagicMock(
+            return_value={
+                "unrealized_gain_pct": 30.0,
+                "min_lock_pct": 15.0,
+                "rule_label": "30%->15%",
+            }
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=2),
+                ticker="WIN_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc),
+                ticker="WIN_US_EQ",
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=110.5,
+                status="dry_run",
+                t212_order_id="profit-lock-stop",
+            )
+        )
+        db_session.commit()
+
+        results = manager.reassess_stops(
+            positions=[{
+                "ticker": "WIN_US_EQ",
+                "quantity": 10,
+                "currentPrice": 130.0,
+                "averagePrice": 100.0,
+                "walletImpact": {"totalCost": 1000.0, "unrealizedProfitLoss": 300.0},
+            }],
+            stocks_data=[{"ticker": "WIN_US_EQ", "indicators": {"atr_14": 20.0}}],
+        )
+        assert results == [] or all(r["new_stop_price"] >= 110.5 for r in results)
+
+    def test_reassess_clamps_tier_stop_below_entry_on_young_lot(
+        self, manager, db_session, mock_settings
+    ):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.early_stop_loss_pct = -20.0
+        mock_settings.early_wide_stop_hold_days = 12.0
+        mock_settings.only_tighten_stops = True
+        mock_settings.profit_lock_tiers_enabled = True
+        mock_settings.profit_lock_tier_for_gain = MagicMock(
+            return_value={
+                "unrealized_gain_pct": 3.5,
+                "min_lock_pct": 5.0,
+                "rule_label": "gbp-gain-below-entry",
+            }
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=2),
+                ticker="FX_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc),
+                ticker="FX_US_EQ",
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=95.0,
+                status="dry_run",
+                t212_order_id="tier-below-entry",
+            )
+        )
+        db_session.commit()
+
+        results = manager.reassess_stops(
+            positions=[{
+                "ticker": "FX_US_EQ",
+                "quantity": 10,
+                "currentPrice": 100.0,
+                "averagePrice": 100.0,
+                "walletImpact": {"totalCost": 1000.0, "unrealizedProfitLoss": 40.0},
+            }],
+            stocks_data=[{"ticker": "FX_US_EQ", "indicators": {}}],
+        )
+        assert len(results) == 1
+        assert results[0]["new_stop_price"] == 80.0
+
+    def test_filled_broker_stop_resets_holding_age(
+        self, manager, db_session, mock_settings
+    ):
+        mock_settings.early_wide_stop_enabled = True
+        now = datetime.now(timezone.utc)
+        db_session.add(
+            Order(
+                timestamp=now - timedelta(days=20),
+                ticker="REBUY_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=now - timedelta(days=5),
+                ticker="REBUY_US_EQ",
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=88.0,
+                price=88.0,
+                status="filled",
+                t212_order_id="filled-stop",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=now - timedelta(days=1),
+                ticker="REBUY_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=50.0,
+                status="filled",
+            )
+        )
+        db_session.commit()
+
+        days, entry = manager._lot_state_for_ticker("REBUY_US_EQ")
+        assert days is not None
+        assert days < 1.5
+        assert entry == 50.0
+
+
+class TestEarlyWideStopConfig:
+    def test_defaults_off_when_block_missing(self):
+        from src.utils.config import Settings
+        settings = Settings(config={
+            "trading": {}, "risk": {}, "strategy": {},
+            "moderation": {}, "models": {}, "data_providers": {},
+            "cost_limits": {"anthropic_daily_gbp": 1, "openai_daily_gbp": 1,
+                            "google_daily_gbp": 1, "total_monthly_gbp": 50,
+                            "alert_threshold_pct": 80},
+        })
+        assert settings.early_wide_stop_enabled is False
+        assert settings.early_wide_stop_hold_days == 12.0
+        assert settings.early_stop_loss_pct == -20.0
+
+    def test_reads_wave1_keys(self):
+        from src.utils.config import Settings
+        settings = Settings(config={
+            "trading": {}, "risk": {}, "strategy": {},
+            "moderation": {}, "models": {}, "data_providers": {},
+            "cost_limits": {"anthropic_daily_gbp": 1, "openai_daily_gbp": 1,
+                            "google_daily_gbp": 1, "total_monthly_gbp": 50,
+                            "alert_threshold_pct": 80},
+            "order_management": {
+                "early_wide_stop_enabled": True,
+                "early_wide_stop_hold_days": 12,
+                "early_stop_loss_pct": -20,
+            },
+        })
+        assert settings.early_wide_stop_enabled is True
+        assert settings.early_wide_stop_hold_days == 12.0
+        assert settings.early_stop_loss_pct == -20.0

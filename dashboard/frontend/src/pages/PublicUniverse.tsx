@@ -5,6 +5,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PageBrandHeader } from '../components/PageBrandHeader'
 import { Panel } from '../components/Panel'
 import { PublicPageBanner } from '../components/PublicPageBanner'
+import { ResponsiveTable } from '../components/ResponsiveTable'
 import { SkeletonCard } from '../components/Skeleton'
 import { StatusPill } from '../components/StatusPill'
 import { safeFormat } from '../utils/date'
@@ -64,38 +65,36 @@ export default function PublicUniverse() {
         ) : rows.length === 0 ? (
           <EmptyState message="No public universe rows yet." hint="Rows appear after screening snapshots have been written." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-terminal-border text-left">
-                  <th className="px-4 py-3 label-mono">Ticker</th>
-                  <th className="px-4 py-3 label-mono">Name</th>
-                  <th className="px-4 py-3 label-mono">Sector</th>
-                  <th className="px-4 py-3 label-mono">Industry</th>
-                  <th className="px-4 py-3 label-mono">Market Cap</th>
-                  <th className="px-4 py-3 label-mono">Status</th>
-                  <th className="px-4 py-3 label-mono">Last Screened</th>
+          <ResponsiveTable label="Universe sample data">
+            <thead>
+              <tr className="border-b border-terminal-border text-left">
+                <th className="px-4 py-3 label-mono">Ticker</th>
+                <th className="px-4 py-3 label-mono">Name</th>
+                <th className="px-4 py-3 label-mono">Sector</th>
+                <th className="px-4 py-3 label-mono">Industry</th>
+                <th className="px-4 py-3 label-mono">Market Cap</th>
+                <th className="px-4 py-3 label-mono">Status</th>
+                <th className="px-4 py-3 label-mono">Last Screened</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.ticker} className="border-b border-terminal-border/70 last:border-b-0">
+                  <td className="px-4 py-3 font-mono text-terminal-text">{row.ticker}</td>
+                  <td className="px-4 py-3">{row.name ?? '—'}</td>
+                  <td className="px-4 py-3 text-terminal-text-dim">{row.sector ?? '—'}</td>
+                  <td className="px-4 py-3 text-terminal-text-dim">{row.industry ?? '—'}</td>
+                  <td className="px-4 py-3">{row.market_cap_bucket}</td>
+                  <td className="px-4 py-3">
+                    <StatusPill label={row.status} variant={row.status === 'Available' ? 'active' : 'warning'} />
+                  </td>
+                  <td className="px-4 py-3 text-terminal-text-dim">
+                    {row.last_screened_at ? safeFormat(row.last_screened_at, 'MMM dd, yyyy HH:mm', '—') : 'Never'}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.ticker} className="border-b border-terminal-border/70 last:border-b-0">
-                    <td className="px-4 py-3 font-mono text-terminal-text">{row.ticker}</td>
-                    <td className="px-4 py-3">{row.name ?? '—'}</td>
-                    <td className="px-4 py-3 text-terminal-text-dim">{row.sector ?? '—'}</td>
-                    <td className="px-4 py-3 text-terminal-text-dim">{row.industry ?? '—'}</td>
-                    <td className="px-4 py-3">{row.market_cap_bucket}</td>
-                    <td className="px-4 py-3">
-                      <StatusPill label={row.status} variant={row.status === 'Available' ? 'active' : 'warning'} />
-                    </td>
-                    <td className="px-4 py-3 text-terminal-text-dim">
-                      {row.last_screened_at ? safeFormat(row.last_screened_at, 'MMM dd, yyyy HH:mm', '—') : 'Never'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </ResponsiveTable>
         )}
       </Panel>
     </div>

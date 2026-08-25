@@ -191,7 +191,7 @@ If you get this error, check:
 1. **Are you in the project root?**
    ```bash
    pwd
-   # Should show: /path/to/Investment-agent
+   # Should show: /path/to/zeninvest
    ```
 
 2. **Does the file exist?**

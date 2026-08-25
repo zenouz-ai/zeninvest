@@ -4468,6 +4468,17 @@ class Orchestrator:
             and stop_loss_pct
             and stop_loss_pct < 0
         ):
+            from src.agents.execution.protective_stop import effective_stop_loss_pct
+
+            stop_loss_pct = effective_stop_loss_pct(
+                holding_days=0.0,
+                requested_pct=float(stop_loss_pct),
+                default_pct=float(self.settings.default_stop_loss_pct),
+                early_pct=float(getattr(self.settings, "early_stop_loss_pct", -20.0)),
+                early_hold_days=float(getattr(self.settings, "early_wide_stop_hold_days", 12.0)),
+                enabled=bool(getattr(self.settings, "early_wide_stop_enabled", False)),
+                unknown_hold_is_mature=False,
+            )
             executed_qty = exec_result.get("quantity", 0)
             if executed_qty > 0:
                 try:

@@ -2,13 +2,34 @@
 
 **Canonical source of truth:**
 [`docs/HONEST_AI_VALUE_REVIEW.md`](../../docs/HONEST_AI_VALUE_REVIEW.md)
-(full working paper, checklist, publication path, roadmap story IDs).
+(full working paper, checklist, publication path). This directory is the
+**shortened arXiv preprint**. When facts change, update the markdown first,
+then sync substance here.
 
-This directory is the **shortened arXiv preprint** of that document.
-Single-column, self-contained preprint style (no external `.sty`), `natbib`
-numeric citations. All references verified against arXiv abstract pages on
-2026-07-18. When facts change, update the markdown first, then sync substance
-here so US-13.2 does not drift.
+**Do not submit.** US-11.3 shipped on 24 Aug; US-13.2 remains gated on the
+pre-registered but unmeasured US-11.4 ablation and operator sign-off. Claim
+nothing about Wave 1 before the 7 Sep freeze. Primary category for a future
+announcement is **cs.AI** (or cs.MA), cross-list **q-fin.TR** and **cs.CE**.
+
+v2 (2026-08-24) unfreezes `main.tex` after the WP1–WP4 rewrite. Story IDs and
+the operator register stay in the markdown; they do not belong in this file.
+Every statistic is a `\zi*` macro from `figures/numbers.tex`.
+
+## Figures and generated numbers
+
+```bash
+python3 scripts/paper_figures.py          # -> papers/arxiv/figures/
+```
+
+Renders F0–F7 plus `figures/numbers.tex` from committed fixtures only — no
+database access. Sources:
+
+- `fixtures/dev/paper/extract.json` (T2, F0/F1/F2/F6/F7, 9 Aug column, costs)
+- `fixtures/dev/trade_loss_review_baseline_2026-07-11.json` (Table 1 freeze)
+- `fixtures/dev/trade_loss_review_2026-08-24.json` (23 Aug review)
+
+Do **not** point the script at `data/investment_agent.db`. A fixture that has
+drifted from live is itself a finding; bump `as_of` and rewrite the extract.
 
 ## Build
 
@@ -18,30 +39,38 @@ pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
 
 Requires TeX Live with `lmodern`, `microtype`, `natbib`, `xcolor`,
-`booktabs`, `titlesec`, `hyperref` (Debian/Ubuntu:
+`booktabs`, `titlesec`, `graphicx`, `amsmath`, `hyperref` (Debian/Ubuntu:
 `texlive-latex-recommended texlive-latex-extra texlive-bibtex-extra lmodern
 texlive-fonts-recommended`). Compiles cleanly on TeX Live 2023+; arXiv
 defaults to TeX Live 2025.
 
 ## Submission checklist (do not submit before these are green)
 
-1. **v2 evidence lands** — fold in the 2026-08-08 guardrail-review outcome,
-   the US-11.3 power analysis, and the US-11.4 committee ablation before (or
-   as the first revision after) announcement. See roadmap US-13.2 gate.
-2. **Read the PDF end-to-end** — author name/affiliation/email, numbers vs
-   `fixtures/dev/*.json`, and every citation.
+1. **US-11.3 has shipped; US-11.4 is pre-registered, not measured**
+   (`docs/COMMITTEE_ABLATION_PLAN.md`). 3/8 on 23 Aug is **not** a submit-now
+   signal. See `docs/reviews/2026-08-24-trade-loss-wave1.md` and
+   `docs/PAPER_V2_REVIEW_AND_PLAN.md`. Claim nothing about Wave 1 before 7 Sep.
+2. **Read the PDF end-to-end** — author block, every `\zi*` versus the
+   fixtures, every citation against its arXiv abstract page.
 3. Strip comments from `main.tex` (arXiv publishes the source).
-4. Upload `main.tex` + `references.bib` + `main.bbl` (arXiv runs its own
-   TeX; including the generated `.bbl` avoids BibTeX surprises).
-5. Primary category **q-fin.TR**, cross-list **cs.CE** (endorsement may be
-   required the first time you submit to q-fin.TR).
-6. License: **CC BY 4.0** recommended (allows the public mirror and future
-   journal versions); arXiv's default non-exclusive license also works.
-7. After the announcement, add the arXiv ID to
-   `docs/HONEST_AI_VALUE_REVIEW.md`, the README, and `roadmap.ts` (US-13.2).
+4. Upload `main.tex` + `references.bib` + `main.bbl` + `figures/`.
+5. Primary category **cs.AI** (or cs.MA), cross-list **q-fin.TR** and **cs.CE**.
+6. License: **CC BY 4.0** recommended.
+7. Double-blind venues need a WP8 anonymized build (no ZenInvest, broker,
+   author, or repository in the body). That variant is not in this directory.
+
+## Raster reproducibility
+
+`scripts/paper_figures.py` uses `bbox_inches="tight"`, so PNG/PDF canvas size
+depends on local matplotlib and fonts (the committed PNG metadata records
+matplotlib 3.10.9). The
+**data** in `numbers.tex` is reproducible from fixtures; the **bytes** of the
+rasters are not. Re-render and commit figures only when a fixture or the
+drawing code changed — not for environment churn. Artifact reproducibility
+and byte reproducibility are different R-ladder claims.
 
 ## Build note (VPS)
 
 This host may not have TeX Live installed (`pdflatex` absent). Rebuild the PDF
 on a machine with TeX before arXiv upload; source changes in `main.tex` do not
-require a committed PDF (PDFs are gitignored).
+require a committed PDF (PDFs of `main.pdf` are gitignored; figure PDFs are not).

@@ -103,12 +103,42 @@ generated {rejection.get('generated_at', '—')}</p>
 
     champion = policies.get(PolicyId.CHAMPION_AS_IS.value, {})
     low_n = champion.get("low_confidence")
+    from src.learning.evaluation.gates import GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW
+
     warning = (
-        "<p><strong>Low sample:</strong> Realized trade count is below 200 — "
+        f"<p><strong>Low sample:</strong> Realized trade count is below "
+        f"{GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW} — "
         "treat PnL counterfactuals as directional only.</p>"
         if low_n
         else ""
     )
+
+    power = gates.get("power_analysis") or {}
+    power_html = ""
+    metrics = (power.get("metrics") or {}) if isinstance(power, dict) else {}
+    if metrics:
+        power_rows = ""
+        for metric_name, body in metrics.items():
+            by_n = body.get("by_n") or {}
+            for n_key, cell in by_n.items():
+                detect = cell.get("can_detect_5pp")
+                detect_txt = "yes" if detect else ("no" if detect is False else "—")
+                mde_pp = cell.get("mde_pp")
+                mde_txt = f"{mde_pp}pp" if mde_pp is not None else str(cell.get("mde", "—"))
+                power_rows += (
+                    f"<tr><td>{metric_name}</td><td>{n_key}</td>"
+                    f"<td>{mde_txt}</td><td>{detect_txt}</td></tr>"
+                )
+        n_req = power.get("n_required_big_loser_5pp", "—")
+        power_html = f"""
+<h2>Power analysis (US-11.3)</h2>
+<p>MDE at α=0.05 / 80% power. Tier 3 n=200
+{"can" if power.get("tier3_n200_can_detect_5pp") else "cannot"}
+detect a 5pp improvement in big_loser_rate
+(MDE {power.get("tier3_n200_big_loser_mde_pp")}pp).
+Powered floor n={n_req}. See power_calibration.json.</p>
+<table><thead><tr><th>Metric</th><th>n</th><th>MDE</th><th>Detect 5pp?</th></tr></thead>
+<tbody>{power_rows}</tbody></table>"""
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/>
@@ -125,6 +155,7 @@ th{{background:#f8fafc;}}
 {payload.get('closed_trades')} realized trades · dataset {payload.get('dataset_version')}</p>
 <div class="summary">{summary}</div>
 {warning}
+{power_html}
 <h2>Policy comparison</h2>
 <table><thead><tr>
 <th>Policy</th><th>Bad rate (realized)</th><th>n</th><th>Net counterfactual £</th>

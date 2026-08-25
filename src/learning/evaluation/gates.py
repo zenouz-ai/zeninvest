@@ -9,8 +9,20 @@ from src.learning.evaluation.policies import PolicyId
 
 # Canonical thresholds (single source of truth — docs reference these tiers).
 GATE_MIN_CLOSED_TRADES_SHADOW_LIVE = 50
-GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW = 200
-GATE_MIN_CLOSED_TRADES_LIVE_INFLUENCE = 500
+# US-11.3 power calibration (2026-08-24). Conventional n=200 cannot detect a
+# 5pp improvement in big_loser_rate at α=0.05 / 80% power. Wald MDE at
+# n=200 is ≈9.87pp under the roadmap prior p=0.54 (n_required=780) and
+# ≈9.67pp on the 2026-08-23 decision-linked parquet mix p≈0.61
+# (n_required=749). The floor is frozen at 780 (the more conservative
+# 0.54 prior, closer to Bernoulli max-variance). Recompute with
+# `poetry run python -m src.learning.cli power-calibration`; artifact
+# `data/learning/power_calibration.json`. This is a live promotion-policy
+# change: T2 freeze n=260 decision-linked (as-of 2026-08-23) no longer
+# meets the influence-review floor.
+GATE_MIN_CLOSED_TRADES_INFLUENCE_REVIEW = 780
+# Live influence never auto-passes. Floor raised with the review gate so a
+# "500 closed trades" live tier is not weaker than influence review.
+GATE_MIN_CLOSED_TRADES_LIVE_INFLUENCE = 780
 GATE_MIN_SHADOW_CALENDAR_DAYS = 30
 GATE_MIN_WALK_FORWARD_FOLDS = 2
 GATE_MIN_TOP_DECILE_LIFT_PCT = 3.0
@@ -35,9 +47,10 @@ class GateReport:
     stop_the_line: list[str] = field(default_factory=list)
     promotion_ready: bool = False
     summary: str = ""
+    power_analysis: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "tiers": [
                 {
                     "tier_id": t.tier_id,
@@ -52,6 +65,9 @@ class GateReport:
             "promotion_ready": self.promotion_ready,
             "summary": self.summary,
         }
+        if self.power_analysis:
+            payload["power_analysis"] = self.power_analysis
+        return payload
 
 
 def check_promotion_gates(
@@ -217,7 +233,19 @@ def check_promotion_gates(
         stop,
         tier3_reasons,
     )
-    return GateReport(tiers=tiers, stop_the_line=stop, promotion_ready=promotion_ready, summary=summary)
+    from src.learning.evaluation.power import PowerCalibrator
+
+    power_analysis = PowerCalibrator.from_evaluation_metrics(
+        evaluation_metrics, train_metrics
+    ).gate_power_analysis()
+
+    return GateReport(
+        tiers=tiers,
+        stop_the_line=stop,
+        promotion_ready=promotion_ready,
+        summary=summary,
+        power_analysis=power_analysis,
+    )
 
 
 def _baseline_big_loser_recall(baselines: dict[str, Any]) -> float | None:

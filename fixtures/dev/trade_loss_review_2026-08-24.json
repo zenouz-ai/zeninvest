@@ -1,0 +1,74 @@
+{
+  "review_id": "trade-loss-2026-08-24",
+  "baseline_date": "2026-07-11",
+  "pre_registered_follow_up": "2026-08-08",
+  "closed_on": "2026-08-24",
+  "as_of": "2026-08-23",
+  "next_review": "2026-09-07",
+  "window_days": 30,
+  "checklist_pass_count_2026-08-09": 4,
+  "checklist_pass_count_2026-08-23": 3,
+  "checklist_total": 8,
+  "metrics_30d_2026-08-23": {
+    "closed_trades": 54,
+    "win_rate_pct": 42.6,
+    "total_pnl_gbp": -310.44,
+    "expectancy_gbp": -5.75,
+    "big_winner_hit_rate": 0.37,
+    "big_loser_rate": 0.556,
+    "early_shallow_loss_cuts": 0,
+    "unattributed_stop_pnl_gbp": -287.09,
+    "unattributed_stop_n": 8,
+    "slow_bleed_pnl_gbp": -259.12,
+    "slow_bleed_n": 17,
+    "gain_realization_pnl_gbp": 359.79,
+    "gain_realization_n": 23
+  },
+  "hold_significance_all_time": {
+    "n": 278,
+    "ge12_wins": 49,
+    "ge12_n": 75,
+    "lt12_wins": 56,
+    "lt12_n": 203,
+    "fisher_or": 4.95,
+    "fisher_p": 1.4e-8
+  },
+  "llm_vs_coin": {
+    "all_time_win_rate": 0.378,
+    "all_time_binom_p_vs_50": 5.4e-5,
+    "post_guardrail_win_rate": 0.433,
+    "post_guardrail_binom_p_vs_50": 0.25,
+    "breakeven_win_rate_at_payoff": 0.57
+  },
+  "ml": {
+    "live_allowed": false,
+    "shadow_ok": true,
+    "influence_review": false,
+    "mean_alpha_pct": -3.0,
+    "unique_buys": 262
+  },
+  "decision": {
+    "wave": 1,
+    "shipped": "early_wide_broker_stops",
+    "config": {
+      "early_wide_stop_enabled": true,
+      "early_wide_stop_hold_days": 12,
+      "early_stop_loss_pct": -20,
+      "default_stop_loss_pct": -12
+    },
+    "deferred": ["slow_bleed_10_to_14", "c10_max_positions_25", "live_ml", "council_disagree_queue"],
+    "kill_switch": "order_management.early_wide_stop_enabled"
+  },
+  "success_tests_2026-09-07": {
+    "need_at_least": 2,
+    "require_shallow_cuts_zero": true,
+    "vs": {
+      "total_pnl_gbp": -310.44,
+      "unattributed_stop_pnl_gbp": -287.09,
+      "unattributed_stop_n": 8,
+      "sub_5d_loss_pnl_gbp": -202.0,
+      "early_shallow_loss_cuts": 0,
+      "checklist_pass_count": 3
+    }
+  }
+}

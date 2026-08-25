@@ -3,7 +3,7 @@
 **Always run from the project root** (so `src` and `dashboard` are importable). Running from `dashboard/backend` causes `ModuleNotFoundError: No module named 'src'`.
 
 ```bash
-cd "/Users/Kayvan/Library/Mobile Documents/com~apple~CloudDocs/AI_Projects/Investment-agent"
+cd "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Projects/zeninvest"
 poetry run uvicorn dashboard.backend.app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -43,7 +43,7 @@ poetry run uvicorn dashboard.backend.app.main:app --host 0.0.0.0 --port 8000 --r
 ### Solution 4: Run from project root with explicit path
 
 ```bash
-cd "/Users/Kayvan/Library/Mobile Documents/com~apple~CloudDocs/AI_Projects/Investment-agent"
+cd "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Projects/zeninvest"
 PYTHONPATH="$(pwd)" poetry run uvicorn dashboard.backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 

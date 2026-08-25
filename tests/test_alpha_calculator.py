@@ -97,7 +97,7 @@ def test_tier3_gate_fails_on_negative_mean_alpha() -> None:
     evaluation = {
         "run_id": "eval-test",
         "policies": {
-            PolicyId.CHAMPION_AS_IS.value: {"realized_n": 250},
+            PolicyId.CHAMPION_AS_IS.value: {"realized_n": 800},
             PolicyId.CHALLENGER_COMBINED.value: {
                 "net_counterfactual_gbp": 100.0,
                 "mean_alpha_pct": -0.5,
@@ -116,7 +116,7 @@ def test_tier3_gate_fails_on_negative_mean_alpha() -> None:
     report = check_promotion_gates(
         evaluation_metrics=evaluation,
         train_metrics=train_metrics,
-        closed_trades=250,
+        closed_trades=800,
         compute_alpha_enabled=True,
     )
     tier3 = next(t for t in report.tiers if t.tier_id == "influence_review")

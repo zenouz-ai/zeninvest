@@ -27,7 +27,7 @@
   <img src="branding/ZenInvest_Promo.png" alt="ZenInvest promotional poster" width="760" />
 </p>
 
-**Status:** Proof of Concept (`v1.0`) with 1,300+ pytest cases, Docker-based local/runtime workflows, and an operator dashboard. Roadmap: **59 delivered / 24 pipeline / 83 total (~71%)** — US-13.1 honest AI-value review published ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)); verification foundation (VER-1) continues as prerequisite for learning promotion ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)).
+**Status:** Proof of Concept (`v1.0`) with 1,400+ pytest cases, Docker-based local/runtime workflows, and an operator dashboard. Roadmap: **60 delivered / 23 pipeline / 83 total (~72%)** — US-13.1 honest AI-value review published ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)); verification foundation (VER-1) continues as prerequisite for learning promotion ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)).
 
 ## Important Notes
 
@@ -83,7 +83,7 @@ The refresh lane keeps the system grounded in broker truth between full strategy
 
 Shadow-only learning and memory tracks sit behind hard gates — each has a kill switch and a documented fallback:
 
-- **Learning loop (shadow → gated).** Tabular ML + champion/challenger evaluation; no live influence until `200+` closed trades and operator sign-off.
+- **Learning loop (shadow → gated).** Tabular ML + champion/challenger evaluation; influence review starts at 780 independent decision-linked closes, while live influence also requires all gates and explicit operator sign-off.
 - **Rejection diagnostics (Wave 1).** Per-stage good-miss vs false-reject counterfactuals over declined tickers — dashboard evidence only.
 - **Memory track (Wave 1).** Operator-only Track B: vector similar-case search, optional Neo4j sector/regime panel, episodes JSON export — not wired into live committee (`memory_inject_strategy` false).
 - **Parallel moderation (delivered).** Concurrent GPT + Gemini review behind a kill switch.
@@ -250,7 +250,7 @@ See [Public Repo Scope](docs/PUBLIC_REPO_SCOPE.md).
 
 ## Project Evolution
 
-**Wave + Gate + ICE** roadmap: **59 delivered / 24 pipeline / 83 total (~71%)**. **US-13.1** (honest AI-value review) delivered; **Wave 1 active:** verification foundation (alpha-adjusted, regime-stratified, power-calibrated promotion gates) — prerequisite for all learning promotion. **US-13.2** (arXiv field note) is gated on the 2026-08-08 guardrail review and VER-1 ablation results. **Wave 2 next:** calibration (US-2.1, US-2.2) + memory curation. **Wave 3:** Evolution Engine automation. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md) · [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
+**Wave + Gate + ICE** roadmap: **60 delivered / 23 pipeline / 83 total (~72%)**. **US-13.1** (honest AI-value review) delivered; **Wave 1 active:** verification foundation (alpha-adjusted, regime-stratified, power-calibrated promotion gates) — prerequisite for all learning promotion. **US-13.2** (arXiv field note) remains gated: the August guardrail review closed at 3/8 (not a green light), and the pre-registered committee ablation is still unmeasured. **Wave 2 next:** calibration (US-2.1, US-2.2) + memory curation. **Wave 3:** Evolution Engine automation. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md) · [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
 
 ## Documentation Index
 

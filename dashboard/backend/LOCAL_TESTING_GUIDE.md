@@ -13,7 +13,7 @@ This guide walks you through testing the dashboard instrumentation on your local
 Open a **new terminal window** (keep it running):
 
 ```bash
-cd /path/to/Investment-agent
+cd /path/to/zeninvest
 poetry run python dashboard/backend/run_server.py
 ```
 
@@ -43,7 +43,7 @@ You should see empty arrays `[]` if no cycles have run yet, or existing data if 
 In the **same terminal** (or a new one), run a dry-run cycle:
 
 ```bash
-cd /path/to/Investment-agent
+cd /path/to/zeninvest
 poetry run python -m src.orchestrator.main --dry-run
 ```
 
@@ -121,7 +121,7 @@ session.close()
 **Fix:**
 ```bash
 # Ensure you're in the project root
-cd /path/to/Investment-agent
+cd /path/to/zeninvest
 
 # Verify dashboard package is installed
 poetry run python -c "import dashboard; print('OK')"

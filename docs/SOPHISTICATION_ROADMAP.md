@@ -13,7 +13,7 @@ The roadmap uses a **Wave + Gate + ICE** framework (see the canonical repo for f
 3. **Live influence** stays data-gated; **diagnostics and shadow** work does not
 4. Lower-leverage investigations stay in later waves unless tied to an active epic
 
-**Current counts (machine-readable source in the repo):** **59 delivered · 24 pipeline · 83 total (~71%)**.
+**Current counts (machine-readable source in the repo):** **60 delivered · 23 pipeline · 83 total (~72%)**.
 
 ## Delivered Themes
 
@@ -46,7 +46,7 @@ Wave 1 data/memory pipeline stories delivered (2026-06-21):
 | **EQ-1** | US-6.7 | Rejected-decision funnel Tier 1 — parquet, dashboard, evaluate funnel block |
 | **MEM-1** | US-6.2 → US-6.4 → US-6.5 | Track B operator tools: embeddings search, **optional** Neo4j graph panel, episodes JSON |
 
-**Verification foundation (active):** Before any learning policy can influence live decisions, the promotion verifier is being hardened — benchmark-relative alpha (not beta-contaminated raw PnL), regime-stratified gates (RISK_ON / RISK_OFF / NEUTRAL), power-calibrated thresholds, and a pre-registered committee-debate ablation. This is a prerequisite for all Wave 2 learning promotion.
+**Verification foundation (active):** Before any learning policy can influence live decisions, the promotion verifier is being hardened — benchmark-relative alpha (not beta-contaminated raw PnL), regime-stratified gates (RISK_ON / RISK_OFF / NEUTRAL), power-calibrated thresholds, and a pre-registered committee-debate ablation. Influence review now starts at 780 independent decision-linked closes; live influence also requires every gate and explicit operator sign-off. The committee ablation remains unmeasured: its primary expectancy target is about 470 closes per arm for a £5/trade MDE using the published variance, while 1,565/arm is the secondary 5 pp rate floor. This is a prerequisite for all Wave 2 learning promotion.
 
 **Track B clarifications (public):**
 

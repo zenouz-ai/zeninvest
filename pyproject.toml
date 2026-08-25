@@ -25,6 +25,7 @@ rich = ">=13.0.0"
 click = ">=8.3.3"
 tenacity = ">=9.0.0"
 google-genai = "^1.64.0"
+cryptography = ">=50.0.0"
 fastapi = ">=0.139.0"
 uvicorn = {extras = ["standard"], version = "^0.41.0"}
 pydantic = ">=2.0.0"
@@ -38,6 +39,7 @@ urllib3 = ">=2.7.0"
 pytest = ">=8.0.0"
 pytest-asyncio = ">=0.23.0"
 pytest-cov = ">=5.0.0"
+httpx2 = ">=2.0.0"
 mypy = ">=1.8.0"
 jupyter = ">=1.0.0"
 ipykernel = ">=6.0.0"
@@ -77,12 +79,6 @@ optional = true
 gymnasium = ">=0.29.0"
 # d3rlpy ships its own torch wheel; pin loosely so we can install on CPU-only hosts.
 d3rlpy = ">=2.5.0"
-
-[tool.poetry.group.mlflow]
-optional = true
-
-[tool.poetry.group.mlflow.dependencies]
-mlflow = ">=2.14.0"
 
 [build-system]
 requires = ["poetry-core"]

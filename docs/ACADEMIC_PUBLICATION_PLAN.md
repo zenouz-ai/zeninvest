@@ -2,8 +2,8 @@
 title: Academic Publication Plan
 tags: [research, publication, evaluation, preregistration]
 status: active
-last_updated: 2026-07-19
-related: [HONEST_AI_VALUE_REVIEW.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md]
+last_updated: 2026-08-24
+related: [HONEST_AI_VALUE_REVIEW.md, PAPER_V2_REVIEW_AND_PLAN.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md, reviews/2026-08-24-trade-loss-wave1.md]
 ---
 
 # Academic Publication Plan
@@ -14,6 +14,9 @@ Develop the current audited field note into a serious empirical paper about the
 incremental value and failure modes of LLM components in a trading decision system.
 The target contribution is a reproducible negative-result study, not a claim that one
 deployment represents all LLM trading systems.
+
+The concrete v2 rewrite scope, figure set, and publication ladder derived from this plan
+live in [PAPER_V2_REVIEW_AND_PLAN.md](PAPER_V2_REVIEW_AND_PLAN.md) (review of 2026-08-24).
 
 ## Research questions
 
@@ -35,7 +38,7 @@ comparison. Exploratory findings must be labelled separately.
 - Reconcile fills, GBP wallet impact, timestamps, costs, benchmark returns, and missing
   outcomes.
 - Publish a data dictionary, exclusion flow, and immutable dataset hashes.
-- Complete US-11.3 power analysis before interpreting null results.
+- Apply the delivered US-11.3 power analysis when interpreting null results (n=260 MDE 8.66pp; current promotion floor 780).
 
 **Exit criterion:** an independent script reproduces every table from frozen artifacts.
 
@@ -57,9 +60,10 @@ assumptions across policies.
 
 ### Gate C — Pre-registered interventions
 
-1. Complete the 2026-08-08 exit-guardrail review against the 2026-07-11 freeze.
+1. Complete the 2026-08-08 exit-guardrail review against the 2026-07-11 freeze. **Done 2026-08-24** (late): 4/8 on 9 Aug, 3/8 on 23 Aug. Write-up [reviews/2026-08-24-trade-loss-wave1.md](reviews/2026-08-24-trade-loss-wave1.md). This is **not** a publication green light; US-11.3 shipped on 24 Aug, while US-13.2 still needs the pre-registered US-11.4 result and operator sign-off.
 2. Run US-11.4 committee ablation with the primary endpoint and stopping rule fixed in
-   advance.
+   advance. **Plan frozen 2026-08-25:** [COMMITTEE_ABLATION_PLAN.md](COMMITTEE_ABLATION_PLAN.md).
+   Do not measure until that file's n rule is met.
 3. If operationally safe, randomize eligible decisions between approved policy variants;
    otherwise use shadow execution with a deterministic assignment schedule.
 

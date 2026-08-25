@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-08-23",
+  "as_of_timestamp": "2026-08-23T23:59:59",
+  "exported_at": "2026-08-24T15:30:00+00:00",
+  "source": "live data/investment_agent.db, aggregates only; no tickers or order ids",
+  "unit_notes": {
+    "raw_outcome_rows": "trade_outcomes rows with sell_timestamp <= as_of",
+    "realized_filled": "both linked buy and sell orders status=filled (realized_trade_outcomes_query)",
+    "unique_closed_buys": "distinct buy_order_id on realized rows",
+    "decision_linked": "unique buy with a live-cycle strategy_decisions BUY or QUEUED within ±1 hour of buy_timestamp",
+    "influence_review_gate": "780 independent decision-linked unique buys (US-11.3 power-calibrated floor)",
+    "live_ml_gate": "780 independent decision-linked unique buys plus operator sign-off; gates.py live_influence never auto-passes"
+  },
+  "exclusion_flow": {
+    "as_of": "2026-08-23",
+    "steps": [
+      {"stage": "raw_outcome_rows", "n": 278, "dropped": 0, "drop_reason": null},
+      {"stage": "realized_filled_buy_and_sell", "n": 278, "dropped": 0, "drop_reason": "buy or sell order not status=filled"},
+      {"stage": "unique_closed_buys", "n": 262, "dropped": 16, "drop_reason": "multiple outcome rows per buy_order_id (partial/multiple exits)"},
+      {"stage": "decision_linked_pm_1h", "n": 260, "dropped": 2, "drop_reason": "no live-cycle BUY/QUEUED strategy_decision within ±1 hour of buy_timestamp"}
+    ],
+    "analysis_set": {
+      "n": 260,
+      "wins": 92,
+      "win_rate": 0.3538,
+      "unit": "unique_buy_with_causal_BUY_or_QUEUED_decision"
+    },
+    "as_of_2026-07-21": {
+      "raw_outcome_rows": 215,
+      "realized_filled": 215,
+      "unique_closed_buys": 199,
+      "decision_linked_pm_1h": 197,
+      "paper_v1_reported": {"raw": 214, "unique_buys": 198, "decision_linked": 196},
+      "note": "Live replay is +1 at each step versus the 21 Jul write-up; likely a late-day row or a subsequent FIFO rewrite."
+    }
+  },
+  "gates": {
+    "influence_review": {
+      "threshold": 780,
+      "denominator": "independent decision-linked unique buys",
+      "n": 260,
+      "met": false
+    },
+    "unique_buys_count": {
+      "denominator": "unique filled buy_order_id on realized outcomes",
+      "n": 262,
+      "met_as_influence_review": false,
+      "note": "Not the influence-review gate."
+    },
+    "live_ml": {
+      "threshold": 780,
+      "denominator": "independent decision-linked unique buys",
+      "n": 260,
+      "met": false,
+      "never_auto_passes": true
+    }
+  },
+  "freeze_reconstruction": {
+    "committed_freeze_2026-07-11": {
+      "closed_trades": 71,
+      "win_rate_pct": 32.4,
+      "total_pnl_gbp": -45.95,
+      "expectancy_gbp": -0.65,
+      "source": "fixtures/dev/trade_loss_review_baseline_2026-07-11.json"
+    },
+    "replay_30d_ending_2026-07-11_on_repaired_ledger": {
+      "closed_trades": 70,
+      "wins": 18,
+      "win_rate_pct": 25.7,
+      "total_pnl_gbp": -446.42,
+      "expectancy_gbp": -6.38,
+      "big_winner_hit_rate": 0.1143,
+      "big_loser_rate": 0.6857,
+      "early_shallow_loss_cuts": 13,
+      "interval": "[as_of-30d, as_of] with as_of=2026-07-11T23:59:59 (not calendar 2026-06-11 00:00)",
+      "verified_live_ledger": "2026-08-25",
+      "note": "Does not recover the freeze. The 21 Jul FIFO/causal-match repair rewrote historical rows. Confirmatory Table 1 freeze column stays the committed JSON; like-for-like comparison is this replay vs 23 Aug. Pace labels filled 2026-08-25 from the same closed interval (8/70 big-winner, 48/70 big-loser)."
+    }
+  },
+  "windows_30d_closed_interval": {
+    "note": "sell_timestamp in [as_of-30d, as_of]. compute_current_review_metrics has no upper bound and must not be used for historical as-of.",
+    "2026-07-11_committed_freeze": {
+      "closed_trades": 71,
+      "wins": 23,
+      "win_rate_pct": 32.4,
+      "total_pnl_gbp": -45.95,
+      "expectancy_gbp": -0.65,
+      "big_winner_hit_rate": 0.1268,
+      "big_loser_rate": 0.6197,
+      "early_shallow_loss_cuts": null,
+      "early_shallow_loss_cuts_approx": 20,
+      "source": "committed freeze JSON; shallow cuts were ~20+ in the investigation narrative"
+    },
+    "2026-08-09": {
+      "closed_trades": 61,
+      "wins": 31,
+      "losses": 30,
+      "win_rate_pct": 50.8,
+      "total_pnl_gbp": -64.51,
+      "expectancy_gbp": -1.06,
+      "big_winner_hit_rate": 0.377,
+      "big_loser_rate": 0.459,
+      "avg_loss_hold_days": 8.8,
+      "early_shallow_loss_cuts": 0,
+      "checklist_pass_count": 4
+    },
+    "2026-08-23": {
+      "closed_trades": 54,
+      "wins": 23,
+      "losses": 31,
+      "win_rate_pct": 42.6,
+      "total_pnl_gbp": -310.44,
+      "expectancy_gbp": -5.75,
+      "big_winner_hit_rate": 0.3704,
+      "big_loser_rate": 0.5556,
+      "avg_loss_hold_days": 7.9,
+      "early_shallow_loss_cuts": 0,
+      "checklist_pass_count": 3
+    }
+  },
+  "entry_quality": {
+    "all_time_realized_rows": {"n": 278, "wins": 105, "win_rate": 0.3777, "binom_p_vs_50": 5.4e-05},
+    "post_guardrail_sell_on_or_after_2026-07-12": {"n": 90, "wins": 39, "win_rate": 0.4333, "binom_p_vs_50": 0.25},
+    "breakeven_win_rate_at_observed_payoff": 0.57
+  },
+  "hold_time": {
+    "unit": "realized outcome rows, sell_timestamp <= 2026-08-23",
+    "n": 278,
+    "ge12d": {"n": 75, "wins": 49, "win_rate": 0.6533, "pnl_gbp": 560.03},
+    "lt12d": {"n": 203, "wins": 56, "win_rate": 0.2759, "pnl_gbp": -2172.66},
+    "fisher_or": 4.95,
+    "fisher_p": 1.4e-08,
+    "buckets": [
+      {"bucket": "0-4d", "n": 99, "wins": 26, "win_rate": 0.2626, "pnl_gbp": -1361.24},
+      {"bucket": "5-7d", "n": 39, "wins": 19, "win_rate": 0.4872, "pnl_gbp": -64.52},
+      {"bucket": "8-12d", "n": 65, "wins": 11, "win_rate": 0.1692, "pnl_gbp": -746.9},
+      {"bucket": "12-20d", "n": 56, "wins": 35, "win_rate": 0.625, "pnl_gbp": 339.75},
+      {"bucket": "20d+", "n": 19, "wins": 14, "win_rate": 0.7368, "pnl_gbp": 220.28}
+    ]
+  },
+  "moderation": {
+    "query": "Last non-null moderation_logs.consensus per (cycle_id, ticker) with timestamp <= as_of.",
+    "decisions_with_consensus": 1659,
+    "counts": {"APPROVED": 1064, "CAUTION": 531, "BLOCKED": 64},
+    "approval_rate_approved_plus_caution": 0.9614,
+    "approved_only_rate": 0.6414,
+    "blocked_rate": 0.0386,
+    "realized_unique_buys_joined_6h": {
+      "join": "nearest consensus on same ticker within 6 hours of buy_timestamp",
+      "APPROVED": {"n": 187, "wins": 66, "win_rate": 0.3529, "pnl_gbp": -1424.84},
+      "CAUTION": {"n": 73, "wins": 26, "win_rate": 0.3562, "pnl_gbp": -261.48},
+      "BLOCKED": {"n": 2, "wins": 1, "win_rate": 0.5, "pnl_gbp": 65.05}
+    }
+  },
+  "costs": {
+    "span_days": 174,
+    "first_timestamp": "2026-03-03T15:21:42",
+    "last_timestamp": "2026-08-23T23:59:59",
+    "total_gbp": 129.7293,
+    "annualized_gbp": 272.13,
+    "capital_gbp_23aug": 8586.21,
+    "api_cost_pct_of_capital": 0.0317,
+    "strategy_like_gbp": 95.7494,
+    "strategy_like_share": 0.7381,
+    "strategy_like_definition": "purpose in {strategy, strategy_candidates, strategy_positions}",
+    "by_purpose": [
+      {"purpose": "strategy", "cost_gbp": 65.7028, "n": 550},
+      {"purpose": "moderation_gpt4o", "cost_gbp": 31.4989, "n": 4238},
+      {"purpose": "strategy_candidates", "cost_gbp": 22.295, "n": 297},
+      {"purpose": "strategy_positions", "cost_gbp": 7.7516, "n": 154},
+      {"purpose": "macro_action_plan", "cost_gbp": 1.661, "n": 71},
+      {"purpose": "moderation_gemini", "cost_gbp": 0.7232, "n": 2378}
+    ],
+    "legacy_projection_gbp_per_year": [500, 750],
+    "note": "v1 paper 7-9%/yr hurdle used the £500-750 projection on ~£10k. Realized annualized API spend is £272 on £8586 (3.2%). Spread drag 1-2% is still a projection."
+  },
+  "config": {
+    "risk_rule_names": [
+      "cash_floor", "cautious_state", "correlation", "daily_loss_halt",
+      "drawdown", "max_sector", "max_single_stock", "min_holding_period",
+      "min_positions", "vix_limit"
+    ],
+    "risk_rule_count": 10,
+    "models": {
+      "strategy": "claude-sonnet-4-5-20250929",
+      "moderator_1": "gpt-4o",
+      "moderator_2": "gemini-2.5-flash"
+    },
+    "debate_rounds": 2,
+    "research_caps": {"strategy": 20, "skeptic": 8, "risk": 7, "shared": 35},
+    "daily_budgets_gbp": {"anthropic": 2, "openai": 1, "google": 1},
+    "monthly_cap_gbp": 60
+  },
+  "rolling_30d": {
+    "definition": "realized rows with sell_timestamp in [date-30d, date]; weekly points at 00:00 plus EOD freeze markers",
+    "intervention_markers": [
+      {"date": "2026-07-11", "label": "US-10.2/10.3 hard-exit floor"},
+      {"date": "2026-07-21", "label": "FIFO integrity repair"},
+      {"date": "2026-08-24", "label": "Wave 1 shipped (unmeasured)"}
+    ],
+    "points": [
+      {"date": "2026-03-15", "n": 1, "expectancy_gbp": -0.89, "total_pnl_gbp": -0.89, "win_rate_pct": 0.0, "early_shallow_loss_cuts": 0},
+      {"date": "2026-03-22", "n": 4, "expectancy_gbp": 7.14, "total_pnl_gbp": 28.54, "win_rate_pct": 50.0, "early_shallow_loss_cuts": 0},
+      {"date": "2026-03-29", "n": 27, "expectancy_gbp": -1.18, "total_pnl_gbp": -31.95, "win_rate_pct": 63.0, "early_shallow_loss_cuts": 0},
+      {"date": "2026-04-05", "n": 32, "expectancy_gbp": -5.88, "total_pnl_gbp": -188.04, "win_rate_pct": 56.2, "early_shallow_loss_cuts": 0},
+      {"date": "2026-04-12", "n": 36, "expectancy_gbp": -13.44, "total_pnl_gbp": -483.94, "win_rate_pct": 52.8, "early_shallow_loss_cuts": 0},
+      {"date": "2026-04-19", "n": 36, "expectancy_gbp": -12.77, "total_pnl_gbp": -459.72, "win_rate_pct": 52.8, "early_shallow_loss_cuts": 0},
+      {"date": "2026-04-26", "n": 36, "expectancy_gbp": -15.31, "total_pnl_gbp": -551.08, "win_rate_pct": 30.6, "early_shallow_loss_cuts": 0},
+      {"date": "2026-05-03", "n": 36, "expectancy_gbp": -9.65, "total_pnl_gbp": -347.24, "win_rate_pct": 36.1, "early_shallow_loss_cuts": 0},
+      {"date": "2026-05-10", "n": 38, "expectancy_gbp": 1.62, "total_pnl_gbp": 61.47, "win_rate_pct": 39.5, "early_shallow_loss_cuts": 0},
+      {"date": "2026-05-17", "n": 47, "expectancy_gbp": 0.08, "total_pnl_gbp": 3.67, "win_rate_pct": 38.3, "early_shallow_loss_cuts": 0},
+      {"date": "2026-05-24", "n": 34, "expectancy_gbp": -1.56, "total_pnl_gbp": -53.07, "win_rate_pct": 35.3, "early_shallow_loss_cuts": 0},
+      {"date": "2026-05-31", "n": 34, "expectancy_gbp": -4.95, "total_pnl_gbp": -168.15, "win_rate_pct": 29.4, "early_shallow_loss_cuts": 0},
+      {"date": "2026-06-07", "n": 43, "expectancy_gbp": -6.32, "total_pnl_gbp": -271.71, "win_rate_pct": 34.9, "early_shallow_loss_cuts": 0},
+      {"date": "2026-06-14", "n": 36, "expectancy_gbp": -8.65, "total_pnl_gbp": -311.48, "win_rate_pct": 30.6, "early_shallow_loss_cuts": 0},
+      {"date": "2026-06-21", "n": 38, "expectancy_gbp": -0.94, "total_pnl_gbp": -35.59, "win_rate_pct": 44.7, "early_shallow_loss_cuts": 0},
+      {"date": "2026-06-28", "n": 47, "expectancy_gbp": -4.76, "total_pnl_gbp": -223.66, "win_rate_pct": 34.0, "early_shallow_loss_cuts": 7},
+      {"date": "2026-07-05", "n": 54, "expectancy_gbp": -4.54, "total_pnl_gbp": -245.3, "win_rate_pct": 29.6, "early_shallow_loss_cuts": 11},
+      {"date": "2026-07-11", "n": 70, "expectancy_gbp": -6.38, "total_pnl_gbp": -446.42, "win_rate_pct": 25.7, "early_shallow_loss_cuts": 13, "note": "reconstructed; freeze JSON is the confirmatory Table 1"},
+      {"date": "2026-07-19", "n": 74, "expectancy_gbp": -8.89, "total_pnl_gbp": -658.07, "win_rate_pct": 21.6, "early_shallow_loss_cuts": 13},
+      {"date": "2026-07-26", "n": 81, "expectancy_gbp": -4.98, "total_pnl_gbp": -403.63, "win_rate_pct": 33.3, "early_shallow_loss_cuts": 6},
+      {"date": "2026-08-02", "n": 71, "expectancy_gbp": -1.95, "total_pnl_gbp": -138.28, "win_rate_pct": 45.1, "early_shallow_loss_cuts": 2},
+      {"date": "2026-08-09", "n": 61, "expectancy_gbp": -1.06, "total_pnl_gbp": -64.51, "win_rate_pct": 50.8, "early_shallow_loss_cuts": 0},
+      {"date": "2026-08-16", "n": 63, "expectancy_gbp": -3.55, "total_pnl_gbp": -223.61, "win_rate_pct": 47.6, "early_shallow_loss_cuts": 0},
+      {"date": "2026-08-23", "n": 54, "expectancy_gbp": -5.75, "total_pnl_gbp": -310.44, "win_rate_pct": 42.6, "early_shallow_loss_cuts": 0}
+    ]
+  },
+  "exit_channels_30d_2026-08-23": {
+    "gain_realization": {"pnl_gbp": 359.79, "n": 23},
+    "slow_bleed": {"pnl_gbp": -259.12, "n": 17},
+    "unattributed_broker_stop": {"pnl_gbp": -287.09, "n": 8},
+    "hard_exit_unlabelled": {"pnl_gbp": -124.76, "n": 4},
+    "total_pnl_gbp": -310.44,
+    "note": "Named channels from the 23 Aug review join; residual after these four is stagnation/unclassified remainder"
+  },
+  "r_ladder_self_score": {
+    "rubric": "Xia et al. arXiv 2605.19337 Table 23",
+    "score": "R2",
+    "rationale": "Public repository, pinned Poetry environment, frozen JSON fixtures, and an end-to-end figure/table pipeline exist. Live broker DB, API keys, and fill-level snapshots are not in the package, so R3 is not claimed."
+  }
+}

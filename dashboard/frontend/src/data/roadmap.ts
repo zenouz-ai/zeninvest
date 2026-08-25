@@ -610,10 +610,10 @@ export const MILESTONES: Milestone[] = [
     epic: 'ML-1',
     activeOrder: 15,
     timeboxDays: 2,
-    description: 'Shadow LightGBM trade-outcome classifier (calibrator + GBM + stall) on v6 parquet. Model lab on /learning; not consulted by live trading. Promotion gated via src/learning/evaluation/gates.py: 200 independent decision-linked closes for influence review, 500 + sign-off for live influence.',
+    description: 'Shadow LightGBM trade-outcome classifier (calibrator + GBM + stall) on v6 parquet. Model lab on /learning; not consulted by live trading. Promotion gated via src/learning/evaluation/gates.py: 780 independent decision-linked closes for influence review, 780 + sign-off for live influence.',
     architectureComponents: ['Strategy Engine', 'Learning Pipeline', 'Dashboard'],
     materiality: 'optional',
-    gate: 'Influence review at ≥200 independent decision-linked closes (net counterfactual GBP > 0, +3% decile lift); live influence at ≥500 + operator sign-off.',
+    gate: 'Influence review at ≥780 independent decision-linked closes (net counterfactual GBP > 0, +3% decile lift); live influence at ≥780 + operator sign-off.',
   },
   {
     id: 'US-6.6',
@@ -628,7 +628,7 @@ export const MILESTONES: Milestone[] = [
       'Champion/challenger framework: offline counterfactual (cli evaluate), live shadow scoring (decision_shadow_scores), automated promotion gates. Dashboard /learning: north-star hero, gate strip, evidence tabs, model lab. Never influences execution until gates pass.',
     architectureComponents: ['Learning Pipeline', 'Orchestrator', 'Dashboard', 'Scheduler'],
     materiality: 'optional',
-    gate: 'Evidence-only until influence review tier (200 closed trades) passes; see docs/LEARNING_INSIGHTS.md §10.',
+    gate: 'Evidence-only until influence review tier (780 closed trades) passes; see docs/LEARNING_INSIGHTS.md §10.',
   },
   {
     id: 'US-6.7',
@@ -667,10 +667,10 @@ export const MILESTONES: Milestone[] = [
     timeboxDays: 3,
     track: 'Decision Quality',
     description:
-      'Gated MLflow adoption when experiment volume grows. Foundation delivered: is_champion + cli promote, dataset-version champion resolution, optional MLflow mirror (learning.mlflow_enabled=false), shadow learning alerts. Full platform when ≥200 closed trades and second operator or ≥5 trains/month. See docs/MODEL_GOVERNANCE.md.',
+      'Gated MLflow adoption when experiment volume grows. Foundation delivered: is_champion + cli promote, dataset-version champion resolution, disabled MLflow adapter, shadow learning alerts. The optional MLflow install group is withheld while upstream pins cryptography below the patched v50 floor. Full platform when ≥200 closed trades and second operator or ≥5 trains/month. See docs/MODEL_GOVERNANCE.md.',
     architectureComponents: ['Learning Pipeline', 'Scheduler', 'Notifications'],
     materiality: 'optional',
-    gate: 'Adopt MLflow Tracking when ≥200 closed trades AND (≥2 operators OR ≥5 train runs/month). Model Registry only at ≥500 + live-influence sign-off.',
+    gate: 'Adopt MLflow Tracking when ≥200 closed trades AND (≥2 operators OR ≥5 train runs/month). Model Registry only at the live-influence gate (≥780 + operator sign-off).',
   },
   {
     id: 'US-9.13',
@@ -729,7 +729,7 @@ export const MILESTONES: Milestone[] = [
       'US-6.4 code delivered 2026-06-21 (sync-neo4j, sector/regime API, Data lab panel). Production Neo4j Docker service removed from ZenInvest VPS 2026-06-24 to reclaim RAM — not used in live trading. Re-enable compose service + learning.neo4j_enabled when shadow memory shows lift, operator adopts graph weekly, or promotion gates pass. challenger_memory uses JSONL peers, not Neo4j. See docs/MEMORY_AND_LEARNING.md.',
     architectureComponents: ['Learning Pipeline', 'Dashboard', 'Memory'],
     materiality: 'optional',
-    gate: 'Re-deploy Neo4j on VPS only after operator value or ≥200 closed trades + promotion tier; no live pipeline wiring.',
+    gate: 'Re-deploy Neo4j on VPS only after operator value or the ≥780-trade influence-review tier; no live pipeline wiring.',
     successCriteria:
       'Operator re-enables Neo4j, runs sync-neo4j, and queries sector/regime graph when Track B memory proves regular value.',
   },
@@ -770,7 +770,7 @@ export const MILESTONES: Milestone[] = [
     description: 'Offline-RL research surface scaffolded May 12 under src/learning/rl/: decision-replay gymnasium env, d3rlpy CQL/IQL training, FQE + weighted-importance-sampling OPE. Strictly research-only; promotion gates documented in docs/RL_RESEARCH.md.',
     architectureComponents: ['Learning Pipeline', 'Future ML layer'],
     materiality: 'optional',
-    gate: 'Influence review at ≥200 independent decision-linked closes + positive OPE; live influence at ≥500 + operator sign-off (src/learning/evaluation/gates.py).',
+    gate: 'Influence review at ≥780 independent decision-linked closes + positive OPE; live influence at ≥780 + operator sign-off (src/learning/evaluation/gates.py).',
   },
   {
     id: 'US-7.0',
@@ -1062,7 +1062,7 @@ export const MILESTONES: Milestone[] = [
     architectureComponents: ['Market Data', 'Memory', 'Risk'],
     track: 'Agentic Maturity',
     materiality: 'optional',
-    gate: 'Defer until the 200-closed-trade influence gate and shadow memory show value; deterministic-data-only for any risk-rule use.',
+    gate: 'Defer until the 780-closed-trade influence gate and shadow memory show value; deterministic-data-only for any risk-rule use.',
   },
   {
     id: 'US-9.8',
@@ -1181,7 +1181,7 @@ export const MILESTONES: Milestone[] = [
     effort: 'M',
     priority: 'P0',
     description:
-      'Hard-exit loss/hold gates, pace-aware + long-hold profit floors, north-star KPI buy throttle, exit attribution on orders, prompt/skeptic loss-cutting discipline, exit_parameter_grid sensitivity script. Addresses early discretionary market-sell losses identified in Jul 2026 trade review.',
+      'Hard-exit loss/hold gates, pace-aware + long-hold profit floors, north-star KPI buy throttle, exit attribution on orders, prompt/skeptic loss-cutting discipline, exit_parameter_grid sensitivity script. Addresses early discretionary market-sell losses identified in Jul 2026 trade review. Wave 1 (2026-08-24): early-wide broker stops (−20% until 12d); next review 2026-09-07 — docs/reviews/2026-08-24-trade-loss-wave1.md.',
     architectureComponents: ['Orchestrator', 'Order Management', 'Reporting', 'Strategy', 'Moderation'],
     track: 'North Star',
     materiality: 'crucial',
@@ -1198,7 +1198,7 @@ export const MILESTONES: Milestone[] = [
     effort: 'M',
     priority: 'P0',
     description:
-      'Loss attribution + guardrail telemetry on Trade Review; post-loss 72h BUY cooldown; sub-strategy alignment gate (momentum + factor); regime-action prompt matrix. C10 max_positions deferred to 2026-08-08 review.',
+      'Loss attribution + guardrail telemetry on Trade Review; post-loss 72h BUY cooldown; sub-strategy alignment gate (momentum + factor); regime-action prompt matrix. C10 max_positions parked as Wave 3 after the 2026-09-07 Wave 1 check (8 Aug review closed 24 Aug).',
     architectureComponents: ['Orchestrator', 'Reporting', 'Dashboard', 'Strategy'],
     track: 'North Star',
     materiality: 'crucial',
@@ -1215,7 +1215,7 @@ export const MILESTONES: Milestone[] = [
     effort: 'M',
     priority: 'P0',
     description:
-      'Weekly baseline snapshot CLI + scheduler job; GET /api/outcomes/baseline-review and Trade Review 4-week checklist panel; optional Slack guardrail_summary alerts. Zero new live trading rules — unblocks 2026-08-08 formal review.',
+      'Weekly baseline snapshot CLI + scheduler job; GET /api/outcomes/baseline-review and Trade Review 4-week checklist panel; optional Slack guardrail_summary alerts. Zero new live trading rules. Enabled the 2026-08-08 formal review (closed 24 Aug; Wave 1 follow-up 7 Sep).',
     architectureComponents: ['Reporting', 'Scheduler', 'Dashboard', 'Notifications'],
     track: 'North Star',
     materiality: 'crucial',
@@ -1273,14 +1273,13 @@ export const MILESTONES: Milestone[] = [
     id: 'US-11.3',
     name: 'Statistical Power Calibration of Gate Thresholds',
     topic: 'ML / Advanced',
-    status: 'pipeline',
+    status: 'delivered',
+    start: '2026-08-24',
+    end: '2026-08-24',
     effort: 'S',
     priority: 'P0',
-    horizon: 'Pipeline',
     wave: 1,
     epic: 'VER-1',
-    activeOrder: 3,
-    timeboxDays: 1,
     track: 'Verification Foundation',
     description:
       'Given observed outcome variance (big_loser ~54%, big_winner ~31%, stall ~15%), compute minimum detectable effect (MDE) for each metric at current n and at n=200, n=500 (α=0.05, power=0.80). If the 200-trade Tier 3 gate cannot detect a 5pp improvement in big_loser_rate, raise the threshold and document the justification. CLI: poetry run python -m src.learning.cli power-calibration writes power_calibration.json. GateReport gains power_analysis section. The 50/200/500 thresholds are conventional, not statistically justified; at 54% big_loser_rate with high variance the MDE may exceed 10pp at 200 trades.',
@@ -1288,7 +1287,7 @@ export const MILESTONES: Milestone[] = [
     materiality: 'crucial',
     gate: 'Requires US-11.1. Informs gate thresholds for all US-2.x, US-6.x, and US-12.x stories.',
     successCriteria:
-      'power_calibration.json produced deterministically; gates.py thresholds annotated with MDE reference; CLI produces readable power report.',
+      'power_calibration.json produced deterministically; gates.py thresholds annotated with MDE reference; CLI produces readable power report. Influence-review floor raised 200 → 780 (MDE 9.87pp at n=200 for big_loser_rate p=0.54).',
   },
   {
     id: 'US-11.4',
@@ -1304,17 +1303,17 @@ export const MILESTONES: Milestone[] = [
     timeboxDays: 2,
     track: 'Verification Foundation',
     description:
-      'Pre-register and measure the marginal benefit of the multi-LLM debate committee over debate_rounds=1. Pre-registration doc (docs/COMMITTEE_ABLATION_PLAN.md) defines comparison, null hypothesis, analysis unit (closed trade linked to cycle moderation config), sample-size target from US-11.3, and regime stratification. Existing moderation_logs.verdict_changed_in_debate is the primary data source — no new instrumentation. cli evaluate gains committee_ablation_results section. Committee debate health card shows whether verdict_changed_in_debate cycles have statistically different realized outcomes. Kill-switch recommendation: if ≥200 trades show no AUC improvement from debate, default debate_rounds=1. The three-LLM debate is the most expensive post-strategy component; it must earn its cost in measured outcomes, not assumption.',
+      'Pre-register and measure the marginal benefit of the multi-LLM debate committee over debate_rounds=1. Plan frozen 2026-08-25 (docs/COMMITTEE_ABLATION_PLAN.md): comparison ≥2 vs =1 on unique closed buys; primary expectancy target ≈470/arm for a £5/trade MDE using the published σ; secondary 5pp rate floor 1565/arm. n=260 MDE 8.66pp is one-sample and powers neither comparison. verdict_changed_in_debate is secondary/exploratory. cli evaluate + debate-health card still to ship. Do not kill debate_rounds=2 on an underpowered null. Measurement has not started.',
     architectureComponents: ['Moderation Panel', 'Learning Pipeline', 'Dashboard'],
     materiality: 'crucial',
     gate: 'Requires US-11.2 (regime-stratified outcome analysis). Measurement gate for US-9.13 Phase 3 adaptive routing.',
     successCriteria:
-      'docs/COMMITTEE_ABLATION_PLAN.md committed; cli evaluate shows committee_ablation_results when verdict_changed_in_debate data present; debate health card surfaces ablation p-value.',
+      'docs/COMMITTEE_ABLATION_PLAN.md committed (2026-08-25). Remaining: cli evaluate committee_ablation_results; debate health card ablation p-value + n; kill-switch text only after the plan confirmatory n.',
   },
   // ── RES-1: Evidence & Publication ─────────────────────────────────────────
   // Honest-evidence track: literature review + first-hand deployment evidence,
   // maturing toward an arXiv field note once the 2026-08-08 review and the
-  // 200-entry review gates strengthen the dataset; the separate live gate is 500 + sign-off.
+  // Power-calibrated 780-entry review and live gates strengthen the dataset; live still requires sign-off.
   {
     id: 'US-13.1',
     name: 'Honest AI-Value Review (working paper)',
@@ -1348,10 +1347,10 @@ export const MILESTONES: Milestone[] = [
     timeboxDays: 3,
     track: 'Evidence & Publication',
     description:
-      'Upgrade the working paper to an arXiv (q-fin.TR / cs.CE) experience report once the evidence base supports it: fold in the pre-registered 2026-08-08 guardrail-review outcome (before/after vs frozen baseline), the US-11.3 power analysis (negative-result bounds), and the US-11.4 committee-ablation result (does multi-LLM debate earn its cost). Claims stay scoped to what n supports; no submission before the gates land.',
+      'Upgrade the working paper to an arXiv (q-fin.TR / cs.CE) experience report once the evidence base supports it: fold in the pre-registered 2026-08-08 guardrail-review outcome (closed 24 Aug at 3/8; Wave 1 live — docs/reviews/2026-08-24-trade-loss-wave1.md), the US-11.3 power analysis (negative-result bounds), and the US-11.4 committee-ablation result (does multi-LLM debate earn its cost). Claims stay scoped to what n supports; no submission before VER-1 lands.',
     architectureComponents: ['Docs', 'Learning Pipeline'],
     materiality: 'optional',
-    gate: 'Requires the 2026-08-08 baseline review plus US-11.3 and US-11.4 results; ≥200 closed trades preferred for the ablation section.',
+    gate: '8 Aug baseline review closed 24 Aug (3/8, not a green light). US-11.3 shipped 24 Aug; still requires the pre-registered US-11.4 result (primary expectancy target ≈470/arm for a £5/trade MDE; 1,565/arm is the secondary 5pp rate floor) and operator sign-off.',
     successCriteria:
       'Preprint draft with power-calibrated claims; ablation and guardrail-review sections backed by frozen baselines; operator sign-off before submission.',
   },

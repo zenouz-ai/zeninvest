@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom/server'
+import { StaticRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import LearningInsights from './LearningInsights'
 
@@ -23,6 +23,7 @@ vi.mock('../components/learning/hooks/useLearningPageData', () => ({
       },
       latest_evaluation: {
         run_id: 'eval-1',
+        closed_trades: 260,
         created_at: new Date().toISOString(),
         gates: { tiers: [{ tier_id: 'shadow_ok', label: 'Shadow OK', passed: true }] },
         metrics: { policies: {} },
@@ -55,6 +56,7 @@ vi.mock('../components/learning/hooks/useLearningPageData', () => ({
     },
     evaluation: {
       run_id: 'eval-1',
+      closed_trades: 260,
       created_at: new Date().toISOString(),
       gates: { tiers: [{ tier_id: 'shadow_ok', label: 'Shadow OK', passed: true }] },
       metrics: { policies: {} },
@@ -112,6 +114,8 @@ describe('LearningInsights page', () => {
     expect(markup).toContain('Learning &amp; shadow evaluation')
     expect(markup).toContain('North-star KPIs')
     expect(markup).toContain('Promotion gates')
+    expect(markup).toContain('Evaluation closed trades')
+    expect(markup).toContain('>260</span>')
     expect(markup).toContain('Artifact freshness')
     expect(markup).toContain('data-testid="learning-tabs"')
     expect(markup).toContain('Live shadow')

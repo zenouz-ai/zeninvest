@@ -5,6 +5,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PageBrandHeader } from '../components/PageBrandHeader'
 import { Panel } from '../components/Panel'
 import { PublicPageBanner } from '../components/PublicPageBanner'
+import { ResponsiveTable } from '../components/ResponsiveTable'
 import { SkeletonCard } from '../components/Skeleton'
 import { StatusPill } from '../components/StatusPill'
 import { safeFormat } from '../utils/date'
@@ -60,36 +61,34 @@ export default function PublicOpportunity() {
         ) : rows.length === 0 ? (
           <EmptyState message="No public opportunity rows yet." hint="Rows appear after score or queue snapshots are written." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-terminal-border text-left">
-                  <th className="px-4 py-3 label-mono">Ticker</th>
-                  <th className="px-4 py-3 label-mono">Name</th>
-                  <th className="px-4 py-3 label-mono">Sector</th>
-                  <th className="px-4 py-3 label-mono">Stage</th>
-                  <th className="px-4 py-3 label-mono">Action</th>
-                  <th className="px-4 py-3 label-mono">Score Band</th>
-                  <th className="px-4 py-3 label-mono">Last Updated</th>
+          <ResponsiveTable label="Opportunity preview data">
+            <thead>
+              <tr className="border-b border-terminal-border text-left">
+                <th className="px-4 py-3 label-mono">Ticker</th>
+                <th className="px-4 py-3 label-mono">Name</th>
+                <th className="px-4 py-3 label-mono">Sector</th>
+                <th className="px-4 py-3 label-mono">Stage</th>
+                <th className="px-4 py-3 label-mono">Action</th>
+                <th className="px-4 py-3 label-mono">Score Band</th>
+                <th className="px-4 py-3 label-mono">Last Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={`${row.ticker}-${row.last_updated}`} className="border-b border-terminal-border/70 last:border-b-0">
+                  <td className="px-4 py-3 font-mono">{row.ticker}</td>
+                  <td className="px-4 py-3">{row.name ?? '—'}</td>
+                  <td className="px-4 py-3 text-terminal-text-dim">{row.sector ?? '—'}</td>
+                  <td className="px-4 py-3">{row.stage}</td>
+                  <td className="px-4 py-3">{row.action}</td>
+                  <td className="px-4 py-3">
+                    <StatusPill label={row.score_band} variant={scoreVariant(row.score_band)} />
+                  </td>
+                  <td className="px-4 py-3 text-terminal-text-dim">{safeFormat(row.last_updated, 'MMM dd, yyyy HH:mm', '—')}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={`${row.ticker}-${row.last_updated}`} className="border-b border-terminal-border/70 last:border-b-0">
-                    <td className="px-4 py-3 font-mono">{row.ticker}</td>
-                    <td className="px-4 py-3">{row.name ?? '—'}</td>
-                    <td className="px-4 py-3 text-terminal-text-dim">{row.sector ?? '—'}</td>
-                    <td className="px-4 py-3">{row.stage}</td>
-                    <td className="px-4 py-3">{row.action}</td>
-                    <td className="px-4 py-3">
-                      <StatusPill label={row.score_band} variant={scoreVariant(row.score_band)} />
-                    </td>
-                    <td className="px-4 py-3 text-terminal-text-dim">{safeFormat(row.last_updated, 'MMM dd, yyyy HH:mm', '—')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </ResponsiveTable>
         )}
       </Panel>
     </div>

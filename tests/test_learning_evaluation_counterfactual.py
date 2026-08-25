@@ -208,7 +208,7 @@ def test_gate_summary_reports_actual_failed_requirement() -> None:
     evaluation = {
         "run_id": "eval-summary",
         "policies": {
-            PolicyId.CHAMPION_AS_IS.value: {"realized_n": 250},
+            PolicyId.CHAMPION_AS_IS.value: {"realized_n": 800},
             PolicyId.CHALLENGER_COMBINED.value: {
                 "net_counterfactual_gbp": 100.0,
                 "mean_alpha_pct": -0.5,
@@ -231,7 +231,7 @@ def test_gate_summary_reports_actual_failed_requirement() -> None:
     gates = check_promotion_gates(
         evaluation_metrics=evaluation,
         train_metrics=train_metrics,
-        closed_trades=250,
+        closed_trades=800,
         compute_alpha_enabled=True,
     )
 

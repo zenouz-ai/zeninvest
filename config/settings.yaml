@@ -234,6 +234,12 @@ intraday_refresh:
 order_management:
   enabled: true
   default_stop_loss_pct: -12       # Default stop-loss % when placing missing stops (no ATR or no decision)
+  # Wave 1 (2026-08-24, review 2026-09-07): broker −12% stops were filling in 0–5d
+  # and bypassing the LLM hold-time floor. Until early_wide_stop_hold_days, never
+  # place a stop tighter than early_stop_loss_pct. Hard-exit LLM floor is unchanged.
+  early_wide_stop_enabled: true
+  early_wide_stop_hold_days: 12    # Align with hard_exit_min_hold_days / ≥12d winner zone
+  early_stop_loss_pct: -20         # Wider catastrophic-only stop for young lots
   resubmit_partial_fills: true     # Retry eligible cancelled partial BUY remainders once when a later cycle still approves the BUY
   reassess_stops: true            # Reassess stop-losses each cycle based on ATR
   wallet_reconcile_per_cycle_enabled: true   # Run cheap incremental GBP wallet reconcile after each broker sync (full backfill via --reconcile-wallets)

@@ -9,6 +9,13 @@ from datetime import datetime, timezone
 from typing import Any
 
 from src.agents.execution.order_manager import OrderManager
+from src.agents.execution.protective_stop import (
+    clamp_stop_price,
+    effective_stop_loss_pct,
+    is_profit_side_stop,
+    lot_state_from_events,
+    should_widen_premature_loss_stop,
+)
 from src.agents.execution.t212_client import T212Client
 from src.data.database import get_session
 from src.data.models import Order, StopLossAdjustment
@@ -70,19 +77,61 @@ class StopLossManager:
                 atr_stop = self._compute_volatility_stop(current_price, atr)
 
             tier_meta, tier_stop = self._tiered_stop_for_position(pos, current_price)
-            if atr_stop is None and tier_stop is None:
-                logger.debug(f"No ATR or tiered stop for {ticker}, skipping reassessment")
-                continue
+            holding_days, entry_price = self._lot_state_for_ticker(ticker)
+            if entry_price is None:
+                entry_price = self._position_average_price(pos)
 
-            new_stop = max(candidate for candidate in [atr_stop, tier_stop] if candidate is not None)
+            early_wide = bool(getattr(self.settings, "early_wide_stop_enabled", False))
+            is_young = (
+                early_wide
+                and holding_days is not None
+                and holding_days < float(getattr(self.settings, "early_wide_stop_hold_days", 12.0))
+            )
+            early_pct = self._protective_stop_pct(holding_days) if is_young else None
+
+            if atr_stop is None and tier_stop is None:
+                if not is_young:
+                    logger.debug(f"No ATR or tiered stop for {ticker}, skipping reassessment")
+                    continue
+                # Wave 1: still lift a premature tight loss stop when ATR is missing.
+                new_stop = round(
+                    current_price * (1 + float(self.settings.default_stop_loss_pct) / 100),
+                    2,
+                )
+                candidate_is_profit_side = False
+            else:
+                new_stop = max(candidate for candidate in [atr_stop, tier_stop] if candidate is not None)
+                # Only skip the early-wide floor for stops above entry. A tier
+                # can sit at/below fill (GBP P&L vs native price); matching the
+                # tier pick alone must not count as profit-side.
+                candidate_is_profit_side = is_profit_side_stop(new_stop, entry_price)
+
             old_stop_info = pending_stops.get(ticker)
             old_stop_price = float(old_stop_info["stopPrice"]) if old_stop_info else None
 
-            # Only tighten: skip if new stop is lower than existing
+            # Early-wide applies to loss stops only. Do not lower a profit-lock
+            # or ratchet the floor down as last price falls — floor vs entry.
+            if is_young and early_pct is not None and not candidate_is_profit_side:
+                new_stop = self._apply_early_wide_clamp(
+                    new_stop,
+                    current_price=current_price,
+                    entry_price=entry_price,
+                    holding_days=holding_days,
+                )
+
+            allow_widen_early = should_widen_premature_loss_stop(
+                old_stop_price,
+                entry_price=entry_price,
+                stop_loss_pct=early_pct,
+            )
+
+            # Only tighten: skip if new stop is lower than existing — except Wave 1
+            # one-time widen of a premature −12% loss stop down to the entry floor.
             if (
                 self.settings.only_tighten_stops
                 and old_stop_price is not None
                 and new_stop <= old_stop_price
+                and not allow_widen_early
             ):
                 logger.debug(
                     f"{ticker}: new stop {new_stop:.2f} <= existing {old_stop_price:.2f}, skipping (only_tighten)"
@@ -94,7 +143,9 @@ class StopLossManager:
                 continue
 
             trigger_reason = "volatility_adjust"
-            if atr_stop is not None and tier_stop is not None:
+            if atr_stop is None and tier_stop is None:
+                trigger_reason = "early_wide_align"
+            elif atr_stop is not None and tier_stop is not None:
                 trigger_reason = "volatility_and_tier_lock"
             elif tier_stop is not None:
                 trigger_reason = "tier_profit_lock"
@@ -144,6 +195,9 @@ class StopLossManager:
             if ticker in pending_stops:
                 continue
 
+            holding_days, entry_price = self._lot_state_for_ticker(ticker)
+            if entry_price is None:
+                entry_price = self._position_average_price(pos)
             stock = data_by_ticker.get(ticker, {})
             atr = self._extract_atr(stock)
             if atr is not None and atr > 0 and self.settings.reassess_stops_enabled:
@@ -152,6 +206,18 @@ class StopLossManager:
             else:
                 stop_loss_pct = self.settings.default_stop_loss_pct
                 new_stop = round(current_price * (1 + stop_loss_pct / 100), 2)
+
+            if getattr(self.settings, "early_wide_stop_enabled", False):
+                stop_loss_pct = self._protective_stop_pct(
+                    holding_days, requested_pct=stop_loss_pct
+                )
+                new_stop = self._apply_early_wide_clamp(
+                    new_stop,
+                    current_price=current_price,
+                    entry_price=entry_price,
+                    holding_days=holding_days,
+                    requested_pct=stop_loss_pct,
+                )
 
             if stop_loss_pct >= 0:
                 logger.debug(f"{ticker}: invalid stop_loss_pct {stop_loss_pct}, skipping")
@@ -564,6 +630,112 @@ class StopLossManager:
             min(raw_pct, self.settings.max_stop_distance_pct),
         )
         return round(current_price * (1 - clamped_pct / 100), 2)
+
+    def _protective_stop_pct(
+        self,
+        holding_days: float | None,
+        requested_pct: float | None = None,
+        *,
+        unknown_hold_is_mature: bool = True,
+    ) -> float:
+        return effective_stop_loss_pct(
+            holding_days=holding_days,
+            requested_pct=requested_pct,
+            default_pct=float(self.settings.default_stop_loss_pct),
+            early_pct=float(getattr(self.settings, "early_stop_loss_pct", -20.0)),
+            early_hold_days=float(getattr(self.settings, "early_wide_stop_hold_days", 12.0)),
+            enabled=bool(getattr(self.settings, "early_wide_stop_enabled", False)),
+            unknown_hold_is_mature=unknown_hold_is_mature,
+        )
+
+    def _apply_early_wide_clamp(
+        self,
+        stop_price: float,
+        *,
+        current_price: float,
+        entry_price: float | None,
+        holding_days: float | None,
+        requested_pct: float | None = None,
+    ) -> float:
+        """Widen a loss-side stop to the entry-based early floor; leave profit-side stops."""
+        if is_profit_side_stop(stop_price, entry_price):
+            return round(stop_price, 2)
+        pct = self._protective_stop_pct(holding_days, requested_pct=requested_pct)
+        reference = entry_price if entry_price and entry_price > 0 else current_price
+        return clamp_stop_price(reference, stop_price, pct)
+
+    @staticmethod
+    def _position_average_price(pos: dict[str, Any]) -> float | None:
+        for key in ("averagePrice", "average_price"):
+            try:
+                value = float(pos.get(key))
+            except (TypeError, ValueError):
+                continue
+            if value > 0:
+                return value
+        wallet = pos.get("walletImpact") or {}
+        try:
+            total_cost = float(wallet.get("totalCost") or 0)
+            quantity = float(pos.get("quantity") or 0)
+        except (TypeError, ValueError):
+            return None
+        if total_cost > 0 and quantity > 0:
+            return total_cost / quantity
+        return None
+
+    def _lot_state_for_ticker(self, ticker: str) -> tuple[float | None, float | None]:
+        """Holding days and entry price of the current lot.
+
+        Filled broker-stop SELLs reset the lot (so a stop-out then re-buy is
+        young). Pending / dry-run protective stops do not.
+        """
+        session = get_session()
+        try:
+            rows = (
+                session.query(
+                    Order.timestamp,
+                    Order.action,
+                    Order.order_type,
+                    Order.status,
+                    Order.price,
+                    Order.decision_price,
+                )
+                .filter(
+                    Order.ticker == ticker,
+                    Order.action.in_(("BUY", "SELL")),
+                    Order.status.in_(("filled", "dry_run")),
+                )
+                .all()
+            )
+            events: list[tuple[datetime, str, float | None]] = []
+            for ts, action, order_type, status, price, decision_price in rows:
+                if ts is None or not action:
+                    continue
+                otype = (order_type or "").lower()
+                st = (status or "").lower()
+                if otype == "stop":
+                    if st != "filled":
+                        continue
+                elif otype not in ("market", "limit"):
+                    continue
+                fill = price if price is not None else decision_price
+                try:
+                    fill_f = float(fill) if fill is not None else None
+                except (TypeError, ValueError):
+                    fill_f = None
+                if fill_f is not None and fill_f <= 0:
+                    fill_f = None
+                events.append((ts, str(action), fill_f))
+            return lot_state_from_events(events)
+        except Exception as exc:
+            logger.warning("Could not resolve lot state for %s: %s", ticker, exc)
+            return None, None
+        finally:
+            session.close()
+
+    def _holding_days_for_ticker(self, ticker: str) -> float | None:
+        days, _ = self._lot_state_for_ticker(ticker)
+        return days
 
     def _replace_stop(
         self,

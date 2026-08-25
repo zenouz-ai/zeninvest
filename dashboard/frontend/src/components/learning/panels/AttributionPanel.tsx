@@ -11,13 +11,15 @@ interface AttributionPanelProps {
   evaluationCreatedAt?: string | null
 }
 
+const INFLUENCE_REVIEW_MIN_CLOSED_TRADES = 780
+
 export function AttributionPanel({ closedTrades, evaluationCreatedAt }: AttributionPanelProps) {
   const [committeeData, setCommitteeData] = useState<Record<string, unknown> | null>(null)
   const [researchData, setResearchData] = useState<Record<string, unknown> | null>(null)
   const [debateHealth, setDebateHealth] = useState<LearningDebateHealth | null>(null)
   const [rejectionFunnel, setRejectionFunnel] = useState<RejectionAnalysisResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const influenceGate = 200
+  const influenceGate = INFLUENCE_REVIEW_MIN_CLOSED_TRADES
   const belowGate = closedTrades < influenceGate
 
   useEffect(() => {

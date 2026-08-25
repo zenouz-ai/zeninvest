@@ -1,7 +1,7 @@
 # Public Repo Scope
 
 `zenouz-ai/zeninvest` is a curated public mirror of the canonical
-`KayvanNejabati/Investment-agent` repository.
+`KayvanNejabati/zeninvest` repository.
 
 ## Included in the public repo
 

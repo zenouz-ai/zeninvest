@@ -37,7 +37,7 @@ const DEBATE_HEALTH = {
 }
 
 describe('AttributionPanel committee debate health', () => {
-  it('renders live debate health even below the 200-trade gate', async () => {
+  it('renders live debate health below the power-calibrated 780-trade gate', async () => {
     getCommitteeDebateHealth.mockResolvedValue(DEBATE_HEALTH)
     getCommitteeEvaluation.mockResolvedValue(null)
     getRejectionAnalysis.mockResolvedValue(null)
@@ -50,6 +50,9 @@ describe('AttributionPanel committee debate health', () => {
     await waitFor(() => expect(section.textContent).toContain('verdict churn'))
     expect(section.textContent).toContain('skeptic tool calls: 5')
     expect(section.textContent).toContain('APPROVED: 8')
+    expect(screen.getByText(/Forward-outcome attribution/).textContent).toContain(
+      'unlocks at 780 closed trades',
+    )
   })
 
   it('shows an empty hint when no decisions are in the window', async () => {

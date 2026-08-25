@@ -985,6 +985,24 @@ class Settings:
         return float(self.order_management.get("default_stop_loss_pct", -12.0))
 
     @property
+    def early_wide_stop_enabled(self) -> bool:
+        """Wave 1 (2026-08-24): keep young positions on a wider broker stop.
+
+        Kill switch. When false, BUY / missing / reassess stops ignore hold age.
+        """
+        return bool(self.order_management.get("early_wide_stop_enabled", False))
+
+    @property
+    def early_wide_stop_hold_days(self) -> float:
+        """Hold days before tightening from early_stop_loss_pct to default_stop_loss_pct."""
+        return float(self.order_management.get("early_wide_stop_hold_days", 12.0))
+
+    @property
+    def early_stop_loss_pct(self) -> float:
+        """Wider (more negative) stop while holding_days < early_wide_stop_hold_days."""
+        return float(self.order_management.get("early_stop_loss_pct", -20.0))
+
+    @property
     def resubmit_partial_fills(self) -> bool:
         return bool(self.order_management.get("resubmit_partial_fills", True))
 

@@ -6,6 +6,7 @@ Usage::
     poetry run python -m src.learning.cli build
     poetry run python -m src.learning.cli train --run-id 2026-05-11-baseline
     poetry run python -m src.learning.cli report --run-id 2026-05-11-baseline
+    poetry run python -m src.learning.cli power-calibration
 
 ``train`` rebuilds the dataset and trains the calibrator, GBM
 scorer, and stall model. ``report`` regenerates the HTML/JSON report from
@@ -116,6 +117,11 @@ def _parse_args() -> argparse.Namespace:
     p_alpha = sub.add_parser("alpha-backfill", help="Backfill trade_outcomes.alpha_pct from benchmark returns")
     p_alpha.add_argument("--dry-run", action="store_true", help="Compute without committing")
     p_alpha.add_argument("--limit", type=int, default=None, help="Max outcomes to process")
+
+    sub.add_parser(
+        "power-calibration",
+        help="Write data/learning/power_calibration.json (US-11.3 MDEs)",
+    )
 
     return parser.parse_args()
 
@@ -254,6 +260,54 @@ def _run_shadow_outcome_join() -> int:
     result = join_shadow_outcomes()
     print(json.dumps(result, indent=2))
     return 1 if result.get("status") == "failed" else 0
+
+
+def _repo_root() -> Path:
+    """Checkout root for committed fixtures (not redirected by LEARNING_ROOT)."""
+    return Path(__file__).resolve().parents[2]
+
+
+def _load_power_rows(learning_root: Path) -> list[dict[str, Any]]:
+    """Load realized outcomes from parquet under the learning root, if present."""
+    spec = get_default_spec()
+    merged = learning_root / spec.output_dir / "parquet" / spec.version / "merged.parquet"
+    if not merged.is_file():
+        return []
+    try:
+        df = pd.read_parquet(merged)
+    except Exception as exc:
+        logger.warning("power-calibration could not read %s: %s", merged, exc)
+        return []
+    from src.learning.evaluation.power import outcomes_from_dataframe
+
+    return outcomes_from_dataframe(df, source=str(merged))
+
+
+def _run_power_calibration() -> int:
+    """Write MDEs to data/learning/power_calibration.json (US-11.3)."""
+    from src.learning.evaluation.power import (
+        PowerCalibrator,
+        load_paper_denominators,
+    )
+
+    learning_root = _resolve_project_root()
+    rows = _load_power_rows(learning_root)
+    calibrator = (
+        PowerCalibrator(rows=rows, source="merged.parquet")
+        if rows
+        else PowerCalibrator.from_priors(source="default_priors")
+    )
+    paper = load_paper_denominators(_repo_root())
+    payload = calibrator.report(paper=paper)
+
+    out_dir = learning_root / "data" / "learning"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / "power_calibration.json"
+    out_path.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
+    payload_with_path = dict(payload)
+    payload_with_path["path"] = str(out_path)
+    print(json.dumps(payload_with_path, indent=2, default=str))
+    return 0
 
 
 def _run_alpha_backfill(*, dry_run: bool, limit: int | None) -> int:
@@ -692,6 +746,8 @@ def main() -> int:
         return _run_shadow_outcome_join()
     if args.command == "alpha-backfill":
         return _run_alpha_backfill(dry_run=args.dry_run, limit=args.limit)
+    if args.command == "power-calibration":
+        return _run_power_calibration()
     return 1
 
 

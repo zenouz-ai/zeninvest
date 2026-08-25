@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom/server'
+import { StaticRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import {
   DELIVERED_COUNT,
@@ -119,6 +119,7 @@ describe('timeline section grouping', () => {
     expect(mlAdvanced?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-6.2')
     expect(mlAdvanced?.columns.Pipeline.map((milestone) => milestone.id)).toContain('US-6.4')
     expect(mlAdvanced?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-6.5')
+    expect(mlAdvanced?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-11.3')
     expect(mlAdvanced?.columns.Future.map((milestone) => milestone.id)).toContain('US-6.3')
   })
 
@@ -126,10 +127,10 @@ describe('timeline section grouping', () => {
     expect(DELIVERED_COUNT + PIPELINE_COUNT).toBe(TOTAL_COUNT)
     expect(TOTAL_COUNT).toBe(MILESTONES.length)
     expect(PROGRESS_PCT).toBe(Math.round((DELIVERED_COUNT / TOTAL_COUNT) * 100))
-    expect(DELIVERED_COUNT).toBe(59)
-    expect(PIPELINE_COUNT).toBe(24)
+    expect(DELIVERED_COUNT).toBe(60)
+    expect(PIPELINE_COUNT).toBe(23)
     expect(TOTAL_COUNT).toBe(83)
-    expect(PROGRESS_PCT).toBe(71)
+    expect(PROGRESS_PCT).toBe(72)
     expect(MILESTONES.find((milestone) => milestone.id === 'US-9.12')?.wave).toBe(1)
     expect(MILESTONES.find((milestone) => milestone.id === 'US-1.11')?.wave).toBe(3)
     expect(MILESTONES.find((milestone) => milestone.id === 'US-1.10')?.status).toBe('delivered')
