@@ -1,7 +1,7 @@
 """Technical indicator calculations using the `ta` library.
 
-Only indicators that directly influence sub-strategy scoring are computed and returned.
-See docs/DATA_RATIONALE.md for why each indicator is kept or removed.
+Sub-strategy scores plus ATR(14) for broker-stop sizing. See
+docs/DATA_RATIONALE.md for why each indicator is kept or removed.
 """
 
 from typing import Any
@@ -16,13 +16,14 @@ def calculate_indicators(
 ) -> dict[str, Any]:
     """Calculate technical indicators from OHLCV data.
 
-    Returns only indicators consumed by sub-strategies:
+    Returns indicators consumed by sub-strategies plus ATR for stop sizing:
     - RSI(14): momentum scoring, mean reversion entry/exit
     - MACD crossovers + histogram: momentum scoring
     - Bollinger Band breach: mean reversion entry
     - 50-day MA position: momentum BUY gate
     - 20-day MA: mean reversion exit target
     - Current price: mean reversion exit check
+    - ATR(14): volatility stop distance (order management, not scoring)
     - OBV + 20-day volume ratio: optional volume confirmation (US-4.1)
 
     Args:
@@ -65,6 +66,19 @@ def calculate_indicators(
     # 20-day MA — mean reversion exit target (price reaching MA-20 triggers SELL)
     ma_20 = close.rolling(window=20).mean().iloc[-1]
 
+    # ATR(14) — StopLossManager volatility stops (not used in sub-strategy scores)
+    atr_14 = None
+    if "High" in df.columns and "Low" in df.columns:
+        atr_indicator = ta.volatility.AverageTrueRange(
+            high=df["High"],
+            low=df["Low"],
+            close=close,
+            window=14,
+        )
+        atr_raw = atr_indicator.average_true_range().iloc[-1]
+        if pd.notna(atr_raw):
+            atr_14 = float(atr_raw)
+
     indicators = {
         "current_price": float(current_price),
         "rsi_14": float(rsi),
@@ -74,6 +88,7 @@ def calculate_indicators(
         "below_lower_bb": bool(current_price < bb_lower),
         "above_50ma": above_50ma,
         "ma_20": float(ma_20),
+        "atr_14": atr_14,
     }
 
     if volume_signals_enabled and "Volume" in df.columns:

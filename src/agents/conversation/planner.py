@@ -25,6 +25,7 @@ from src.agents.conversation.intent_classifier import (
 from src.agents.notifications.trade_command_parser import parse_trade_command
 from src.utils.config import get_settings
 from src.utils.cost_tracker import Provider, check_budget, check_chat_budget, log_cost
+from src.utils.llm_request import openai_responses_kwargs
 from src.utils.logger import get_logger
 
 logger = get_logger("conversation_planner")
@@ -619,11 +620,13 @@ class ChatPlanner:
     ) -> dict[str, Any]:
         client = openai.OpenAI(api_key=self.settings.openai_api_key_optional)
         response = client.responses.create(
-            model=self.settings.conversation_planner_model,
-            instructions=instructions,
-            input=json.dumps(payload),
-            max_output_tokens=max_output_tokens,
-            temperature=temperature,
+            **openai_responses_kwargs(
+                model=self.settings.conversation_planner_model,
+                instructions=instructions,
+                input_payload=json.dumps(payload),
+                max_output_tokens=max_output_tokens,
+                temperature=temperature,
+            )
         )
         usage = response.usage
         if usage:

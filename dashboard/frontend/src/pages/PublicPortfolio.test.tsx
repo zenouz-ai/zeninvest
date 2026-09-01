@@ -1,14 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import type { PublicPortfolioHistoryPoint, PublicPortfolioSnapshot } from '../types'
 import { PublicPortfolioPage } from './PublicPortfolio'
 
 function renderPublicPortfolio(snapshot: PublicPortfolioSnapshot, history: PublicPortfolioHistoryPoint[]) {
   return renderToStaticMarkup(
-    <StaticRouter location="/portfolio">
+    <MemoryRouter initialEntries={['/portfolio']}>
       <PublicPortfolioPage initialSnapshot={snapshot} initialHistory={history} />
-    </StaticRouter>
+    </MemoryRouter>
   )
 }
 

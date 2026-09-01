@@ -617,9 +617,12 @@ Current macro state:
         from anthropic import Anthropic
 
         client = Anthropic(api_key=settings.anthropic_api_key)
+        from src.utils.llm_request import anthropic_output_config
+
         response = client.messages.create(
             model=settings.strategy_model,
             max_tokens=1200,
+            output_config=anthropic_output_config(),
             system="You produce concise, valid JSON for macro portfolio reasoning.",
             messages=[{"role": "user", "content": prompt}],
         )

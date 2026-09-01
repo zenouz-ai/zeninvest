@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import {
   DELIVERED_COUNT,
@@ -12,9 +12,9 @@ import Roadmap, { getTimelineSections, resolveRoadmapTab } from './Roadmap'
 
 function renderRoadmap(initialEntry = '/roadmap'): string {
   return renderToStaticMarkup(
-    <StaticRouter location={initialEntry}>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Roadmap />
-    </StaticRouter>
+    </MemoryRouter>
   )
 }
 

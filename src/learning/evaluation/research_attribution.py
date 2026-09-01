@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 import pandas as pd
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from src.data.models import ModerationLog, ResearchLog
@@ -214,7 +215,12 @@ def compute_citation_stratified(session: Session, df: pd.DataFrame) -> dict[str,
             session.query(ModerationLog)
             .filter(ModerationLog.cycle_id.in_(list(cycle_ids)))
             .filter(ModerationLog.ticker.in_(list(tickers)))
-            .filter(ModerationLog.moderator.in_(["gpt-4o", "gemini-2.5-flash", "gemini-2.0-flash"]))
+            .filter(
+                or_(
+                    ModerationLog.moderator == "gpt-4o",
+                    ModerationLog.moderator.like("gemini-%"),
+                )
+            )
             .all()
         )
         for row in mod_rows:

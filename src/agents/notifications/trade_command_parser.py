@@ -487,9 +487,12 @@ def _try_claude(message: str) -> TradeCommandIntent | None:
             f"Message: {cleaned}"
         )
 
+        from src.utils.llm_request import anthropic_output_config
+
         resp = client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model=settings.strategy_model,
             max_tokens=200,
+            output_config=anthropic_output_config(),
             messages=[{"role": "user", "content": prompt}],
         )
         text = resp.content[0].text.strip()

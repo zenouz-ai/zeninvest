@@ -30,6 +30,8 @@ def test_calculate_indicators_includes_volume_signals_when_enabled():
     assert indicators["obv_rising_5d"] is True
     assert indicators["volume_sma_20"] == float(df["Volume"].tail(20).mean())
     assert indicators["volume_sma_ratio_20"] == expected_ratio
+    assert indicators["atr_14"] is not None
+    assert indicators["atr_14"] > 0
 
 
 def test_calculate_indicators_omits_volume_signals_when_disabled():
@@ -40,6 +42,7 @@ def test_calculate_indicators_omits_volume_signals_when_disabled():
     assert "obv_rising_5d" not in indicators
     assert "volume_sma_20" not in indicators
     assert "volume_sma_ratio_20" not in indicators
+    assert indicators["atr_14"] is not None
 
 
 def test_calculate_indicators_requires_sufficient_history():

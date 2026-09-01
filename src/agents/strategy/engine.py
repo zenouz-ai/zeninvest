@@ -16,6 +16,7 @@ from src.data.database import get_session
 from src.data.models import StrategyDecision
 from src.utils.anthropic_cache import build_cached_system_message
 from src.utils.config import get_settings
+from src.utils.llm_request import anthropic_output_config
 from src.utils.cost_tracker import Provider, budget_guard, check_budget, estimate_cost
 from src.utils.logger import get_logger
 
@@ -203,6 +204,17 @@ class StrategyEngine:
     def _estimate_max_tokens(n_tickers: int) -> int:
         """Dynamic output budget: ~120 tokens per decision plus header."""
         return min(8192, max(1024, 120 * n_tickers + 512))
+
+    def _strategy_output_config(self) -> dict[str, Any]:
+        extra: dict[str, Any] | None = None
+        if self.settings.strategy_slim_output_schema_enabled:
+            extra = {
+                "format": {
+                    "type": "json_schema",
+                    "schema": STRATEGY_OUTPUT_JSON_SCHEMA,
+                },
+            }
+        return anthropic_output_config(extra=extra)
 
     @staticmethod
     def _extract_json_text(content: str) -> str:
@@ -743,14 +755,8 @@ class StrategyEngine:
                     "max_tokens": max_tokens,
                     "system": system_message,
                     "messages": [{"role": "user", "content": prompt}],
+                    "output_config": self._strategy_output_config(),
                 }
-                if self.settings.strategy_slim_output_schema_enabled:
-                    create_kwargs["output_config"] = {
-                        "format": {
-                            "type": "json_schema",
-                            "schema": STRATEGY_OUTPUT_JSON_SCHEMA,
-                        },
-                    }
                 response = self.client.messages.create(**create_kwargs)
                 guard.settle(
                     response.usage.input_tokens,
@@ -882,6 +888,7 @@ class StrategyEngine:
                         tools=tools,
                         system=system_message,
                         messages=messages,
+                        output_config=self._strategy_output_config(),
                     )
                 except Exception as e:
                     logger.error(f"Claude tool-use request failed: {e}")
@@ -1033,6 +1040,7 @@ class StrategyEngine:
                     "max_tokens": max_tokens,
                     "system": system_message,
                     "messages": continuation_messages,
+                    "output_config": self._strategy_output_config(),
                 }
                 if use_tools:
                     create_kwargs["tools"] = get_research_tool_definitions()

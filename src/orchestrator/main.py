@@ -1010,26 +1010,13 @@ class Orchestrator:
             adjustments: list[dict[str, Any]] = []
             if positions:
                 with span_recorder.span("stop_maintenance"):
-                    adjustments.extend(
-                        self.stop_loss_manager.place_missing_stops(positions, stocks_data, cycle_id=cycle_id)
-                    )
-                    adjustments.extend(
-                        self.stop_loss_manager.reassess_stops(positions, stocks_data, cycle_id=cycle_id)
-                    )
                     profit_lock_context = self._build_profit_lock_context(portfolio_data)
                     adjustments.extend(
-                        self.stop_loss_manager.apply_trailing_stops(
+                        self.stop_loss_manager.maintain_stops(
                             positions,
+                            stocks_data,
                             cycle_id=cycle_id,
                             profit_lock_context=profit_lock_context,
-                        )
-                    )
-                    profit_lock_context = self._build_profit_lock_context(portfolio_data)
-                    adjustments.extend(
-                        self.stop_loss_manager.enforce_profit_locks(
-                            positions,
-                            profit_lock_context=profit_lock_context,
-                            cycle_id=cycle_id,
                         )
                     )
                 result["order_adjustments"] = adjustments
@@ -3764,38 +3751,14 @@ class Orchestrator:
                         position_context=position_context,
                     )
 
-                    # Place missing stops for positions without one
-                    missing_results = self.stop_loss_manager.place_missing_stops(
-                        positions=current_positions,
-                        stocks_data=stocks_data,
-                        cycle_id=cycle_id,
-                    )
-                    all_adjustments.extend(missing_results)
-
-                    profit_lock_results = self.stop_loss_manager.enforce_profit_locks(
-                        current_positions,
-                        profit_lock_context=profit_lock_context,
-                        cycle_id=cycle_id,
-                    )
-                    all_adjustments.extend(profit_lock_results)
-
-                    # Reassess stops using ATR-based volatility
-                    if self.settings.reassess_stops_enabled:
-                        reassess_results = self.stop_loss_manager.reassess_stops(
+                    all_adjustments.extend(
+                        self.stop_loss_manager.maintain_stops(
                             positions=current_positions,
                             stocks_data=stocks_data,
                             cycle_id=cycle_id,
-                        )
-                        all_adjustments.extend(reassess_results)
-
-                    # Apply trailing stops
-                    if self.settings.trailing_stops_enabled:
-                        trailing_results = self.stop_loss_manager.apply_trailing_stops(
-                            positions=current_positions,
-                            cycle_id=cycle_id,
                             profit_lock_context=profit_lock_context,
                         )
-                        all_adjustments.extend(trailing_results)
+                    )
 
                     result["order_adjustments"] = all_adjustments
 

@@ -89,6 +89,27 @@ def _safe_int(value: Any) -> int | None:
     return int(f) if f is not None else None
 
 
+_GEMINI_MODERATOR_KEYS = (
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+)
+
+
+def _gemini_moderator_payload(moderators: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Pick the Gemini risk-assessor payload across historical model IDs."""
+    if not moderators:
+        return {}
+    for key in _GEMINI_MODERATOR_KEYS:
+        payload = moderators.get(key)
+        if payload:
+            return payload
+    for key, payload in moderators.items():
+        if str(key).startswith("gemini-") and payload:
+            return payload
+    return {}
+
+
 def _parse_expected_holding_period(text: str | None) -> float | None:
     """Convert strings like ``"3-6 months"`` or ``"2 weeks"`` into days."""
     if not text:
@@ -372,7 +393,7 @@ class FeatureEngineer:
         consensus = (moderation or {}).get("consensus")
         moderators = (moderation or {}).get("moderators", {}) if moderation else {}
         gpt = moderators.get("gpt-4o", {})
-        gemini = moderators.get("gemini-2.5-flash") or moderators.get("gemini-2.0-flash") or {}
+        gemini = _gemini_moderator_payload(moderators)
         features.update(
             {
                 "gpt_verdict": gpt.get("verdict"),

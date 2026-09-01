@@ -9,6 +9,7 @@ from src.agents.execution.protective_stop import (
     is_profit_side_stop,
     lot_state_from_events,
     should_widen_premature_loss_stop,
+    unrealized_pnl_pct,
 )
 
 
@@ -149,3 +150,27 @@ def test_should_widen_only_premature_loss_stop():
     assert should_widen_premature_loss_stop(110.0, entry_price=100.0, stop_loss_pct=-20.0) is False
     # No entry → do not guess
     assert should_widen_premature_loss_stop(88.0, entry_price=None, stop_loss_pct=-20.0) is False
+
+
+def test_unrealized_pnl_pct_prefers_wallet_impact():
+    assert (
+        unrealized_pnl_pct({
+            "walletImpact": {"totalCost": 1000.0, "unrealizedProfitLoss": 250.0},
+            "currentPrice": 100.0,
+            "averagePrice": 90.0,
+        })
+        == 25.0
+    )
+
+
+def test_unrealized_pnl_pct_uses_explicit_snapshot_pct():
+    assert unrealized_pnl_pct({"pnl_pct": -2.5, "currentPrice": 100.0}) == -2.5
+
+
+def test_unrealized_pnl_pct_uses_native_average_vs_last():
+    assert unrealized_pnl_pct({"currentPrice": 110.0, "averagePrice": 100.0}) == 10.0
+
+
+def test_unrealized_pnl_pct_unknown_fails_closed():
+    assert unrealized_pnl_pct({"currentPrice": 100.0, "quantity": 10}) is None
+    assert unrealized_pnl_pct({"walletImpact": {"totalCost": 0, "unrealizedProfitLoss": 0}}) is None

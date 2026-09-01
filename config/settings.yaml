@@ -112,9 +112,14 @@ moderation:
   debate_skip_low_conviction: 60  # Skip rebuttal when both opening AGREE and conviction below this
 
 models:
-  strategy: claude-sonnet-4-5-20250929
-  moderator_1: gpt-4o
-  moderator_2: gemini-2.5-flash
+  # Live pins 2026-08-25: current cost-effective GA snapshots.
+  # Claude Sonnet 5 is cheaper than 4.5 ($2/$10 vs $3/$15); engine sets effort=medium
+  # so default high thinking does not eat the saving. GPT-5.6 Terra replaces GPT-4o
+  # ($2/$12 vs $2.50/$10) with Chat Completions reasoning_effort=none (tools + JSON).
+  # Gemini 2.5 Flash retires 2026-10-20; 3.5 Flash-Lite is the same $0.30/$2.50 band.
+  strategy: claude-sonnet-5
+  moderator_1: gpt-5.6-terra
+  moderator_2: gemini-3.5-flash-lite
 
 data_providers:
   finnhub_base_url: https://finnhub.io/api/v1
@@ -241,7 +246,7 @@ order_management:
   early_wide_stop_hold_days: 12    # Align with hard_exit_min_hold_days / ≥12d winner zone
   early_stop_loss_pct: -20         # Wider catastrophic-only stop for young lots
   resubmit_partial_fills: true     # Retry eligible cancelled partial BUY remainders once when a later cycle still approves the BUY
-  reassess_stops: true            # Reassess stop-losses each cycle based on ATR
+  reassess_stops: true            # ATR-based stop reassessment each cycle (via maintain_stops)
   wallet_reconcile_per_cycle_enabled: true   # Run cheap incremental GBP wallet reconcile after each broker sync (full backfill via --reconcile-wallets)
   wallet_reconcile_lookback_days: 7          # Incremental reconcile window: only re-scan tickers with orders placed within N days (plus any missing GBP truth)
   wallet_reconcile_max_seconds: 120          # Wall-clock budget for per-cycle reconcile so it never overruns the cycle lock
@@ -338,10 +343,10 @@ conversation:
   default_mode: research
   default_budget_tier: premium
   proactive_suggestions_enabled: true
-  planner_model: gpt-4o
+  planner_model: gpt-5.6-luna
   specialist_models:
-    equity: claude-sonnet-4-5-20250929
-    risk: gemini-2.5-flash
+    equity: claude-sonnet-5
+    risk: gemini-3.5-flash-lite
   max_specialist_calls_per_turn: 3
   max_research_calls_per_turn: 4
   native_web_search_enabled: false

@@ -2,7 +2,9 @@
 
 Since Trading 212 does not support native trailing stops or order modification,
 this module implements software-based equivalents by cancelling and replacing
-stop orders each cycle.
+stop orders. Cycle and refresh maintenance goes through ``maintain_stops`` so
+each ticker is replaced at most once per run (reassess / trailing / profit-lock
+are planned against an in-memory pending book, then the final price is sent).
 """
 
 from datetime import datetime, timezone
@@ -15,6 +17,7 @@ from src.agents.execution.protective_stop import (
     is_profit_side_stop,
     lot_state_from_events,
     should_widen_premature_loss_stop,
+    unrealized_pnl_pct,
 )
 from src.agents.execution.t212_client import T212Client
 from src.data.database import get_session
@@ -39,6 +42,64 @@ class StopLossManager:
         self.dry_run = dry_run
         self.settings = get_settings()
 
+    def maintain_stops(
+        self,
+        positions: list[dict[str, Any]],
+        stocks_data: list[dict[str, Any]],
+        cycle_id: str | None = None,
+        profit_lock_context: dict[str, dict[str, Any]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Plan missing / reassess / trailing / profit-lock and replace each ticker once.
+
+        Later policies overlay earlier ones in memory. The original broker stop is
+        cancelled only when the final planned price is sent, so a cycle cannot
+        widen then immediately re-tighten the same name.
+        """
+        if not self.settings.order_management_enabled:
+            return []
+
+        broker_pending = self._get_pending_stops()
+        working = {ticker: dict(order) for ticker, order in broker_pending.items()}
+        plans_by_ticker: dict[str, dict[str, Any]] = {}
+
+        def _absorb(plans: list[dict[str, Any]]) -> None:
+            for plan in plans:
+                ticker = str(plan["ticker"])
+                plans_by_ticker[ticker] = plan
+                prev = working.get(ticker, {})
+                working[ticker] = {
+                    **prev,
+                    "ticker": ticker,
+                    "stopPrice": plan["new_stop_price"],
+                    "id": prev.get("id") or prev.get("orderId"),
+                    "quantity": plan["quantity"],
+                }
+
+        _absorb(self._plan_missing_stops(positions, stocks_data, working, cycle_id))
+        _absorb(self._plan_reassess_stops(positions, stocks_data, working, cycle_id))
+        _absorb(self._plan_trailing_stops(positions, working, cycle_id, profit_lock_context))
+        _absorb(self._plan_profit_locks(positions, working, profit_lock_context or {}, cycle_id))
+
+        results: list[dict[str, Any]] = []
+        for ticker, plan in plans_by_ticker.items():
+            result = self._replace_stop(
+                ticker=ticker,
+                quantity=float(plan["quantity"]),
+                new_stop_price=float(plan["new_stop_price"]),
+                current_price=float(plan["current_price"]),
+                old_stop_info=broker_pending.get(ticker),
+                adjustment_type=str(plan["adjustment_type"]),
+                trigger_reason=str(plan["trigger_reason"]),
+                atr_value=plan.get("atr_value"),
+                high_water_mark=plan.get("high_water_mark"),
+                tier_gain_trigger_pct=plan.get("tier_gain_trigger_pct"),
+                tier_min_lock_pct=plan.get("tier_min_lock_pct"),
+                tier_rule_label=plan.get("tier_rule_label"),
+                cycle_id=cycle_id,
+            )
+            results.append(result)
+        return results
+
     def reassess_stops(
         self,
         positions: list[dict[str, Any]],
@@ -58,13 +119,118 @@ class StopLossManager:
         """
         if not self.settings.reassess_stops_enabled:
             return []
+        pending_stops = self._get_pending_stops()
+        return [
+            self._commit_plan(plan, pending_stops)
+            for plan in self._plan_reassess_stops(positions, stocks_data, pending_stops, cycle_id)
+        ]
 
-        data_by_ticker = {s.get("ticker", ""): s for s in stocks_data}
+    def place_missing_stops(
+        self,
+        positions: list[dict[str, Any]],
+        stocks_data: list[dict[str, Any]],
+        cycle_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Place stop-loss for positions that have none.
+
+        For each position without a pending stop, place one using default_stop_loss_pct
+        (or ATR-based if available and reassess_stops would use it).
+        """
+        if not self.settings.order_management_enabled:
+            return []
         pending_stops = self._get_pending_stops()
         results: list[dict[str, Any]] = []
+        for plan in self._plan_missing_stops(positions, stocks_data, pending_stops, cycle_id):
+            result = self._commit_plan(plan, pending_stops)
+            results.append(result)
+            logger.info(f"Placed missing stop for {plan['ticker']} @ {plan['new_stop_price']}")
+        return results
+
+    def apply_trailing_stops(
+        self,
+        positions: list[dict[str, Any]],
+        cycle_id: str | None = None,
+        profit_lock_context: dict[str, dict[str, Any]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Apply trailing stop logic: ratchet stops up as price makes new highs.
+
+        Uses a high-water mark (HWM) tracked via the most recent StopLossAdjustment
+        for each ticker. The stop is set at HWM * (1 - trail_pct/100).
+        Unknown P&L fails closed (does not trail). Young lots trail only when the
+        computed stop is above entry so Wave 1 −20% floors are not undone.
+        """
+        if not self.settings.trailing_stops_enabled:
+            return []
+        pending_stops = self._get_pending_stops()
+        return [
+            self._commit_plan(plan, pending_stops)
+            for plan in self._plan_trailing_stops(
+                positions, pending_stops, cycle_id, profit_lock_context
+            )
+        ]
+
+    def enforce_profit_locks(
+        self,
+        positions: list[dict[str, Any]],
+        *,
+        profit_lock_context: dict[str, dict[str, Any]],
+        cycle_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Ensure winners above the sell-profit threshold have a qualifying broker stop."""
+        if not profit_lock_context:
+            return []
+        pending_stops = self._get_pending_stops()
+        return [
+            self._commit_plan(plan, pending_stops)
+            for plan in self._plan_profit_locks(
+                positions, pending_stops, profit_lock_context, cycle_id
+            )
+        ]
+
+    def _commit_plan(
+        self,
+        plan: dict[str, Any],
+        pending_stops: dict[str, dict[str, Any]],
+    ) -> dict[str, Any]:
+        ticker = str(plan["ticker"])
+        result = self._replace_stop(
+            ticker=ticker,
+            quantity=float(plan["quantity"]),
+            new_stop_price=float(plan["new_stop_price"]),
+            current_price=float(plan["current_price"]),
+            old_stop_info=pending_stops.get(ticker),
+            adjustment_type=str(plan["adjustment_type"]),
+            trigger_reason=str(plan["trigger_reason"]),
+            atr_value=plan.get("atr_value"),
+            high_water_mark=plan.get("high_water_mark"),
+            tier_gain_trigger_pct=plan.get("tier_gain_trigger_pct"),
+            tier_min_lock_pct=plan.get("tier_min_lock_pct"),
+            tier_rule_label=plan.get("tier_rule_label"),
+            cycle_id=plan.get("cycle_id"),
+        )
+        pending_stops[ticker] = {
+            **pending_stops.get(ticker, {}),
+            "ticker": ticker,
+            "stopPrice": plan["new_stop_price"],
+            "quantity": plan["quantity"],
+        }
+        return result
+
+    def _plan_reassess_stops(
+        self,
+        positions: list[dict[str, Any]],
+        stocks_data: list[dict[str, Any]],
+        pending_stops: dict[str, dict[str, Any]],
+        cycle_id: str | None,
+    ) -> list[dict[str, Any]]:
+        if not self.settings.reassess_stops_enabled:
+            return []
+
+        data_by_ticker = {s.get("ticker", ""): s for s in stocks_data}
+        plans: list[dict[str, Any]] = []
 
         for pos in positions:
-            ticker = (pos.get("instrument") or {}).get("ticker") or pos.get("ticker", "")
+            ticker = self._ticker_from_position(pos)
             quantity = float(pos.get("quantity", 0))
             current_price = float(pos.get("currentPrice", 0))
             if not ticker or quantity <= 0 or current_price <= 0:
@@ -81,12 +247,7 @@ class StopLossManager:
             if entry_price is None:
                 entry_price = self._position_average_price(pos)
 
-            early_wide = bool(getattr(self.settings, "early_wide_stop_enabled", False))
-            is_young = (
-                early_wide
-                and holding_days is not None
-                and holding_days < float(getattr(self.settings, "early_wide_stop_hold_days", 12.0))
-            )
+            is_young = self._is_young_lot(holding_days)
             early_pct = self._protective_stop_pct(holding_days) if is_young else None
 
             if atr_stop is None and tier_stop is None:
@@ -150,44 +311,37 @@ class StopLossManager:
             elif tier_stop is not None:
                 trigger_reason = "tier_profit_lock"
 
-            result = self._replace_stop(
-                ticker=ticker,
-                quantity=quantity,
-                new_stop_price=new_stop,
-                current_price=current_price,
-                old_stop_info=old_stop_info,
-                adjustment_type="reassess",
-                trigger_reason=trigger_reason,
-                atr_value=atr,
-                tier_gain_trigger_pct=float(tier_meta["unrealized_gain_pct"]) if tier_meta else None,
-                tier_min_lock_pct=float(tier_meta["min_lock_pct"]) if tier_meta else None,
-                tier_rule_label=str(tier_meta["rule_label"]) if tier_meta else None,
-                cycle_id=cycle_id,
-            )
-            results.append(result)
+            plans.append({
+                "ticker": ticker,
+                "quantity": quantity,
+                "new_stop_price": new_stop,
+                "current_price": current_price,
+                "adjustment_type": "reassess",
+                "trigger_reason": trigger_reason,
+                "atr_value": atr,
+                "tier_gain_trigger_pct": float(tier_meta["unrealized_gain_pct"]) if tier_meta else None,
+                "tier_min_lock_pct": float(tier_meta["min_lock_pct"]) if tier_meta else None,
+                "tier_rule_label": str(tier_meta["rule_label"]) if tier_meta else None,
+                "cycle_id": cycle_id,
+            })
 
-        return results
+        return plans
 
-    def place_missing_stops(
+    def _plan_missing_stops(
         self,
         positions: list[dict[str, Any]],
         stocks_data: list[dict[str, Any]],
-        cycle_id: str | None = None,
+        pending_stops: dict[str, dict[str, Any]],
+        cycle_id: str | None,
     ) -> list[dict[str, Any]]:
-        """Place stop-loss for positions that have none.
-
-        For each position without a pending stop, place one using default_stop_loss_pct
-        (or ATR-based if available and reassess_stops would use it).
-        """
         if not self.settings.order_management_enabled:
             return []
 
-        pending_stops = self._get_pending_stops()
         data_by_ticker = {s.get("ticker", ""): s for s in stocks_data}
-        results: list[dict[str, Any]] = []
+        plans: list[dict[str, Any]] = []
 
         for pos in positions:
-            ticker = (pos.get("instrument") or {}).get("ticker") or pos.get("ticker", "")
+            ticker = self._ticker_from_position(pos)
             quantity = float(pos.get("quantity", 0))
             current_price = float(pos.get("currentPrice", 0))
             if not ticker or quantity <= 0 or current_price <= 0:
@@ -223,85 +377,47 @@ class StopLossManager:
                 logger.debug(f"{ticker}: invalid stop_loss_pct {stop_loss_pct}, skipping")
                 continue
 
-            result = self._replace_stop(
-                ticker=ticker,
-                quantity=quantity,
-                new_stop_price=new_stop,
-                current_price=current_price,
-                old_stop_info=None,
-                adjustment_type="place_missing",
-                trigger_reason="no_stop",
-                atr_value=atr,
-                cycle_id=cycle_id,
-            )
-            results.append(result)
-            logger.info(f"Placed missing stop for {ticker} @ {new_stop}")
+            plans.append({
+                "ticker": ticker,
+                "quantity": quantity,
+                "new_stop_price": new_stop,
+                "current_price": current_price,
+                "adjustment_type": "place_missing",
+                "trigger_reason": "no_stop",
+                "atr_value": atr,
+                "cycle_id": cycle_id,
+            })
 
-        return results
+        return plans
 
-    def apply_trailing_stops(
+    def _plan_trailing_stops(
         self,
         positions: list[dict[str, Any]],
-        cycle_id: str | None = None,
-        profit_lock_context: dict[str, dict[str, Any]] | None = None,
+        pending_stops: dict[str, dict[str, Any]],
+        cycle_id: str | None,
+        profit_lock_context: dict[str, dict[str, Any]] | None,
     ) -> list[dict[str, Any]]:
-        """Apply trailing stop logic: ratchet stops up as price makes new highs.
-
-        Uses a high-water mark (HWM) tracked via the most recent StopLossAdjustment
-        for each ticker. The stop is set at HWM * (1 - trail_pct/100).
-        """
         if not self.settings.trailing_stops_enabled:
             return []
 
         trail_pct = self.settings.trailing_stop_default_trail_pct
-        pending_stops = self._get_pending_stops()
-        results: list[dict[str, Any]] = []
-
         min_profit_pct_raw = getattr(self.settings, "trailing_stop_min_profit_pct", None)
         if isinstance(min_profit_pct_raw, (int, float)):
             min_profit_pct = float(min_profit_pct_raw)
         else:
             min_profit_pct = 20.0
 
+        plans: list[dict[str, Any]] = []
         for pos in positions:
-            ticker = (pos.get("instrument") or {}).get("ticker") or pos.get("ticker", "")
+            ticker = self._ticker_from_position(pos)
             quantity = float(pos.get("quantity", 0))
             current_price = float(pos.get("currentPrice", 0))
             if not ticker or quantity <= 0 or current_price <= 0:
                 continue
 
-            if min_profit_pct > 0:
-                wallet = pos.get("walletImpact") or {}
-                total_cost = float(wallet.get("totalCost", 0))
-                # Only gate on profit when the cost basis is known. With no
-                # walletImpact/totalCost we cannot compute P&L, so fall back to
-                # applying the trailing stop (protective default) rather than
-                # silently dropping the position.
-                if total_cost > 0:
-                    unrealised = float(wallet.get("unrealizedProfitLoss", 0))
-                    pnl_pct = (unrealised / total_cost) * 100
-                    pace_ok = False
-                    if self.settings.trailing_stop_pace_trigger_enabled and pnl_pct > 0:
-                        held_days_raw = pos.get("held_days")
-                        if held_days_raw is None:
-                            held_hours = pos.get("held_hours")
-                            if held_hours is not None:
-                                try:
-                                    held_days_raw = float(held_hours) / 24.0
-                                except (TypeError, ValueError):
-                                    held_days_raw = None
-                        try:
-                            held_days = float(held_days_raw) if held_days_raw is not None else 0.0
-                        except (TypeError, ValueError):
-                            held_days = 0.0
-                        if held_days > 0:
-                            ppd = pnl_pct / held_days
-                            if ppd >= self.settings.trailing_stop_min_gain_per_day_pct:
-                                pace_ok = True
-                    if pnl_pct < min_profit_pct and not pace_ok:
-                        continue
+            if min_profit_pct > 0 and not self._trailing_profit_eligible(pos, ticker, min_profit_pct):
+                continue
 
-            # Get last known HWM from DB
             prev_hwm = self._get_last_hwm(ticker)
             hwm = max(current_price, prev_hwm) if prev_hwm else current_price
 
@@ -314,6 +430,15 @@ class StopLossManager:
             required_stop = max(required_stop_from_context, tier_stop or 0)
             if required_stop > 0 and new_stop < required_stop:
                 new_stop = round(required_stop, 2)
+
+            holding_days, entry_price = self._lot_state_for_ticker(ticker)
+            if entry_price is None:
+                entry_price = self._position_average_price(pos)
+            if self._is_young_lot(holding_days) and not is_profit_side_stop(new_stop, entry_price):
+                logger.debug(
+                    f"{ticker}: trailing skipped on young lot (stop {new_stop} not above entry {entry_price})"
+                )
+                continue
 
             # Guard: trailing stop must remain below current price
             if new_stop >= current_price:
@@ -357,41 +482,38 @@ class StopLossManager:
                     )
                 continue
 
-            result = self._replace_stop(
-                ticker=ticker,
-                quantity=quantity,
-                new_stop_price=new_stop,
-                current_price=current_price,
-                old_stop_info=old_stop_info,
-                adjustment_type="trailing",
-                trigger_reason="trailing_ratchet",
-                high_water_mark=hwm,
-                tier_gain_trigger_pct=float(tier_meta["unrealized_gain_pct"]) if tier_meta else None,
-                tier_min_lock_pct=float(tier_meta["min_lock_pct"]) if tier_meta else None,
-                tier_rule_label=str(tier_meta["rule_label"]) if tier_meta else None,
-                cycle_id=cycle_id,
-            )
-            results.append(result)
+            plans.append({
+                "ticker": ticker,
+                "quantity": quantity,
+                "new_stop_price": new_stop,
+                "current_price": current_price,
+                "adjustment_type": "trailing",
+                "trigger_reason": "trailing_ratchet",
+                "high_water_mark": hwm,
+                "tier_gain_trigger_pct": float(tier_meta["unrealized_gain_pct"]) if tier_meta else None,
+                "tier_min_lock_pct": float(tier_meta["min_lock_pct"]) if tier_meta else None,
+                "tier_rule_label": str(tier_meta["rule_label"]) if tier_meta else None,
+                "cycle_id": cycle_id,
+            })
 
-        return results
+        return plans
 
-    def enforce_profit_locks(
+    def _plan_profit_locks(
         self,
         positions: list[dict[str, Any]],
-        *,
+        pending_stops: dict[str, dict[str, Any]],
         profit_lock_context: dict[str, dict[str, Any]],
-        cycle_id: str | None = None,
+        cycle_id: str | None,
     ) -> list[dict[str, Any]]:
-        """Ensure winners above the sell-profit threshold have a qualifying broker stop."""
         if not profit_lock_context:
             return []
 
-        pending_stops = self._get_pending_stops()
-        results: list[dict[str, Any]] = []
         positions_by_ticker = {
-            ((pos.get("instrument") or {}).get("ticker") or pos.get("ticker", "")): pos
+            self._ticker_from_position(pos): pos
             for pos in positions
+            if self._ticker_from_position(pos)
         }
+        plans: list[dict[str, Any]] = []
 
         for ticker, context in profit_lock_context.items():
             pos = positions_by_ticker.get(ticker)
@@ -406,22 +528,20 @@ class StopLossManager:
             if required_stop_price <= 0:
                 continue
 
-            protected_qty = float(context.get("protected_qty", 0) or 0)
+            # Context is built from the broker book before this pass. Missing /
+            # reassess / trailing may already have a full-qty tighter stop in
+            # ``pending_stops`` (the in-memory working book).
             old_stop_info = pending_stops.get(ticker)
             old_stop_price = float(old_stop_info["stopPrice"]) if old_stop_info else None
+            working_qty = 0.0
+            if old_stop_info:
+                try:
+                    working_qty = abs(float(old_stop_info.get("quantity", 0) or 0))
+                except (TypeError, ValueError):
+                    working_qty = 0.0
+            protected_qty = max(float(context.get("protected_qty", 0) or 0), working_qty)
 
             if protected_qty >= quantity and old_stop_price is not None and old_stop_price >= required_stop_price:
-                results.append({
-                    "ticker": ticker,
-                    "adjustment_type": "profit_lock",
-                    "old_stop_price": old_stop_price,
-                    "new_stop_price": old_stop_price,
-                    "current_price": current_price,
-                    "high_water_mark": None,
-                    "atr": None,
-                    "trigger_reason": "profit_lock_stop_already_sufficient",
-                    "status": "ok",
-                })
                 self._record_adjustment(
                     ticker=ticker,
                     adjustment_type="profit_lock",
@@ -434,19 +554,74 @@ class StopLossManager:
                 )
                 continue
 
-            result = self._replace_stop(
-                ticker=ticker,
-                quantity=quantity,
-                new_stop_price=required_stop_price,
-                current_price=current_price,
-                old_stop_info=old_stop_info,
-                adjustment_type="profit_lock",
-                trigger_reason="profit_lock_stop_placed",
-                cycle_id=cycle_id,
-            )
-            results.append(result)
+            new_stop = required_stop_price
+            if old_stop_price is not None:
+                new_stop = max(old_stop_price, required_stop_price)
 
-        return results
+            plans.append({
+                "ticker": ticker,
+                "quantity": quantity,
+                "new_stop_price": new_stop,
+                "current_price": current_price,
+                "adjustment_type": "profit_lock",
+                "trigger_reason": "profit_lock_stop_placed",
+                "cycle_id": cycle_id,
+            })
+
+        return plans
+
+    @staticmethod
+    def _ticker_from_position(pos: dict[str, Any]) -> str:
+        return str((pos.get("instrument") or {}).get("ticker") or pos.get("ticker", "") or "")
+
+    def _is_young_lot(self, holding_days: float | None) -> bool:
+        if not bool(getattr(self.settings, "early_wide_stop_enabled", False)):
+            return False
+        if holding_days is None:
+            return False
+        return holding_days < float(getattr(self.settings, "early_wide_stop_hold_days", 12.0))
+
+    def _trailing_profit_eligible(
+        self,
+        pos: dict[str, Any],
+        ticker: str,
+        min_profit_pct: float,
+    ) -> bool:
+        """True when unrealised P&L (or pace) qualifies for trailing.
+
+        Unknown P&L fails closed. T212 portfolio rows typically have
+        ``averagePrice`` / ``currentPrice`` rather than ``walletImpact``.
+        """
+        pnl_pct = unrealized_pnl_pct(pos)
+        if pnl_pct is None:
+            return False
+        if pnl_pct >= min_profit_pct:
+            return True
+        if pnl_pct <= 0:
+            return False
+        if not bool(getattr(self.settings, "trailing_stop_pace_trigger_enabled", False)):
+            return False
+        held_days = self._held_days_for_trailing(pos, ticker)
+        if held_days is None or held_days <= 0:
+            return False
+        return (pnl_pct / held_days) >= float(self.settings.trailing_stop_min_gain_per_day_pct)
+
+    def _held_days_for_trailing(self, pos: dict[str, Any], ticker: str) -> float | None:
+        held_days_raw = pos.get("held_days")
+        if held_days_raw is None:
+            held_hours = pos.get("held_hours")
+            if held_hours is not None:
+                try:
+                    held_days_raw = float(held_hours) / 24.0
+                except (TypeError, ValueError):
+                    held_days_raw = None
+        try:
+            if held_days_raw is not None:
+                return float(held_days_raw)
+        except (TypeError, ValueError):
+            pass
+        days, _ = self._lot_state_for_ticker(ticker)
+        return days
 
     def place_limit_buy(
         self,
@@ -981,17 +1156,7 @@ class StopLossManager:
 
     @staticmethod
     def _extract_unrealized_gain_pct(position: dict[str, Any]) -> float | None:
-        wallet = position.get("walletImpact") or {}
-        total_cost = wallet.get("totalCost")
-        unrealized = wallet.get("unrealizedProfitLoss")
-        try:
-            total_cost_f = float(total_cost)
-            unrealized_f = float(unrealized)
-        except (TypeError, ValueError):
-            return None
-        if total_cost_f <= 0:
-            return None
-        return (unrealized_f / total_cost_f) * 100
+        return unrealized_pnl_pct(position)
 
     def _tiered_stop_for_position(
         self,

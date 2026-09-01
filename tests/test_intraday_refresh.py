@@ -80,10 +80,7 @@ def test_intraday_refresh_updates_snapshot_and_warms_market_data(monkeypatch) ->
             {"ticker": "MSFT_US_EQ", "indicators": {"atr_14": 4.0}, "fundamentals": {}},
         ],
     )
-    monkeypatch.setattr(orch.stop_loss_manager, "place_missing_stops", lambda *args, **kwargs: [])
-    monkeypatch.setattr(orch.stop_loss_manager, "reassess_stops", lambda *args, **kwargs: [])
-    monkeypatch.setattr(orch.stop_loss_manager, "apply_trailing_stops", lambda *args, **kwargs: [])
-    monkeypatch.setattr(orch.stop_loss_manager, "enforce_profit_locks", lambda *args, **kwargs: [])
+    monkeypatch.setattr(orch.stop_loss_manager, "maintain_stops", lambda *args, **kwargs: [])
     monkeypatch.setattr(orch, "_build_profit_lock_context", lambda *args, **kwargs: {})
 
     try:

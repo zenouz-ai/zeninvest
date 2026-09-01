@@ -427,7 +427,7 @@ Extract sector and market_cap. JSON only."""
     try:
         client = genai.Client(api_key=settings.google_ai_api_key)
         response = client.models.generate_content(
-            model=settings.moderator_2_model,  # gemini-2.5-flash (cheapest)
+            model=settings.moderator_2_model,  # cheapest committee Gemini (Flash-Lite)
             contents=user_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=EXTRACTION_PROMPT,

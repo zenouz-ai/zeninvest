@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import PublicChat from './PublicChat'
 import PublicEvolution from './PublicEvolution'
@@ -8,9 +8,9 @@ import PublicOrderManagement from './PublicOrderManagement'
 
 function renderPage(path: string, node: ReactElement) {
   return renderToStaticMarkup(
-    <StaticRouter location={path}>
+    <MemoryRouter initialEntries={[path]}>
       {node}
-    </StaticRouter>
+    </MemoryRouter>
   )
 }
 

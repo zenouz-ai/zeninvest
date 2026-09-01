@@ -616,6 +616,10 @@ that.
 
 ## Appendix A. Configuration (pinned 2026-08-23)
 
+Study-period pins below. Live VPS pins moved on 2026-08-25 to
+`claude-sonnet-5` / `gpt-5.6-terra` / `gemini-3.5-flash-lite` (see
+`config/settings.yaml`); this appendix is not rewritten.
+
 | Item | Value |
 |------|--------|
 | Strategy model | `claude-sonnet-4-5-20250929` |

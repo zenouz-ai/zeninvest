@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import LearningInsights from './LearningInsights'
 
@@ -101,9 +101,9 @@ vi.mock('../api/client', () => ({
 
 function renderLearning(): string {
   return renderToStaticMarkup(
-    <StaticRouter location="/learning">
+    <MemoryRouter initialEntries={['/learning']}>
       <LearningInsights />
-    </StaticRouter>,
+    </MemoryRouter>,
   )
 }
 

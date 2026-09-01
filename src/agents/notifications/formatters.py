@@ -492,7 +492,7 @@ def _slack_trade_without_stop(payload: dict[str, Any], *, prefix: str) -> str:
         f"Stop-loss %: {stop_pct}\n"
         f"Error: {error}\n"
         f"ACTION REQUIRED: Position has no stop-loss protection. "
-        f"Check place_missing_stops on next cycle or manually place stop."
+        f"Check maintain_stops on next cycle or manually place stop."
     )
 
 
@@ -509,7 +509,7 @@ def _email_trade_without_stop(payload: dict[str, Any], *, prefix: str) -> str:
         f"Stop-loss %: {payload.get('stop_loss_pct', 'N/A')}\n"
         f"Error: {payload.get('error_message', 'N/A')}\n\n"
         f"ACTION REQUIRED: This position has no stop-loss protection.\n"
-        f"The next cycle's place_missing_stops() should auto-place the stop,\n"
+        f"The next cycle's maintain_stops() should auto-place the stop,\n"
         f"but verify manually if this is a live position.\n"
     )
 

@@ -61,19 +61,19 @@ def mock_get_session(db_session):
 
 class TestCalculateCost:
     def test_anthropic_cost(self):
-        # 1M input tokens = $3, 1M output tokens = $15
+        # 1M input tokens = $2, 1M output tokens = $10 (Sonnet 5)
         cost = calculate_cost("anthropic", 1_000_000, 1_000_000)
-        expected = (3.0 + 15.0) * USD_TO_GBP
+        expected = (2.0 + 10.0) * USD_TO_GBP
         assert abs(cost - expected) < 0.01
 
     def test_openai_cost(self):
         cost = calculate_cost("openai", 1_000_000, 1_000_000)
-        expected = (2.50 + 10.0) * USD_TO_GBP
+        expected = (2.0 + 12.0) * USD_TO_GBP
         assert abs(cost - expected) < 0.01
 
     def test_google_cost(self):
         cost = calculate_cost("google", 1_000_000, 1_000_000)
-        expected = (0.10 + 0.40) * USD_TO_GBP
+        expected = (0.30 + 2.50) * USD_TO_GBP
         assert abs(cost - expected) < 0.01
 
     def test_zero_tokens(self):
@@ -93,7 +93,7 @@ class TestCalculateCost:
 
 class TestLogCost:
     def test_log_creates_entry(self, db_session):
-        result = log_cost("anthropic", "claude-sonnet-4-5-20250929", 500, 200, "cycle-1", "strategy")
+        result = log_cost("anthropic", "claude-sonnet-5", 500, 200, "cycle-1", "strategy")
         assert result.provider == "anthropic"
         assert result.input_tokens == 500
         assert result.output_tokens == 200
@@ -102,7 +102,7 @@ class TestLogCost:
         entries = db_session.query(CostLog).all()
         assert len(entries) == 1
         assert entries[0].provider == "anthropic"
-        assert entries[0].model == "claude-sonnet-4-5-20250929"
+        assert entries[0].model == "claude-sonnet-5"
 
 
 class TestDailySpend:

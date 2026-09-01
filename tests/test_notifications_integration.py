@@ -947,6 +947,7 @@ def test_scheduled_cycle_marks_live_off_hours_warning(monkeypatch) -> None:
     orchestrator._stop_loss_manager = SimpleNamespace(
         _get_pending_stops=lambda: {},
         enforce_profit_locks=lambda *args, **kwargs: [],
+        maintain_stops=lambda *args, **kwargs: [],
         place_missing_stops=lambda *args, **kwargs: [],
         reassess_stops=lambda *args, **kwargs: [],
         apply_trailing_stops=lambda *args, **kwargs: [],

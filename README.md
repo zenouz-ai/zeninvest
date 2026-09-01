@@ -1,7 +1,7 @@
 # ZenInvest
 
 [![CI](https://github.com/zenouz-ai/zeninvest/actions/workflows/ci.yml/badge.svg)](https://github.com/zenouz-ai/zeninvest/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/pytest-1000%2B%20cases-00c853.svg)](#quick-start)
+[![Tests](https://img.shields.io/badge/pytest-1400%2B%20cases-00c853.svg)](#quick-start)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > **Disclaimer.** This is a personal, non-commercial research and development

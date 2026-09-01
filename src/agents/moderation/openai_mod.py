@@ -13,6 +13,7 @@ import openai
 from src.agents.moderation.context import format_market_context
 from src.utils.config import get_settings
 from src.utils.cost_tracker import Provider, budget_guard, estimate_cost
+from src.utils.llm_request import openai_chat_kwargs
 from src.utils.logger import get_logger
 from src.utils.prompt_loader import get_prompt_hash, load_prompt_file
 
@@ -185,13 +186,15 @@ Respond with JSON only."""
                 logger.warning("OpenAI budget exceeded, skipping moderation")
                 return {"verdict": "SKIP", "reasoning": "Budget exceeded", "available": False}
             response = client.chat.completions.create(
-                model=settings.moderator_1_model,
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-                max_tokens=1024,
-                temperature=0.4,
+                **openai_chat_kwargs(
+                    model=settings.moderator_1_model,
+                    messages=[
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    max_tokens=1024,
+                    temperature=0.4,
+                )
             )
 
             usage = response.usage
@@ -293,12 +296,14 @@ Challenge the thesis. Use tools if needed to find bear cases or downgrades. Resp
                     return {"verdict": "SKIP", "reasoning": "Budget exceeded", "available": False}
 
                 response = client.chat.completions.create(
-                    model=settings.moderator_1_model,
-                    messages=messages,
-                    tools=tools,
-                    tool_choice="auto",
-                    max_tokens=1024,
-                    temperature=0.4,
+                    **openai_chat_kwargs(
+                        model=settings.moderator_1_model,
+                        messages=messages,
+                        max_tokens=1024,
+                        temperature=0.4,
+                        tools=tools,
+                        tool_choice="auto",
+                    )
                 )
 
                 usage = response.usage

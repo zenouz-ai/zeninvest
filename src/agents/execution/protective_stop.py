@@ -12,7 +12,7 @@ More negative pct = wider stop. Kill switch: ``early_wide_stop_enabled``.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Iterable
+from typing import Any, Iterable
 
 # (timestamp, action) with action in {"BUY", "SELL"}
 OrderEvent = tuple[datetime, str]
@@ -80,6 +80,36 @@ def holding_days_from_events(
         now=now,
     )
     return days
+
+
+def unrealized_pnl_pct(position: dict[str, Any]) -> float | None:
+    """Unrealised P&L % for a T212 or snapshot position.
+
+    Prefers ``walletImpact`` cost basis, then an explicit ``pnl_pct``, then
+    native ``averagePrice`` vs ``currentPrice``. Returns ``None`` when P&L
+    cannot be measured — callers must fail closed (do not trail).
+    """
+    wallet = position.get("walletImpact") or {}
+    try:
+        total_cost = float(wallet.get("totalCost") or 0)
+        unrealized = float(wallet.get("unrealizedProfitLoss") or 0)
+    except (TypeError, ValueError):
+        total_cost, unrealized = 0.0, 0.0
+    if total_cost > 0:
+        return (unrealized / total_cost) * 100.0
+
+    raw_pct = position.get("pnl_pct")
+    if isinstance(raw_pct, (int, float)):
+        return float(raw_pct)
+
+    try:
+        current = float(position.get("currentPrice") or 0)
+        avg = float(position.get("averagePrice") or position.get("average_price") or 0)
+    except (TypeError, ValueError):
+        return None
+    if current > 0 and avg > 0:
+        return ((current - avg) / avg) * 100.0
+    return None
 
 
 def is_profit_side_stop(stop_price: float, entry_price: float | None) -> bool:

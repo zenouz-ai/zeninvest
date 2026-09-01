@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import Chat from './Chat'
 
 function renderChat(initialEntry = '/chat'): string {
   return renderToStaticMarkup(
-    <StaticRouter location={initialEntry}>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Chat />
-    </StaticRouter>
+    </MemoryRouter>
   )
 }
 

@@ -14,6 +14,7 @@ from google.genai import types
 
 from src.utils.config import get_settings
 from src.utils.cost_tracker import Provider, check_budget, log_cost
+from src.utils.llm_request import anthropic_output_config, openai_chat_kwargs
 from src.utils.logger import get_logger
 
 logger = get_logger("conversation_specialists")
@@ -58,6 +59,7 @@ class ChatSpecialistEngine:
             response = client.messages.create(
                 model=self.settings.conversation_equity_specialist_model,
                 max_tokens=500,
+                output_config=anthropic_output_config(),
                 system=(
                     "You are the bullish equity specialist in an investment operator console. "
                     "Given structured evidence, produce a concise JSON summary with no markdown."
@@ -105,29 +107,31 @@ class ChatSpecialistEngine:
         try:
             client = openai.OpenAI(api_key=self.settings.openai_api_key_optional)
             response = client.chat.completions.create(
-                model=self.settings.conversation_planner_model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "You are the skeptical analyst in an investment operator console. "
-                            "Return JSON only with a short bearish case grounded in the provided evidence."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": json.dumps(
-                            {
-                                "ticker": ticker,
-                                "role": "bear",
-                                "evidence_bundle": evidence_bundle,
-                            }
-                        ),
-                    },
-                ],
-                response_format={"type": "json_object"},
-                temperature=0.3,
-                max_tokens=400,
+                **openai_chat_kwargs(
+                    model=self.settings.conversation_planner_model,
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": (
+                                "You are the skeptical analyst in an investment operator console. "
+                                "Return JSON only with a short bearish case grounded in the provided evidence."
+                            ),
+                        },
+                        {
+                            "role": "user",
+                            "content": json.dumps(
+                                {
+                                    "ticker": ticker,
+                                    "role": "bear",
+                                    "evidence_bundle": evidence_bundle,
+                                }
+                            ),
+                        },
+                    ],
+                    max_tokens=400,
+                    temperature=0.3,
+                    response_format={"type": "json_object"},
+                )
             )
             usage = response.usage
             if usage:

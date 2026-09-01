@@ -40,6 +40,8 @@ def mock_settings():
     settings.trailing_stops_enabled = True
     settings.trailing_stop_default_trail_pct = 5.0
     settings.trailing_stop_min_profit_pct = 20.0
+    settings.trailing_stop_pace_trigger_enabled = False
+    settings.trailing_stop_min_gain_per_day_pct = 0.25
     settings.limit_orders_enabled = True
     settings.limit_order_default_offset_pct = 2.0
     settings.limit_order_time_validity = "GTC"
@@ -240,9 +242,14 @@ class TestTrailingStops:
         assert results == []
 
     def test_initial_trailing_stop(self, manager, db_session):
-        # No previous HWM, price=100, trail=5% -> stop at 95
+        # No previous HWM, price=100, trail=5% -> stop at 95. +25% vs averagePrice.
         results = manager.apply_trailing_stops(
-            positions=[{"ticker": "AAPL_US_EQ", "quantity": 10, "currentPrice": 100.0}],
+            positions=[{
+                "ticker": "AAPL_US_EQ",
+                "quantity": 10,
+                "currentPrice": 100.0,
+                "averagePrice": 80.0,
+            }],
             cycle_id="trail_1",
         )
         assert len(results) == 1
@@ -263,7 +270,12 @@ class TestTrailingStops:
         db_session.commit()
 
         results = manager.apply_trailing_stops(
-            positions=[{"ticker": "AAPL_US_EQ", "quantity": 10, "currentPrice": 110.0}],
+            positions=[{
+                "ticker": "AAPL_US_EQ",
+                "quantity": 10,
+                "currentPrice": 110.0,
+                "averagePrice": 80.0,
+            }],
             cycle_id="trail_2",
         )
         assert len(results) == 1
@@ -293,7 +305,12 @@ class TestTrailingStops:
         db_session.commit()
 
         results = manager.apply_trailing_stops(
-            positions=[{"ticker": "AAPL_US_EQ", "quantity": 10, "currentPrice": 105.0}],
+            positions=[{
+                "ticker": "AAPL_US_EQ",
+                "quantity": 10,
+                "currentPrice": 105.0,
+                "averagePrice": 80.0,
+            }],
             cycle_id="trail_3",
         )
         # HWM=110, trail=5% -> stop=104.5, same as existing -> no ratchet
@@ -344,6 +361,75 @@ class TestTrailingStops:
         assert len(results) == 1
         assert results[0]["new_stop_price"] == 99.75
         assert results[0]["tier_rule_label"] == "8%->5%"
+
+    def test_trailing_skips_when_pnl_unknown(self, manager, db_session):
+        results = manager.apply_trailing_stops(
+            positions=[{"ticker": "AAPL_US_EQ", "quantity": 10, "currentPrice": 100.0}],
+        )
+        assert results == []
+
+    def test_trailing_skips_below_min_profit_using_average_price(self, manager, db_session):
+        results = manager.apply_trailing_stops(
+            positions=[{
+                "ticker": "AAPL_US_EQ",
+                "quantity": 10,
+                "currentPrice": 102.0,
+                "averagePrice": 100.0,
+            }],
+        )
+        assert results == []
+
+    def test_trailing_skips_young_lot_when_stop_below_entry(self, manager, db_session, mock_settings):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.trailing_stop_min_profit_pct = 0.0
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=2),
+                ticker="YOUNG_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=100.0,
+                status="filled",
+            )
+        )
+        db_session.commit()
+        results = manager.apply_trailing_stops(
+            positions=[{
+                "ticker": "YOUNG_US_EQ",
+                "quantity": 10,
+                "currentPrice": 100.0,
+                "averagePrice": 100.0,
+            }],
+        )
+        # Trail 5% of 100 = 95, below entry 100 → skip even with profit gate off.
+        assert results == []
+
+    def test_trailing_allows_young_lot_profit_side_stop(self, manager, db_session, mock_settings):
+        mock_settings.early_wide_stop_enabled = True
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=2),
+                ticker="WIN_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=80.0,
+                status="filled",
+            )
+        )
+        db_session.commit()
+        results = manager.apply_trailing_stops(
+            positions=[{
+                "ticker": "WIN_US_EQ",
+                "quantity": 10,
+                "currentPrice": 120.0,
+                "averagePrice": 80.0,
+            }],
+        )
+        assert len(results) == 1
+        assert results[0]["new_stop_price"] == 114.0  # 120 * 0.95
+        assert results[0]["new_stop_price"] > 80.0
 
 
 class TestLimitBuy:
@@ -550,7 +636,12 @@ class TestTrailingRatchetGuard:
         """When new_stop >= current_price, ratchet is skipped and adjustment recorded."""
         # trail_pct=5, hwm=100 -> new_stop=95. Set current_price=90 < 95.
         positions = [
-            {"instrument": {"ticker": "LNG_US_EQ"}, "quantity": 1.0, "currentPrice": 90.0}
+            {
+                "instrument": {"ticker": "LNG_US_EQ"},
+                "quantity": 1.0,
+                "currentPrice": 90.0,
+                "averagePrice": 70.0,
+            }
         ]
         manager.settings.trailing_stop_default_trail_pct = 5.0
         # prev_hwm=100 via DB -> new_stop = 100 * 0.95 = 95 > current_price=90 -> skip
@@ -1002,6 +1093,203 @@ class TestEarlyWideStop:
         assert days is not None
         assert days < 1.5
         assert entry == 50.0
+
+
+class TestMaintainStops:
+    def _seed_young_buy(self, db_session, ticker="AAPL_US_EQ", price=100.0, days=2):
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=days),
+                ticker=ticker,
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=price,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc),
+                ticker=ticker,
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=88.0,
+                status="dry_run",
+                t212_order_id="tight-stop",
+            )
+        )
+        db_session.commit()
+
+    def test_young_lot_replaced_once_at_early_wide_floor(self, manager, db_session, mock_settings):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.early_stop_loss_pct = -20.0
+        mock_settings.default_stop_loss_pct = -12.0
+        self._seed_young_buy(db_session)
+
+        with patch.object(manager, "_replace_stop", wraps=manager._replace_stop) as wrapped:
+            results = manager.maintain_stops(
+                positions=[{
+                    "ticker": "AAPL_US_EQ",
+                    "quantity": 10,
+                    "currentPrice": 100.0,
+                    "averagePrice": 100.0,
+                }],
+                stocks_data=[{"ticker": "AAPL_US_EQ", "indicators": {}}],
+                cycle_id="maintain_1",
+            )
+
+        assert wrapped.call_count == 1
+        assert len(results) == 1
+        assert results[0]["new_stop_price"] == 80.0
+        assert results[0]["trigger_reason"] == "early_wide_align"
+        assert results[0]["adjustment_type"] == "reassess"
+
+    def test_mature_winner_keeps_higher_trailing_stop_in_one_replace(
+        self, manager, db_session, mock_settings
+    ):
+        mock_settings.early_wide_stop_enabled = True
+        mock_settings.trailing_stop_default_trail_pct = 2.0
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=20),
+                ticker="AAPL_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=80.0,
+                status="filled",
+            )
+        )
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc),
+                ticker="AAPL_US_EQ",
+                action="SELL",
+                order_type="stop",
+                quantity=-10,
+                stop_price=90.0,
+                status="dry_run",
+                t212_order_id="old-stop",
+            )
+        )
+        db_session.add(
+            StopLossAdjustment(
+                timestamp=datetime.now(timezone.utc),
+                ticker="AAPL_US_EQ",
+                adjustment_type="trailing",
+                high_water_mark=120.0,
+                new_stop_price=90.0,
+                status="dry_run",
+            )
+        )
+        db_session.commit()
+
+        with patch.object(manager, "_replace_stop", wraps=manager._replace_stop) as wrapped:
+            results = manager.maintain_stops(
+                positions=[{
+                    "ticker": "AAPL_US_EQ",
+                    "quantity": 10,
+                    "currentPrice": 120.0,
+                    "averagePrice": 80.0,
+                }],
+                stocks_data=[{"ticker": "AAPL_US_EQ", "indicators": {"atr_14": 2.0}}],
+                cycle_id="maintain_2",
+            )
+
+        assert wrapped.call_count == 1
+        assert len(results) == 1
+        # ATR floor ~116.4 (min 3%); trailing 120*0.98=117.6 is higher — one replace.
+        assert results[0]["new_stop_price"] == 117.6
+        assert results[0]["adjustment_type"] == "trailing"
+
+    def test_profit_lock_keeps_tighter_in_memory_stop_when_context_is_stale(
+        self, manager, db_session, mock_settings
+    ):
+        """Stale protected_qty=0 must not overwrite a tighter missing-stop plan."""
+        mock_settings.trailing_stops_enabled = False
+        mock_settings.early_wide_stop_enabled = False
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=20),
+                ticker="AAPL_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=80.0,
+                status="filled",
+            )
+        )
+        db_session.commit()
+
+        with patch.object(manager, "_replace_stop", wraps=manager._replace_stop) as wrapped:
+            results = manager.maintain_stops(
+                positions=[{
+                    "ticker": "AAPL_US_EQ",
+                    "quantity": 10,
+                    "currentPrice": 120.0,
+                    "averagePrice": 80.0,
+                }],
+                stocks_data=[{"ticker": "AAPL_US_EQ", "indicators": {"atr_14": 2.0}}],
+                cycle_id="maintain_pl_keep",
+                profit_lock_context={
+                    "AAPL_US_EQ": {
+                        "protected_qty": 0,
+                        "required_stop_price": 90.0,
+                        "threshold_crossed": True,
+                    }
+                },
+            )
+
+        assert wrapped.call_count == 1
+        assert len(results) == 1
+        # ATR stop = 120 - 2*2 = 116; profit-lock floor is only 90.
+        assert results[0]["new_stop_price"] == 116.0
+        assert results[0]["adjustment_type"] == "place_missing"
+
+    def test_profit_lock_raises_looser_in_memory_stop_to_required(
+        self, manager, db_session, mock_settings
+    ):
+        mock_settings.trailing_stops_enabled = False
+        mock_settings.reassess_stops_enabled = False
+        mock_settings.early_wide_stop_enabled = False
+        mock_settings.default_stop_loss_pct = -15.0
+        db_session.add(
+            Order(
+                timestamp=datetime.now(timezone.utc) - timedelta(days=20),
+                ticker="AAPL_US_EQ",
+                action="BUY",
+                order_type="market",
+                quantity=10,
+                price=80.0,
+                status="filled",
+            )
+        )
+        db_session.commit()
+
+        results = manager.maintain_stops(
+            positions=[{
+                "ticker": "AAPL_US_EQ",
+                "quantity": 10,
+                "currentPrice": 100.0,
+                "averagePrice": 80.0,
+            }],
+            stocks_data=[{"ticker": "AAPL_US_EQ", "indicators": {}}],
+            cycle_id="maintain_pl_raise",
+            profit_lock_context={
+                "AAPL_US_EQ": {
+                    "protected_qty": 0,
+                    "required_stop_price": 90.0,
+                    "threshold_crossed": True,
+                }
+            },
+        )
+
+        assert len(results) == 1
+        # Missing stop would be 85 (−15%); profit-lock must lift to 90, not leave 85.
+        assert results[0]["new_stop_price"] == 90.0
+        assert results[0]["adjustment_type"] == "profit_lock"
 
 
 class TestEarlyWideStopConfig:

@@ -30,9 +30,11 @@ USD_TO_GBP = 0.79
 
 COST_RATES: dict[str, dict[str, float]] = {
     # provider -> {input_per_1m_usd, output_per_1m_usd}
-    "anthropic": {"input_per_1m": 3.0, "output_per_1m": 15.0},
-    "openai": {"input_per_1m": 2.50, "output_per_1m": 10.0},
-    "google": {"input_per_1m": 0.10, "output_per_1m": 0.40},
+    # Pinned to the live committee models (2026-08-25): Claude Sonnet 5, GPT-5.6 Terra,
+    # Gemini 3.5 Flash-Lite. Chat planner (Luna) is cheaper; over-estimate is safer.
+    "anthropic": {"input_per_1m": 2.0, "output_per_1m": 10.0},
+    "openai": {"input_per_1m": 2.0, "output_per_1m": 12.0},
+    "google": {"input_per_1m": 0.30, "output_per_1m": 2.50},
 }
 
 # Embedding models priced per 1M tokens (USD). text-embedding-3-small ≈ $0.02/1M;
