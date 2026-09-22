@@ -102,7 +102,7 @@ _AREA_CONTEXT: dict[str, dict[str, Any]] = {
             },
             {
                 "title": "Trading System Audit",
-                "path": "docs/TRADING_SYSTEM_AUDIT.md",
+                "path": "docs/archive/TRADING_SYSTEM_AUDIT.md",
                 "reason": "Highlights sensitive execution and risk surfaces that require hard gates.",
             },
         ],
@@ -129,7 +129,7 @@ _AREA_CONTEXT: dict[str, dict[str, Any]] = {
             },
             {
                 "title": "Audit Index",
-                "path": "docs/AUDIT_INDEX.md",
+                "path": "docs/archive/AUDIT_INDEX.md",
                 "reason": "Cross-reference of all audit findings and remediation status.",
             },
         ],

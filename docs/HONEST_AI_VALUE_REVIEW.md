@@ -2,8 +2,8 @@
 title: Where LLMs Actually Add Value — An Honest Review
 tags: [research, evidence, llm-value, literature-review, governance]
 status: active
-last_updated: 2026-08-25
-related: [PAPER_V2_REVIEW_AND_PLAN.md, COMMITTEE_ABLATION_PLAN.md, COMPETITIVE_ANALYSIS.md, OPERATING_TARGETS.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md, reviews/2026-08-24-trade-loss-wave1.md]
+last_updated: 2026-09-02
+related: [archive/PAPER_V2_REVIEW_AND_PLAN.md, archive/COMMITTEE_ABLATION_PLAN.md, COMPETITIVE_ANALYSIS.md, OPERATING_TARGETS.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md, reviews/2026-08-24-trade-loss-wave1.md]
 canonical: true
 ---
 
@@ -17,9 +17,11 @@ canonical: true
 > regenerate figures from the live database; the extract at
 > `fixtures/dev/paper/extract.json` is the freeze.
 >
-> **Do not submit.** US-13.2 stays gated on US-11.3 (power, shipped) and US-11.4
-> (committee ablation: plan frozen 2026-08-25, **not yet measured**). Wave 1
-> shipped 24 Aug 2026; claim nothing about it before the 7 Sep freeze.
+> **Do not submit.** US-13.2 was folded into the ZEN-2 programme on 2026-09-02:
+> the arXiv decision is taken at US-14.11 after the three-arm experiment. US-11.4
+> (committee ablation) was closed unmeasured at the 2026-09-08 review; the
+> Rules-vs-Agent control arm replaces it as the ablation of the LLM. Wave 1
+> shipped 24 Aug 2026; its final measurement is the 8 Sep close-out freeze.
 
 > **Operator summary.** Pre-registered guardrails (11 Jul) drove early shallow LLM
 > loss cuts from ~20+ per 30d window to **0**. Like-for-like on the repaired
@@ -33,7 +35,8 @@ canonical: true
 > 262 unique buys → **260 decision-linked** (power-calibrated review/live floor
 > 780 **not met**; live influence also requires operator sign-off).
 > Committee APPROVED+CAUTION = 96.1% (n=1,659). Realized API drag 3.2%/yr on
-> £8,586; strategy-family share of spend **74%**. Next operational check 2026-09-07.
+> £8,586; strategy-family share of spend **74%**. Final legacy check 2026-09-08;
+> the design is then replaced (§9).
 
 ---
 
@@ -577,25 +580,31 @@ intelligence cost independently of skill. Spread remains extra.
 
 - **Now:** v2 working paper in this repository and the public mirror; figures
   rebuild from committed fixtures; LaTeX synced. Not a submission.
-- **2026-09-07:** Wave 1 check-in. Pre-registered success tests live in
-  `docs/reviews/`. Claim nothing until that freeze.
-- **US-11.3 shipped 2026-08-24** (§3.6): `PowerCalibrator`, the
-  `power-calibration` CLI, and `GateReport.power_analysis`. It converts "no
-  evidence of edge" into a minimum-detectable-effect statement, which is what
-  makes a null publishable — and it shows the influence-review gate needs 780
-  trades, not 200, to see its own target effect.
-- **After US-11.4:** committee ablation. Cite the 2026 debate/collapse literature
-  as the prior. Label Figure 6 exploratory until then.
-- **Then:** arXiv, primary **cs.AI** (or cs.MA), cross-list q-fin.TR and cs.CE.
-  Gate US-13.2 on US-11.3 and US-11.4, not on Wave 1. Workshop paths that are
-  double-blind require an anonymized build (WP8) that names no system, broker,
-  author, or repository in the body; that variant is not in this revision.
+- **2026-09-08:** final Wave 1 check and legacy close-out
+  ([reviews/2026-09-08-wave1-check-and-legacy-closeout.md](reviews/2026-09-08-wave1-check-and-legacy-closeout.md)).
+  The last data point for the batch-classifier design; autonomous BUYs are paused
+  from that date.
+- **US-11.3 shipped 2026-08-24** (§3.6): the power calibration that turns "no
+  evidence of edge" into a minimum-detectable-effect statement.
+- **US-11.4 closed unmeasured.** The committee is being removed, so the
+  pre-registered debate ablation can no longer be run. Its question, "does the LLM
+  earn its cost?", is answered more directly by the ZEN-2 three-arm experiment:
+  an Index arm, a Rules arm (same universe, sizing, exits, no LLM), and an Agent
+  arm (rules shortlist + LLM thesis memos), all net of real-account costs, under a
+  decision rule frozen before the first fill. Design and acceptance criteria:
+  [SOPHISTICATION_ROADMAP.md](SOPHISTICATION_ROADMAP.md); diagnosis:
+  [AGENT_EFFECTIVENESS_REVIEW.md](AGENT_EFFECTIVENESS_REVIEW.md).
+- **US-14.10:** add §3.7 "Thesis-driven redesign and three-arm experiment" with
+  fixture-backed numbers; sync `papers/arxiv`.
+- **US-14.11 (six months after Agent v2 go-live):** the keep / scale / stop
+  decision, written up either way. Only then decide arXiv (primary **cs.AI** or
+  cs.MA, cross-list q-fin.TR and cs.CE). A double-blind variant (WP8) is not in
+  this revision.
 
 Claims stay scoped to what n supports: *an audited negative case study, a
-falsified mechanism, observed residual failure modes, and the conditions under
-which related evidence finds LLM value.*
-
----
+falsified mechanism, observed residual failure modes, a pre-registered redesign
+with control arms, and the conditions under which related evidence finds LLM
+value.*
 
 ## 10. Conclusion
 

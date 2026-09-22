@@ -113,6 +113,18 @@ class Settings:
         return bool(self.trading.get("allow_off_hours_orders", True))
 
     @property
+    def new_buys_enabled(self) -> bool:
+        """Master kill switch for autonomous BUYs (US-14.0).
+
+        When False the orchestrator opens no new positions: strategy BUY decisions are
+        deferred before moderation and the execution path refuses any BUY. SELL, REDUCE,
+        stop maintenance, wallet reconciliation and reporting are unaffected, so the book
+        still closes gracefully. Turned back on only by the US-14.8 go-live procedure,
+        together with ``agent_v2.enabled``.
+        """
+        return bool(self.trading.get("new_buys_enabled", True))
+
+    @property
     def max_positions(self) -> int:
         return self.trading["max_positions"]
 

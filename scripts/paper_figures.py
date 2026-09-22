@@ -2,7 +2,7 @@
 """Paper figure and number generation for the US-13.x field note.
 
 Renders F0–F7 from *committed* fixtures only and emits numbers.tex so the
-markdown and the arXiv preprint cannot drift (docs/PAPER_V2_REVIEW_AND_PLAN.md §6).
+markdown and the arXiv preprint cannot drift (docs/archive/PAPER_V2_REVIEW_AND_PLAN.md §6).
 
 Usage:
     python3 scripts/paper_figures.py
@@ -173,7 +173,7 @@ def figure_f0(plt, extract: dict, output_dir: Path) -> list[str]:
     fig.text(
         0.01, -0.02,
         "Live path is left-to-right. Shadow learning has no import into strategy, moderation, or risk. "
-        "Wave 1 early-wide stops are a kill-switchable config; no outcome is claimed before 7 Sep.",
+        "Wave 1 early-wide stops are a kill-switchable config; no outcome is claimed before the 8 Sep close-out.",
         fontsize=7, color=MUTED,
     )
     return _save(fig, output_dir, "f0_authority_diagram")

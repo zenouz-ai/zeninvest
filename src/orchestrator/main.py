@@ -2006,6 +2006,7 @@ class Orchestrator:
                 int(summary.get("buy_blocked_by_post_loss") or 0)
                 + int(summary.get("buy_blocked_by_substrategy") or 0)
                 + int(summary.get("buy_blocked_by_kpi") or 0)
+                + int(summary.get("buy_blocked_by_pause") or 0)
             )
             if blocked <= 0 and buy_blocks <= 0:
                 return
@@ -2021,6 +2022,8 @@ class Orchestrator:
                         "buy_blocked_by_post_loss": int(summary.get("buy_blocked_by_post_loss") or 0),
                         "buy_blocked_by_substrategy": int(summary.get("buy_blocked_by_substrategy") or 0),
                         "buy_blocked_by_kpi": int(summary.get("buy_blocked_by_kpi") or 0),
+                        "buy_blocked_by_pause": int(summary.get("buy_blocked_by_pause") or 0),
+                        "new_buys_enabled": bool(summary.get("new_buys_enabled", True)),
                     },
                     source="orchestrator",
                 )
@@ -2180,6 +2183,33 @@ class Orchestrator:
             pass  # Not in main thread or signal unavailable — skip timeout
 
         try:
+            # US-14.0: remove autonomous BUYs that were already resting at the broker
+            # before the flag changed. This runs before PAUSED/budget early returns so
+            # disabling new BUYs cannot leave a GTC limit order able to fill later.
+            if not self.dry_run and not self.settings.new_buys_enabled:
+                # Fail-open: exits/stops must still run even if cleanup blows up.
+                try:
+                    cleanup = self.enforce_buy_pause()
+                except Exception as cleanup_exc:
+                    logger.exception(
+                        "BUY-pause resting-order cleanup raised; continuing cycle so "
+                        "exits and stops still run: %s",
+                        cleanup_exc,
+                    )
+                    cleanup = {
+                        "status": "failed",
+                        "error": str(cleanup_exc),
+                        "cancelled": [],
+                        "failures": [],
+                        "preserved_manual": [],
+                        "unclassified_live_buys": [],
+                    }
+                result["buy_pause_order_cleanup"] = cleanup
+                if cleanup.get("status") not in {"ok", "dry_run", "unavailable"}:
+                    result["errors"].append(
+                        f"buy_pause_order_cleanup:{cleanup.get('status', 'unknown')}"
+                    )
+
             # Check if system is paused
             if self.state_machine.is_paused:
                 logger.info("System is PAUSED. Skipping cycle.")
@@ -2844,6 +2874,8 @@ class Orchestrator:
                 "buy_blocked_by_kpi": 0,
                 "buy_blocked_by_post_loss": 0,
                 "buy_blocked_by_substrategy": 0,
+                "buy_blocked_by_pause": 0,
+                "new_buys_enabled": bool(self.settings.new_buys_enabled),
             }
 
             for decision in decisions:
@@ -2856,6 +2888,11 @@ class Orchestrator:
                 profit_lock = profit_lock_context.get(ticker, {})
                 if profit_lock.get("threshold_crossed"):
                     decision["profit_lock_threshold_crossed"] = True
+
+                # US-14.0: master BUY pause. Runs before every other BUY guardrail so a
+                # paused cycle never pays for moderation or risk on a name it cannot buy.
+                if action == "BUY" and self._apply_buy_pause(decision, guardrail_summary):
+                    action = "QUEUED"
 
                 if action == "BUY" and self.settings.post_loss_buy_cooldown_enabled:
                     blocked, cooldown_detail = self._is_post_loss_buy_blocked(ticker)
@@ -2971,7 +3008,10 @@ class Orchestrator:
                 if action in ("HOLD", "QUEUED"):
                     # A newer HOLD/QUEUED should retract any still-pending live market SELL
                     # for this ticker so stale pre-open exits do not survive past the latest view.
-                    if not self.dry_run:
+                    # US-14.0: a BUY deferred by the pause carries no view on an existing exit,
+                    # so it must never retract a resting SELL — the pause is BUY-only.
+                    paused_buy = decision.get("guardrail_reason_code") == "buys_paused"
+                    if not self.dry_run and not paused_buy:
                         try:
                             cancel_reason = (
                                 f"Cancelled after newer {action} decision in cycle {cycle_id}"
@@ -3496,6 +3536,31 @@ class Orchestrator:
                 if pending is None:
                     continue
                 current_failure_ticker = ticker
+
+                # US-14.0 backstop for the BUY execution loop. The guardrail pass defers
+                # BUYs long before this point, so reaching here means the pause was
+                # bypassed upstream. Guarding the whole loop covers the limit-dip branch
+                # below as well as the market branch that routes via _execute_trade().
+                if not self.settings.new_buys_enabled:
+                    logger.warning(
+                        "buys_paused: BUY %s blocked in execution loop — "
+                        "trading.new_buys_enabled is false",
+                        ticker,
+                    )
+                    result["rejected_stocks"].append({
+                        "ticker": ticker,
+                        "action": "BUY",
+                        "stage": "buys_paused",
+                        "reason": (
+                            "Autonomous buying is paused "
+                            "(trading.new_buys_enabled is false)"
+                        ),
+                        "reason_code": "buys_paused",
+                        "stage_reason_code": "buys_paused",
+                        "conviction": pending.get("conviction", 0),
+                        **self._get_stock_metadata(ticker, stocks_data),
+                    })
+                    continue
 
                 decision = pending["decision"]
                 entry_type = str(decision.get("entry_type", "market")).lower()
@@ -4132,6 +4197,44 @@ class Orchestrator:
         )
         return stocks_data
 
+    def _apply_buy_pause(
+        self,
+        decision: dict[str, Any],
+        guardrail_summary: dict[str, Any] | None = None,
+    ) -> bool:
+        """Defer a BUY decision when autonomous buying is paused (US-14.0).
+
+        Returns True when the decision was deferred. The decision is mutated to QUEUED
+        with ``guardrail_reason_code='buys_paused'`` so it short-circuits before
+        moderation and risk, exactly like the other BUY guardrails. SELL, REDUCE and
+        HOLD decisions are never touched.
+        """
+        if self.settings.new_buys_enabled:
+            return False
+        # Defensive: the pause is BUY-only by definition. Guarding here as well as at
+        # the call site means no future refactor can route an exit through this and
+        # silently stop the book from closing.
+        if str(decision.get("action", "")).strip().upper() != "BUY":
+            return False
+
+        ticker = str(decision.get("ticker", "")).strip().upper()
+        logger.info(
+            "buys_paused: BUY %s deferred — trading.new_buys_enabled is false",
+            ticker or "<unknown>",
+        )
+        decision["action"] = "QUEUED"
+        decision["guardrail_original_action"] = "BUY"
+        decision["guardrail_reason_code"] = "buys_paused"
+        decision["guardrail_reason"] = (
+            "New BUY deferred: autonomous buying is paused "
+            "(trading.new_buys_enabled is false)"
+        )
+        if guardrail_summary is not None:
+            guardrail_summary["buy_blocked_by_pause"] = (
+                int(guardrail_summary.get("buy_blocked_by_pause", 0)) + 1
+            )
+        return True
+
     def _execute_trade(
         self,
         cycle_id: str,
@@ -4239,6 +4342,27 @@ class Orchestrator:
                 execution_status="skipped",
                 reason_code="no_price",
                 reason_detail="No current price was available, so no order was sent",
+                value_gbp=None,
+                quantity=0,
+            )
+
+        # US-14.0 backstop: the guardrail pass already defers BUYs when the pause is on,
+        # so reaching here means a caller bypassed it. This is the last checkpoint before
+        # any order is built or sent on the market-order path. The limit-dip BUY does not
+        # route through here and carries its own gate in run_cycle().
+        # BUY-only — SELLs/REDUCEs are never blocked.
+        if action == "BUY" and not self.settings.new_buys_enabled:
+            logger.warning(
+                "buys_paused: BUY %s blocked at execution — trading.new_buys_enabled is false",
+                ticker,
+            )
+            return _emit_and_build_entry(
+                execution_status="skipped",
+                reason_code="buys_paused",
+                reason_detail=(
+                    "Autonomous buying is paused (trading.new_buys_enabled is false); "
+                    "no BUY order was built or sent"
+                ),
                 value_gbp=None,
                 quantity=0,
             )
@@ -6118,6 +6242,26 @@ class Orchestrator:
             },
         }
 
+    def enforce_buy_pause(self) -> dict[str, Any]:
+        """Cancel resting autonomous BUYs after the master BUY switch is disabled."""
+        if self.settings.new_buys_enabled:
+            return {
+                "status": "not_paused",
+                "error": "trading.new_buys_enabled must be false before enforcing the BUY pause",
+            }
+        cleanup = getattr(self.order_manager, "cancel_pending_autonomous_buys", None)
+        if not callable(cleanup):
+            logger.warning(
+                "BUY-pause resting-order cleanup is unavailable on the configured order manager"
+            )
+            return {
+                "status": "unavailable",
+                "error": "Order manager does not support autonomous BUY cleanup",
+            }
+        return cleanup(
+            reason="Cancelled because trading.new_buys_enabled is false",
+        )
+
     def force_sell(self, ticker: str) -> dict[str, Any]:
         """Force sell a specific position."""
         logger.info(f"Force selling {ticker}")
@@ -6235,6 +6379,11 @@ def _get_dashboard_summary() -> dict[str, Any]:
 @click.option("--dashboard", is_flag=True, help="Show dashboard: portfolio, metrics, costs, positions")
 @click.option("--reconcile-wallets", is_flag=True, help="Backfill order GBP wallets from T212 history and recompute trade outcomes")
 @click.option("--clear-halt", "clear_halt_ticker", default=None, help="Remove a ticker from the BUY denial list (P4-4)")
+@click.option(
+    "--enforce-buy-pause",
+    is_flag=True,
+    help="Cancel resting autonomous BUY orders; requires trading.new_buys_enabled=false",
+)
 def main(
     dry_run: bool,
     uov_diagnostic: bool,
@@ -6248,6 +6397,7 @@ def main(
     dashboard: bool,
     reconcile_wallets: bool,
     clear_halt_ticker: str | None,
+    enforce_buy_pause: bool,
 ) -> None:
     """Investment Agent Orchestrator."""
     orchestrator = Orchestrator(dry_run=dry_run, uov_diagnostic=uov_diagnostic)
@@ -6264,6 +6414,15 @@ def main(
                 f"Denylist entry for {clear_halt_ticker}: "
                 f"{'removed' if removed else 'not found'}"
             )
+            return
+
+        if enforce_buy_pause:
+            cleanup = orchestrator.enforce_buy_pause()
+            click.echo(json.dumps(cleanup, indent=2, default=str))
+            if cleanup.get("status") not in {"ok", "dry_run"}:
+                raise click.ClickException(
+                    "BUY-pause cleanup was not fully successful; inspect the JSON result"
+                )
             return
 
         if performance:

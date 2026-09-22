@@ -13,7 +13,7 @@ from dashboard.backend.app.database import Run
 from src.data.database import get_session
 from src.utils.fingerprints import get_repo_sha
 
-# Frozen Jun 2026 baseline (fixtures/dev snapshot) — see docs/AGENTIC_TRANSFORMATION_PLAN.md
+# Frozen Jun 2026 baseline (fixtures/dev snapshot) — see docs/archive/AGENTIC_TRANSFORMATION_PLAN.md
 FROZEN_BASELINE = {
     "captured_at": "2026-06-14",
     "run_type": "scheduled",

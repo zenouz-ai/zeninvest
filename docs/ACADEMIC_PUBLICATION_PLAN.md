@@ -2,8 +2,8 @@
 title: Academic Publication Plan
 tags: [research, publication, evaluation, preregistration]
 status: active
-last_updated: 2026-08-24
-related: [HONEST_AI_VALUE_REVIEW.md, PAPER_V2_REVIEW_AND_PLAN.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md, reviews/2026-08-24-trade-loss-wave1.md]
+last_updated: 2026-09-02
+related: [HONEST_AI_VALUE_REVIEW.md, archive/PAPER_V2_REVIEW_AND_PLAN.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md, reviews/2026-08-24-trade-loss-wave1.md]
 ---
 
 # Academic Publication Plan
@@ -16,7 +16,7 @@ The target contribution is a reproducible negative-result study, not a claim tha
 deployment represents all LLM trading systems.
 
 The concrete v2 rewrite scope, figure set, and publication ladder derived from this plan
-live in [PAPER_V2_REVIEW_AND_PLAN.md](PAPER_V2_REVIEW_AND_PLAN.md) (review of 2026-08-24).
+live in [PAPER_V2_REVIEW_AND_PLAN.md](archive/PAPER_V2_REVIEW_AND_PLAN.md) (review of 2026-08-24).
 
 ## Research questions
 
@@ -61,11 +61,16 @@ assumptions across policies.
 ### Gate C — Pre-registered interventions
 
 1. Complete the 2026-08-08 exit-guardrail review against the 2026-07-11 freeze. **Done 2026-08-24** (late): 4/8 on 9 Aug, 3/8 on 23 Aug. Write-up [reviews/2026-08-24-trade-loss-wave1.md](reviews/2026-08-24-trade-loss-wave1.md). This is **not** a publication green light; US-11.3 shipped on 24 Aug, while US-13.2 still needs the pre-registered US-11.4 result and operator sign-off.
-2. Run US-11.4 committee ablation with the primary endpoint and stopping rule fixed in
-   advance. **Plan frozen 2026-08-25:** [COMMITTEE_ABLATION_PLAN.md](COMMITTEE_ABLATION_PLAN.md).
-   Do not measure until that file's n rule is met.
-3. If operationally safe, randomize eligible decisions between approved policy variants;
-   otherwise use shadow execution with a deterministic assignment schedule.
+2. ~~Run US-11.4 committee ablation.~~ **Closed unmeasured 2026-09-08**: the
+   committee is removed under ZEN-2. Its plan is archived at
+   [archive/COMMITTEE_ABLATION_PLAN.md](archive/COMMITTEE_ABLATION_PLAN.md).
+3. **ZEN-2 three-arm experiment (US-14.3 / US-14.8 / US-14.11).** Index arm,
+   Rules arm (same universe, sizing, exits, no LLM), Agent arm (rules shortlist +
+   LLM thesis memos), all net of real-account costs, with the keep / scale / stop
+   rule frozen in `docs/reviews/` before the first Agent fill. This is the
+   pre-specified assignment that answers research questions 1 and 2 without
+   randomisation; shadow execution of the two control arms uses the same bars and
+   cost model as the live Agent arm.
 
 Primary endpoints should be benchmark-relative net return and expectancy. Report win
 rate, drawdown, turnover, calibration, and error categories as secondary outcomes.

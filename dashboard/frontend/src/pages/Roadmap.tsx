@@ -90,7 +90,7 @@ const ARCHITECTURE_STAGES: ArchitectureStage[] = [
       {
         title: 'Committee model providers',
         subtitle: 'Independent model roles rather than one monolith',
-        stories: ['US-2.3', 'US-2.4', 'US-4.4'],
+        stories: ['US-2.3', 'US-4.4', 'US-14.4'],
         bullets: [
           'Claude for synthesis, GPT-4o for skepticism, Gemini for risk framing',
           'Model choice and spend tracked separately in cost logs',
@@ -107,7 +107,7 @@ const ARCHITECTURE_STAGES: ArchitectureStage[] = [
       {
         title: 'Data fetcher + screener',
         subtitle: 'Indicators, fundamentals, and candidate preparation',
-        stories: ['US-3.4', 'US-4.1', 'US-4.3'],
+        stories: ['US-3.4', 'US-4.1', 'US-14.1'],
         bullets: [
           'OHLCV + factor preparation feeds ranking, screening, and review',
           'Universe screener and UOV inputs share the same base data layer',
@@ -116,7 +116,7 @@ const ARCHITECTURE_STAGES: ArchitectureStage[] = [
       {
         title: 'Macro + news intelligence',
         subtitle: 'Scheduled regime context and persistent world-news archive',
-        stories: ['US-4.5', 'US-1.7.4'],
+        stories: ['US-4.5'],
         bullets: [
           'macro_scan produces regime, confidence, signals, and action plan',
           'World News page exposes the same archive to operators',
@@ -142,7 +142,7 @@ const ARCHITECTURE_STAGES: ArchitectureStage[] = [
       {
         title: 'Strategy engine',
         subtitle: 'Synthesis over quant, macro, research, and portfolio state',
-        stories: ['US-2.1', 'US-2.2', 'US-3.1', 'US-3.6'],
+        stories: ['US-3.1', 'US-3.6', 'US-14.5'],
         bullets: [
           'Claude produces action, conviction, reasoning, and target sizing',
           'Risk-parity overlay can adjust BUY sizing before execution',
@@ -152,7 +152,7 @@ const ARCHITECTURE_STAGES: ArchitectureStage[] = [
       {
         title: 'Moderation panel',
         subtitle: 'Independent challenge function with explicit consensus',
-        stories: ['US-2.3', 'US-2.4', 'US-1.6'],
+        stories: ['US-2.3', 'US-1.6'],
         bullets: [
           'GPT-4o Skeptic + Gemini Risk yield APPROVED, CAUTION, or BLOCKED',
           'Strategy-triggered Slack trades still pass through moderation, while direct trades and cancels intentionally skip the committee path',
@@ -162,7 +162,7 @@ const ARCHITECTURE_STAGES: ArchitectureStage[] = [
       {
         title: 'Risk agent',
         subtitle: 'Non-negotiable portfolio and execution constraints',
-        stories: ['US-3.2', 'US-3.3', 'US-7.0'],
+        stories: ['US-3.3', 'US-7.0'],
         bullets: [
           '11 hard veto rules, cash floor, allocation limits, and correlation checks',
           'Triggered rules persist to risk decisions and Slack/dashboard explanations',
@@ -961,7 +961,7 @@ export default function Roadmap() {
         <SectionHeader
           eyebrow="Canonical Planning Rules"
           title="Safety first, evidence before adaptation"
-          subtitle="Production posture and operator safety come first. Execution quality lands before any live-account posture change. Data-gated learning stories stay parked until trade_outcomes support them."
+          subtitle="One programme (ZEN-2) replaces the batch-classifier design: the LLM only reads the top of a full-universe ranking, every position carries a thesis memo with an invalidation and review date, control arms run alongside, and a frozen six-month rule decides keep, scale, or stop. Deterministic risk vetoes stay final."
         />
       </Panel>
 

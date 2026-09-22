@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 from sqlalchemy import create_engine
@@ -18,6 +19,7 @@ from src.agents.reporting.trade_loss_review import (
     load_baseline_fixture,
     write_baseline_snapshot,
 )
+from scripts import trade_loss_baseline_snapshot as snapshot_cli
 from dashboard.backend.app.database import Base as DashboardBase
 from src.data.models import Base, Order, TradeOutcome
 
@@ -126,3 +128,70 @@ def test_build_baseline_review_report_shape(db_session) -> None:
     report = build_baseline_review_report(db_session, window_days=30)
     data = report.to_dict()
     assert data["checklist_total"] == len(data["checklist"])
+
+
+def test_historical_snapshot_excludes_trades_after_reference_time(db_session) -> None:
+    reference = datetime(2026, 9, 8, 23, 59, tzinfo=timezone.utc)
+    buy = Order(
+        ticker="FUTURE_US_EQ",
+        action="BUY",
+        order_type="market",
+        quantity=1,
+        status="filled",
+        timestamp=reference.replace(tzinfo=None) - timedelta(days=2),
+        value_gbp=100.0,
+    )
+    sell = Order(
+        ticker="FUTURE_US_EQ",
+        action="SELL",
+        order_type="market",
+        quantity=-1,
+        status="filled",
+        timestamp=reference.replace(tzinfo=None) + timedelta(days=1),
+        value_gbp=90.0,
+    )
+    db_session.add_all([buy, sell])
+    db_session.flush()
+    db_session.add(
+        TradeOutcome(
+            buy_order_id=buy.id,
+            sell_order_id=sell.id,
+            ticker="FUTURE_US_EQ",
+            buy_timestamp=buy.timestamp,
+            sell_timestamp=sell.timestamp,
+            holding_days=3.0,
+            buy_value_gbp=100.0,
+            sell_value_gbp=90.0,
+            pnl_gbp=-10.0,
+            pnl_pct=-10.0,
+        )
+    )
+    db_session.commit()
+
+    report = build_baseline_review_report(
+        db_session,
+        window_days=30,
+        reference_ts=reference,
+    )
+
+    assert report.current["as_of"] == "2026-09-08"
+    assert report.current["closed_trades"] == 0
+
+
+def test_snapshot_cli_stdout_is_pure_json(monkeypatch, tmp_path, capsys) -> None:
+    payload_path = tmp_path / "snapshot_2026-09-08.json"
+    payload_path.write_text('{"current": {"as_of": "2026-09-08"}}')
+    fake_session = MagicMock()
+    monkeypatch.setattr(snapshot_cli, "get_session", lambda: fake_session)
+    monkeypatch.setattr(snapshot_cli, "write_baseline_snapshot", lambda *args, **kwargs: payload_path)
+    monkeypatch.setattr(
+        snapshot_cli.sys,
+        "argv",
+        ["trade_loss_baseline_snapshot.py", "--stdout", "--as-of", "2026-09-08"],
+    )
+
+    assert snapshot_cli.main() == 0
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == {"current": {"as_of": "2026-09-08"}}
+    assert "Wrote" in captured.err
+    fake_session.close.assert_called_once()

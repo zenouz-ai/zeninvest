@@ -6,6 +6,7 @@ last_updated: 2026-03-29
 user_stories: [US-5.1]
 related: [ARCHITECTURE.md]
 ---
+> **Legacy notice (2026-09-02).** The engine, paper broker, and walk-forward runner stay. It stays accurate for the code that still runs, but this surface is extended in US-14.2 to the full T212 universe, the ZEN-2 ranking policy, and real-account costs; the three-ticker SMA demo config is replaced under ZEN-2 ([SOPHISTICATION_ROADMAP.md](SOPHISTICATION_ROADMAP.md), [ZEN2_IMPLEMENTATION_GUIDE.md](ZEN2_IMPLEMENTATION_GUIDE.md)). Do not extend it.
 
 # Backtesting Engine
 

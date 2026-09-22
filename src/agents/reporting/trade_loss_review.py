@@ -49,12 +49,16 @@ def count_early_shallow_loss_cuts(
     now = _ensure_utc(reference_ts) or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=window_days)
     cutoff_naive = cutoff.replace(tzinfo=None)
+    now_naive = now.replace(tzinfo=None)
 
     sell_order = aliased(Order)
     rows = (
         realized_trade_outcomes_query(session)
         .join(sell_order, sell_order.id == TradeOutcome.sell_order_id)
-        .filter(TradeOutcome.sell_timestamp >= cutoff_naive)
+        .filter(
+            TradeOutcome.sell_timestamp >= cutoff_naive,
+            TradeOutcome.sell_timestamp <= now_naive,
+        )
         .with_entities(TradeOutcome, sell_order)
         .all()
     )
@@ -90,10 +94,14 @@ def compute_current_review_metrics(
     now = _ensure_utc(reference_ts) or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=window_days)
     cutoff_naive = cutoff.replace(tzinfo=None)
+    now_naive = now.replace(tzinfo=None)
 
     outcomes = (
         realized_trade_outcomes_query(session)
-        .filter(TradeOutcome.sell_timestamp >= cutoff_naive)
+        .filter(
+            TradeOutcome.sell_timestamp >= cutoff_naive,
+            TradeOutcome.sell_timestamp <= now_naive,
+        )
         .all()
     )
     wins = sum(1 for row in outcomes if float(row.pnl_gbp or 0.0) > 0)

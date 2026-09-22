@@ -5,7 +5,7 @@ A lightweight, in-repo taxonomy: each enum value is a stable, greppable code
 This is intentionally NOT a new exception hierarchy or a registry module — git
 is the source of truth and ``docs/FAILURE_MODES.md`` is the human reference.
 Promote to a richer module only once codes are numerous and the dashboard
-consumes them (see docs/AGENTIC_TRANSFORMATION_PLAN.md).
+consumes them (see docs/archive/AGENTIC_TRANSFORMATION_PLAN.md).
 
 Categories:
     D - Data / market-data providers

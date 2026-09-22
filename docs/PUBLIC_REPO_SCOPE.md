@@ -1,7 +1,7 @@
 # Public Repo Scope
 
-`zenouz-ai/zeninvest` is a curated public mirror of the canonical
-`KayvanNejabati/zeninvest` repository.
+`zenouz-ai/zeninvest` is a curated public mirror of a private canonical
+repository.
 
 ## Included in the public repo
 

@@ -11,7 +11,7 @@ This package is intentionally additive and has **no live trading influence**:
   mutate broker state.
 - Promotion to shadow / live influence is a separate, gated step (Option C).
 
-See ``docs/LEARNING_PIPELINE.md`` for the data card and ``docs/RESEARCH_NOTES.md``
+See ``docs/LEARNING_PIPELINE.md`` for the data card and ``docs/archive/RESEARCH_NOTES.md``
 for the literature references that anchor the modelling choices.
 """
 

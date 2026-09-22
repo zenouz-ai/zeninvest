@@ -110,17 +110,16 @@ The main page groups are:
 - Latency tab (operator): pipeline timing, phase/step p50/p95, slow API calls, scheduled-cycle scorecard vs Jun 2026 baseline (US-9.12)
 - degradation posture
 
-### 10. Learning (operator)
+### 10. Learning (operator, legacy)
 
-- north-star KPIs and promotion gate strip
-- evidence tabs: live shadow, offline evaluation, pipeline attribution, rejection quality (US-6.7)
-- model lab and collapsed data lab: similar-case search (US-6.2, embeddings); **optional** sector/regime graph (US-6.4, Neo4j); episodes JSON path (US-6.5)
+- north-star KPIs, promotion gates, shadow evaluation, model lab, data lab
+- scheduled for removal under ZEN-2 and replaced by an **Experiment** page comparing the Index, Rules, and Agent arms, open thesis memos, and lessons
 
 ### 11. Roadmap / Architecture / Evolution
 
-- roadmap visibility with **Wave + epic** badges (`horizon: Pipeline` = active wave; Wave 1 complete — Wave 2 calibration next)
-- architecture context
-- evolution planning workflows (Phase 1 delivered; branch runner Wave 3)
+- roadmap visibility with **wave + epic** badges (`horizon: Pipeline` = ZEN-2 Wave 1; Future = Waves 2–4)
+- architecture context (ZEN-2 target and the running legacy pipeline)
+- evolution planning workflows (Phase 1 delivered; follow-ons closed; page removed under ZEN-2)
 
 ## Access Model
 

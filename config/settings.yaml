@@ -1,6 +1,7 @@
 trading:
   mode: active
   account_type: practice  # practice = relaxed state machine (always ACTIVE); live = full CAUTIOUS/HALTED
+  new_buys_enabled: false  # US-14.0 kill switch: false stops every autonomous BUY; exits, stops, reconciliation and reports keep running. Set false on the VPS from 2026-09-08; re-enabled only by the US-14.8 go-live step with agent_v2.enabled.
   min_order_value_gbp: 200       # Minimum BUY order-value floor
   min_reduce_pct_of_position: 25  # Skip REDUCE below this % of position
   reduce_tiers_pct: [50]  # REDUCE is intentionally rare: only 50% trims are allowed

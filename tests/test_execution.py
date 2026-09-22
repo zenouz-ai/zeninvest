@@ -1723,6 +1723,77 @@ class TestCancelPendingOrdersByClass:
         assert result["failures"][0]["order_id"] == "stop-2"
 
 
+class TestCancelPendingAutonomousBuys:
+    """US-14.0 cleanup for BUYs already resting at the broker."""
+
+    def test_cancels_autonomous_and_preserves_operator_buys(self, db_session):
+        autonomous = Order(
+            ticker="AAPL_US_EQ",
+            action="BUY",
+            order_type="limit",
+            quantity=2.0,
+            t212_order_id="auto-1",
+            status="pending",
+            strategy="momentum",
+        )
+        direct = Order(
+            ticker="MSFT_US_EQ",
+            action="BUY",
+            order_type="market",
+            quantity=1.0,
+            t212_order_id="manual-1",
+            status="pending",
+            strategy="slack_direct",
+        )
+        strategy_command = Order(
+            ticker="NVDA_US_EQ",
+            action="BUY",
+            order_type="market",
+            quantity=1.0,
+            t212_order_id="manual-2",
+            status="pending",
+            strategy="slack_strategy",
+        )
+        db_session.add_all([autonomous, direct, strategy_command])
+        db_session.commit()
+
+        client = MagicMock()
+        client.get_pending_orders.return_value = [
+            {"id": "auto-1", "ticker": "AAPL_US_EQ", "quantity": 2.0},
+            {"id": "manual-1", "ticker": "MSFT_US_EQ", "quantity": 1.0},
+            {"id": "manual-2", "ticker": "NVDA_US_EQ", "quantity": 1.0},
+        ]
+
+        result = OrderManager(client=client, dry_run=False).cancel_pending_autonomous_buys(
+            reason="BUY pause",
+        )
+
+        assert result["status"] == "ok"
+        assert result["cancelled"] == ["auto-1"]
+        assert result["preserved_manual"] == ["manual-1", "manual-2"]
+        client.cancel_order.assert_called_once_with("auto-1")
+        autonomous_row = db_session.query(Order).filter(Order.t212_order_id == "auto-1").one()
+        direct_row = db_session.query(Order).filter(Order.t212_order_id == "manual-1").one()
+        assert autonomous_row.status == "cancelled"
+        assert direct_row.status == "pending"
+
+    def test_reports_unclassified_live_buy_for_operator_review(self, db_session):
+        client = MagicMock()
+        client.get_pending_orders.return_value = [
+            {"id": "broker-only", "ticker": "TSLA_US_EQ", "quantity": 1.0},
+        ]
+
+        result = OrderManager(client=client, dry_run=False).cancel_pending_autonomous_buys(
+            reason="BUY pause",
+        )
+
+        assert result["status"] == "attention_required"
+        assert result["unclassified_live_buys"] == [
+            {"order_id": "broker-only", "ticker": "TSLA_US_EQ"},
+        ]
+        client.cancel_order.assert_not_called()
+
+
 class TestFxAwareQuantity:
     """Tests for price_gbp / fx-aware quantity calculation in execute_market_order."""
 
@@ -1945,4 +2016,3 @@ class TestFxAwareQuantity:
 
         assert summary["tickers_scanned"] == 1
         mock_client.get_order_history.assert_called()
-

@@ -23,6 +23,23 @@ except ImportError:  # pragma: no cover - dashboard always present in repo
     DashboardBase = None
 
 
+@pytest.fixture(autouse=True)
+def _enable_new_buys_for_general_tests() -> None:
+    """Keep BUY-path integration tests green while the VPS ships the pause.
+
+    US-14.0 ops sets ``trading.new_buys_enabled: false`` in settings.yaml so the
+    rebuilt Docker image pauses autonomous BUYs. Most orchestrator/notification
+    tests still need the BUY path. They force True here; buy-pause tests that
+    reload Settings from YAML (or call ``_orchestrator(new_buys_enabled=...)``)
+    keep their explicit values.
+    """
+    from src.utils import config as config_mod
+
+    settings = config_mod.get_settings()
+    settings._config.setdefault("trading", {})["new_buys_enabled"] = True
+    yield
+
+
 PATCHED_GET_SESSION_TARGETS = [
     "src.data.database.get_session",
     "src.orchestrator.state_machine.get_session",

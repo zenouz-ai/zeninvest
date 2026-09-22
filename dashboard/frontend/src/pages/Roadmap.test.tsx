@@ -100,39 +100,48 @@ describe('timeline section grouping', () => {
 
   it('keeps pipeline milestones in their configured horizon buckets', () => {
     const sections = getTimelineSections()
-    const calibration = sections.find((section) => section.topic === 'Calibration')
     const hardening = sections.find((section) => section.topic === 'Hardening')
     const foundation = sections.find((section) => section.topic === 'Foundation')
+    const signals = sections.find((section) => section.topic === 'Signals')
+    const validation = sections.find((section) => section.topic === 'Validation')
+    const mlAdvanced = sections.find((section) => section.topic === 'ML / Advanced')
 
     expect(foundation?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-1.9')
     expect(foundation?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-1.7.1')
-    expect(foundation?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-1.7.2')
-    expect(calibration?.columns.Future.map((milestone) => milestone.id)).toContain('US-2.4')
-    expect(calibration?.columns.Future.map((milestone) => milestone.id)).toContain('US-2.2')
-    expect(calibration?.columns.Future.map((milestone) => milestone.id)).toContain('US-2.1')
+    expect(foundation?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.6')
     expect(hardening?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-7.5')
-    expect(hardening?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-7.8')
-    expect(hardening?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-7.3')
     expect(hardening?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-9.12')
-    const mlAdvanced = sections.find((section) => section.topic === 'ML / Advanced')
+    expect(hardening?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-14.0')
+    expect(hardening?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.9')
+    expect(signals?.columns.Pipeline.map((milestone) => milestone.id)).toContain('US-14.1')
+    expect(signals?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.4')
+    expect(validation?.columns.Pipeline.map((milestone) => milestone.id)).toContain('US-14.2')
+    expect(validation?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.11')
     expect(mlAdvanced?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-6.7')
-    expect(mlAdvanced?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-6.2')
-    expect(mlAdvanced?.columns.Pipeline.map((milestone) => milestone.id)).toContain('US-6.4')
-    expect(mlAdvanced?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-6.5')
     expect(mlAdvanced?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-11.3')
-    expect(mlAdvanced?.columns.Future.map((milestone) => milestone.id)).toContain('US-6.3')
+    expect(mlAdvanced?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.7')
   })
 
-  it('preserves roadmap counts after the reshape', () => {
+  it('preserves roadmap counts after the ZEN-2 reshape', () => {
     expect(DELIVERED_COUNT + PIPELINE_COUNT).toBe(TOTAL_COUNT)
     expect(TOTAL_COUNT).toBe(MILESTONES.length)
     expect(PROGRESS_PCT).toBe(Math.round((DELIVERED_COUNT / TOTAL_COUNT) * 100))
-    expect(DELIVERED_COUNT).toBe(60)
-    expect(PIPELINE_COUNT).toBe(23)
-    expect(TOTAL_COUNT).toBe(83)
-    expect(PROGRESS_PCT).toBe(72)
-    expect(MILESTONES.find((milestone) => milestone.id === 'US-9.12')?.wave).toBe(1)
-    expect(MILESTONES.find((milestone) => milestone.id === 'US-1.11')?.wave).toBe(3)
+    expect(DELIVERED_COUNT).toBe(61)
+    expect(PIPELINE_COUNT).toBe(11)
+    expect(TOTAL_COUNT).toBe(72)
+    expect(PROGRESS_PCT).toBe(85)
+    // Every pipeline story belongs to the single active programme and carries a wave.
+    for (const milestone of MILESTONES.filter((m) => m.status === 'pipeline')) {
+      expect(milestone.epic).toBe('ZEN-2')
+      expect(milestone.wave).toBeDefined()
+      expect(milestone.horizon).toBeDefined()
+    }
+    // Delivered history keeps no scheduling fields.
+    for (const milestone of MILESTONES.filter((m) => m.status === 'delivered')) {
+      expect(milestone.activeOrder).toBeUndefined()
+      expect(milestone.wave).toBeUndefined()
+    }
+    expect(MILESTONES.find((milestone) => milestone.id === 'US-14.2')?.wave).toBe(1)
     expect(MILESTONES.find((milestone) => milestone.id === 'US-1.10')?.status).toBe('delivered')
     expect(MILESTONES.find((milestone) => milestone.id === 'US-1.10')?.name).toBe('Evolution Planner Phase 1')
   })

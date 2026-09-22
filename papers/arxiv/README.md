@@ -8,7 +8,9 @@ then sync substance here.
 
 **Do not submit.** US-11.3 shipped on 24 Aug; US-13.2 remains gated on the
 pre-registered but unmeasured US-11.4 ablation and operator sign-off. Claim
-nothing about Wave 1 before the 7 Sep freeze. Primary category for a future
+nothing about Wave 1 before the 8 Sep freeze; US-11.4 was closed unmeasured on
+8 Sep and its role is taken by the ZEN-2 three-arm experiment (US-14.10 adds
+the paper section). Primary category for a future
 announcement is **cs.AI** (or cs.MA), cross-list **q-fin.TR** and **cs.CE**.
 
 v2 (2026-08-24) unfreezes `main.tex` after the WP1–WP4 rewrite. Story IDs and
@@ -47,9 +49,9 @@ defaults to TeX Live 2025.
 ## Submission checklist (do not submit before these are green)
 
 1. **US-11.3 has shipped; US-11.4 is pre-registered, not measured**
-   (`docs/COMMITTEE_ABLATION_PLAN.md`). 3/8 on 23 Aug is **not** a submit-now
+   (`docs/archive/COMMITTEE_ABLATION_PLAN.md`). 3/8 on 23 Aug is **not** a submit-now
    signal. See `docs/reviews/2026-08-24-trade-loss-wave1.md` and
-   `docs/PAPER_V2_REVIEW_AND_PLAN.md`. Claim nothing about Wave 1 before 7 Sep.
+   `docs/archive/PAPER_V2_REVIEW_AND_PLAN.md`. Claim nothing about Wave 1 before the 8 Sep close-out.
 2. **Read the PDF end-to-end** — author block, every `\zi*` versus the
    fixtures, every citation against its arXiv abstract page.
 3. Strip comments from `main.tex` (arXiv publishes the source).

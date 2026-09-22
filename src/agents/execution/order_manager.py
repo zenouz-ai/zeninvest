@@ -30,6 +30,7 @@ except ImportError:
     log_event = None
 
 DEDUP_WINDOW_MINUTES = 5
+MANUAL_BUY_STRATEGIES = frozenset({"slack_direct", "slack_strategy"})
 
 
 def _unwrap_order_http_error(exc: BaseException) -> tuple[BaseException, int | None, str]:
@@ -787,6 +788,141 @@ class OrderManager:
                 "per_ticker": per_ticker,
                 "local_pending_count": len(local_rows),
                 "live_pending_count": len(live_pending),
+            }
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()
+
+    def cancel_pending_autonomous_buys(self, *, reason: str) -> dict[str, Any]:
+        """Cancel broker-pending autonomous BUYs while preserving operator orders.
+
+        Supported operator BUY paths persist ``slack_direct`` or ``slack_strategy``
+        in ``Order.strategy``. Any other locally tracked BUY is autonomous. Live BUYs
+        without a matching local row are reported for operator review rather than
+        guessed at, because they may have been placed directly in Trading 212.
+        """
+        if self.dry_run:
+            return {
+                "status": "dry_run",
+                "cancelled": [],
+                "failures": [],
+                "preserved_manual": [],
+                "unclassified_live_buys": [],
+            }
+
+        session = get_session()
+        try:
+            local_rows = (
+                session.query(Order)
+                .filter(
+                    Order.action == "BUY",
+                    Order.status.in_(["pending", "submitting"]),
+                    Order.t212_order_id.isnot(None),
+                )
+                .all()
+            )
+            local_by_id = {
+                str(row.t212_order_id): row
+                for row in local_rows
+                if row.t212_order_id is not None
+            }
+            manual_ids = {
+                order_id
+                for order_id, row in local_by_id.items()
+                if str(row.strategy or "").strip().lower() in MANUAL_BUY_STRATEGIES
+            }
+            autonomous_ids = set(local_by_id) - manual_ids
+
+            try:
+                live_pending = self.client.get_pending_orders()
+            except Exception as e:
+                error_msg = f"Failed to fetch pending orders while enforcing BUY pause: {e}"
+                logger.error(error_msg)
+                return {
+                    "status": "failed",
+                    "error": error_msg,
+                    "cancelled": [],
+                    "failures": [],
+                    "preserved_manual": sorted(manual_ids),
+                    "unclassified_live_buys": [],
+                }
+
+            live_buys: dict[str, dict[str, Any]] = {}
+            for live_order in live_pending:
+                order_id = live_order.get("id") or live_order.get("orderId")
+                if order_id is None:
+                    continue
+                order_id_str = str(order_id)
+                if self._classify_pending_order(live_order, local_by_id.get(order_id_str)) == "buy":
+                    live_buys[order_id_str] = live_order
+
+            cancel_ids = sorted(set(live_buys) & autonomous_ids)
+            preserved_manual = sorted(set(live_buys) & manual_ids)
+            unclassified = [
+                {
+                    "order_id": order_id,
+                    "ticker": str(live_buys[order_id].get("ticker") or ""),
+                }
+                for order_id in sorted(set(live_buys) - set(local_by_id))
+            ]
+
+            cancelled: list[str] = []
+            failures: list[dict[str, str]] = []
+            for order_id in cancel_ids:
+                row = local_by_id[order_id]
+                try:
+                    self.client.cancel_order(order_id)
+                    setattr(row, "status", "cancelled")
+                    setattr(row, "error_message", reason)
+                    cancelled.append(order_id)
+                except Exception as e:
+                    inner_exc, status_code, body_snip = _unwrap_order_http_error(e)
+                    if _stop_cancel_is_idempotent_success(status_code, body_snip):
+                        setattr(row, "status", "cancelled")
+                        setattr(row, "error_message", reason)
+                        cancelled.append(order_id)
+                        continue
+                    failures.append(
+                        {
+                            "order_id": order_id,
+                            "ticker": str(row.ticker),
+                            "error": str(inner_exc),
+                        }
+                    )
+
+            if cancelled:
+                session.commit()
+
+            if failures:
+                status = "partial" if cancelled else "failed"
+            elif unclassified:
+                status = "attention_required"
+            else:
+                status = "ok"
+
+            if unclassified:
+                logger.error(
+                    "BUY pause found %d unclassified live BUY order(s); operator review required: %s",
+                    len(unclassified),
+                    unclassified,
+                )
+            if cancelled:
+                logger.warning(
+                    "BUY pause cancelled %d autonomous pending BUY order(s): %s",
+                    len(cancelled),
+                    cancelled,
+                )
+
+            return {
+                "status": status,
+                "cancelled": cancelled,
+                "failures": failures,
+                "preserved_manual": preserved_manual,
+                "unclassified_live_buys": unclassified,
+                "local_pending_buy_count": len(local_rows),
+                "live_pending_buy_count": len(live_buys),
             }
         except Exception:
             session.rollback()

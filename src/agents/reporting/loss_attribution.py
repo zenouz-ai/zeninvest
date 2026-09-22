@@ -122,12 +122,16 @@ def compute_exit_attribution(
     """Roll up closed trades by sell-order exit attribution fields."""
     now = _ensure_utc(reference_ts) or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=window_days)
+    now_naive = now.replace(tzinfo=None)
 
     sell_order = aliased(Order)
     rows = (
         realized_trade_outcomes_query(session)
         .join(sell_order, sell_order.id == TradeOutcome.sell_order_id)
-        .filter(TradeOutcome.sell_timestamp >= cutoff.replace(tzinfo=None))
+        .filter(
+            TradeOutcome.sell_timestamp >= cutoff.replace(tzinfo=None),
+            TradeOutcome.sell_timestamp <= now_naive,
+        )
         .with_entities(
             TradeOutcome,
             sell_order.exit_trigger_type,
@@ -212,6 +216,7 @@ def compute_guardrail_telemetry(
     now = _ensure_utc(reference_ts) or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=window_days)
     cutoff_naive = cutoff.replace(tzinfo=None)
+    now_naive = now.replace(tzinfo=None)
 
     hard_exit_proposed = 0
     seen_proposals: set[tuple[str, str]] = set()
@@ -219,6 +224,7 @@ def compute_guardrail_telemetry(
         session.query(StrategyDecision)
         .filter(
             StrategyDecision.timestamp >= cutoff_naive,
+            StrategyDecision.timestamp <= now_naive,
             StrategyDecision.action == "SELL",
         )
         .all()
@@ -245,7 +251,7 @@ def compute_guardrail_telemetry(
 
         runs = (
             session.query(Run)
-            .filter(Run.started_at >= cutoff_naive)
+            .filter(Run.started_at >= cutoff_naive, Run.started_at <= now_naive)
             .all()
         )
         for run in runs:
@@ -274,6 +280,7 @@ def compute_guardrail_telemetry(
         session.query(Order)
         .filter(
             Order.timestamp >= cutoff_naive,
+            Order.timestamp <= now_naive,
             Order.action == "SELL",
             Order.status == REALIZED_ORDER_STATUS,
             Order.exit_trigger_type == "hard_exit",

@@ -77,7 +77,7 @@ def compute_north_star_metrics(
             continue
         if sell_ts.tzinfo is None:
             sell_ts = sell_ts.replace(tzinfo=timezone.utc)
-        if sell_ts >= cutoff:
+        if cutoff <= sell_ts <= now:
             filtered.append(row)
 
     n = len(filtered)

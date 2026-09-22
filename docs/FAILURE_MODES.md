@@ -3,7 +3,7 @@ title: Failure Modes & Error Codes
 tags: [failures, errors, error-codes, observability, governance]
 status: active
 last_updated: 2026-06-14
-related: [AGENTIC_TRANSFORMATION_PLAN.md, GOVERNANCE.md, ARCHITECTURE.md]
+related: [archive/AGENTIC_TRANSFORMATION_PLAN.md, GOVERNANCE.md, ARCHITECTURE.md]
 user_stories: [US-9.6]
 ---
 
@@ -17,7 +17,7 @@ user_stories: [US-9.6]
 This is intentionally a doc + small enum, **not** a registry module or a new exception
 hierarchy. Git is the source of truth; promote to a richer module only once codes are
 numerous and the dashboard consumes them (see
-[AGENTIC_TRANSFORMATION_PLAN.md](AGENTIC_TRANSFORMATION_PLAN.md)).
+[AGENTIC_TRANSFORMATION_PLAN.md](archive/AGENTIC_TRANSFORMATION_PLAN.md)).
 
 ## Code categories
 

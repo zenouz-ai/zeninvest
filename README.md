@@ -27,7 +27,7 @@
   <img src="branding/ZenInvest_Promo.png" alt="ZenInvest promotional poster" width="760" />
 </p>
 
-**Status:** Proof of Concept (`v1.0`) with 1,400+ pytest cases, Docker-based local/runtime workflows, and an operator dashboard. Roadmap: **60 delivered / 23 pipeline / 83 total (~72%)** — US-13.1 honest AI-value review published ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)); verification foundation (VER-1) continues as prerequisite for learning promotion ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)).
+**Status:** Proof of Concept (`v1.0`) with 1,400+ pytest cases, Docker-based local/runtime workflows, and an operator dashboard. Roadmap: **61 delivered / 11 pipeline / 72 total (85%)** — after six months of published negative evidence ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)) the project was reshaped on 2026-09-02 into one programme, ZEN-2, a thesis-driven agent measured against index and rules-only control arms under a frozen decision rule ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)).
 
 ## Important Notes
 
@@ -75,19 +75,15 @@ The refresh lane keeps the system grounded in broker truth between full strategy
 - **Backend & orchestration:** FastAPI, APScheduler, SQLAlchemy + SQLite, Alembic
 - **Committee LLMs:** Anthropic Claude (strategy), OpenAI GPT (skeptic), Google Gemini (risk)
 - **Market data & research:** yfinance, Finnhub, Alpha Vantage, Brave, Tavily, SEC EDGAR
-- **Learning & memory (research-only):** LightGBM, scikit-learn, SHAP, PyArrow, vector index (similar-case search), optional Neo4j sector/regime graph, Graphiti episodes JSON export, d3rlpy + gymnasium
+- **Research export:** PyArrow parquet of outcomes, memos, and post-mortems (legacy shadow-ML and memory stack scheduled for removal)
 - **Frontend:** React 18 + TypeScript, Vite, Tailwind, Recharts/D3, Mermaid
 - **Infra & ops:** Docker Compose, nginx, Slack + SMTP, Rich logging
 
-## Innovation & Research
+## Evidence and the redesign
 
-Shadow-only learning and memory tracks sit behind hard gates — each has a kill switch and a documented fallback:
-
-- **Learning loop (shadow → gated).** Tabular ML + champion/challenger evaluation; influence review starts at 780 independent decision-linked closes, while live influence also requires all gates and explicit operator sign-off.
-- **Rejection diagnostics (Wave 1).** Per-stage good-miss vs false-reject counterfactuals over declined tickers — dashboard evidence only.
-- **Memory track (Wave 1).** Operator-only Track B: vector similar-case search, optional Neo4j sector/regime panel, episodes JSON export — not wired into live committee (`memory_inject_strategy` false).
-- **Parallel moderation (delivered).** Concurrent GPT + Gemini review behind a kill switch.
-- **Committee debate (delivered).** Moderators read and rebut each other's opening arguments before final verdicts — genuine debate behind a kill switch — with minimalist prompts and per-decision telemetry so the benefit is measured over time, not assumed.
+- **What the first six months showed.** 278 realized closes, a 37.8% win rate against a ~57% break-even, negative 30-day expectancy in 23 of 24 weekly points, and a loss on capital while the index rose. The committee approved 96% of proposals. Positions held over 12 days won 65%; under 12 days, 28%. See [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
+- **What ZEN-2 changes.** The LLM only reads the top of a deterministic full-universe ranking; every position carries a thesis with an invalidation level and a review date; one analyst pass a day; 8–15 positions; no time-based sells; an index arm and a rules-only arm run alongside on the same universe and costs; a rules-only backtest on the real universe is the GO gate; a keep / scale / stop rule is frozen before the first fill and applied six months later.
+- **What was closed.** Evolution engine automation, calibration, shadow ML and RL, vector/graph memory, the committee-debate ablation, MLflow, parked signals, and an early arXiv submission.
 
 Details: [Architecture](docs/ARCHITECTURE.md) · [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md).
 
@@ -157,7 +153,7 @@ The public mirror keeps stable entrypoints at the root while separating source, 
 ```bash
 git clone https://github.com/zenouz-ai/zeninvest.git
 cd zeninvest
-poetry install --with learning
+poetry install
 cp config/.env.example .env
 poetry run alembic upgrade head
 ```
@@ -250,13 +246,13 @@ See [Public Repo Scope](docs/PUBLIC_REPO_SCOPE.md).
 
 ## Project Evolution
 
-**Wave + Gate + ICE** roadmap: **60 delivered / 23 pipeline / 83 total (~72%)**. **US-13.1** (honest AI-value review) delivered; **Wave 1 active:** verification foundation (alpha-adjusted, regime-stratified, power-calibrated promotion gates) — prerequisite for all learning promotion. **US-13.2** (arXiv field note) remains gated: the August guardrail review closed at 3/8 (not a green light), and the pre-registered committee ablation is still unmeasured. **Wave 2 next:** calibration (US-2.1, US-2.2) + memory curation. **Wave 3:** Evolution Engine automation. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md) · [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
+Roadmap: **61 delivered / 11 pipeline / 72 total (85%)**. One active programme, **ZEN-2**: close-out and BUY pause → full-universe ranking → rules-arm backtest (GO gate) → control arms → thesis memos → position ledger → one daily cycle → lessons loop → experiment page with a frozen rule → legacy removal → docs and paper refresh → six-month keep / scale / stop decision. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md) · [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
 
 ## Documentation Index
 
 - [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md) — working paper: first-hand deployment evidence + literature review of LLM value claims (canonical); [arXiv LaTeX sources](papers/arxiv/)
   - https://github.com/zenouz-ai/zeninvest/blob/main/docs/HONEST_AI_VALUE_REVIEW.md · https://github.com/zenouz-ai/zeninvest/tree/main/papers/arxiv
-  - No arXiv ID yet (US-13.2 gated)
+  - No arXiv ID; the submission decision follows the ZEN-2 six-month result
 - [Academic Publication Plan](docs/ACADEMIC_PUBLICATION_PLAN.md) — evidence gates for a power-calibrated, reproducible empirical paper
 - [Architecture](docs/ARCHITECTURE.md) — pipeline, data flow, scheduling, dashboard/API topology
 - [Agentic Research](docs/AGENTIC_RESEARCH.md) — tool-use architecture, provider routing, budgets, audit model
