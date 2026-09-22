@@ -15,11 +15,13 @@
   <img src="branding/ZenInvest.png" alt="ZenInvest" width="820" />
 </p>
 
-**Autonomous multi-LLM investment committee that researches, debates, and trades with deterministic safety guardrails.**
+**Autonomous investment agent on a Trading 212 Practice account — with hard safety guardrails, a full audit trail, and an honest record of what has and has not worked.**
 
 **Problem.** Markets move faster than any solo operator can reliably track. Signal is buried under filings, headlines, sector rotation, macro shocks, and the emotional bias that comes with discretionary decision-making.
 
-**Solution.** ZenInvest is a proof-of-concept autonomous investment research and execution system: Claude leads strategy, GPT-style moderation challenges assumptions, Gemini-style risk scoring adds an independent lens, and deterministic Python guardrails retain final veto power over capital at risk.
+**Solution.** ZenInvest pairs deterministic quantitative ranking and risk rules with an LLM analyst that writes falsifiable thesis memos, executes through Trading 212, and measures itself against an index arm and a rules-only arm under a decision rule frozen before the first fill. Deterministic Python guardrails keep final veto power over capital at risk.
+
+**Where it stands.** The first design (a multi-LLM committee ruling on random ticker samples three times a day) ran live from February to September 2026 and lost money in a rising market; the evidence is published in this repo. Autonomous BUYs are paused from 2026-09-08 while the redesign, **ZEN-2**, replaces the decision core story by story and ends in a keep / scale / stop decision six months after go-live.
 
 **Why This Repo Exists.** This public repository is a curated mirror of the canonical development repo. It keeps the application code, tests, public-safe workflows, and sanitized documentation needed to understand and run the system locally, while intentionally omitting operator runbooks, deployment specifics, and private infrastructure details.
 
@@ -39,6 +41,20 @@
 
 ## How It Works
 
+**Target pipeline (ZEN-2, being built):**
+
+```text
+Daily (no LLM)   Universe -> ranking engine -> industry leaderboard -> shortlist (<= 5 new names) + positions due for review
+Daily (LLM)      Analyst pass per name -> thesis memo (thesis, catalyst, horizon, entry, size, invalidation, target, review date)
+                 -> optional veto-only skeptic
+Deterministic    sizing by confidence x volatility -> risk rules veto or resize the final weight -> Trading 212 execution -> stop at invalidation
+Exits            invalidation | trend break after min hold | target | review-date re-read     (no time-based sells)
+Scheduled        rebalance at the frozen cadence (shared with the Rules arm); weekly post-mortem -> lessons -> next analyst pass
+Always           Index arm + Rules arm simulated alongside; Experiment page; frozen keep / scale / stop rule
+```
+
+**Running pipeline (legacy, until replaced):** autonomous BUYs are paused from 2026-09-08; exits, stops, broker reconciliation, and reports keep running while the book closes. The legacy orchestration it replaces:
+
 ```text
 Orchestrator (configurable intraday and standard schedules)
   ├── Market Data Agent    → yfinance + Finnhub + Alpha Vantage + macro intelligence
@@ -53,27 +69,26 @@ Orchestrator (configurable intraday and standard schedules)
   └── Journal & Reporting  → runs, trade journals, costs, outcomes, reports
 ```
 
-Each cycle starts with market and macro context, screens a fresh candidate set, synthesizes a thesis, debates it across multiple models, applies deterministic risk rules, ranks opportunities, executes through the broker integration, and records the full chain for later review.
+Each legacy cycle starts with market and macro context, screens a fresh candidate set, synthesizes a thesis, debates it across multiple models, applies deterministic risk rules, ranks opportunities, executes through the broker integration, and records the full chain for later review.
 
 The refresh lane keeps the system grounded in broker truth between full strategy cycles by syncing orders, warming held-name data, and maintaining protective stops without screening new instruments.
 
 **State Machine:** `ACTIVE -> CAUTIOUS -> HALTED`
 
-### Key Differentiators
+### What survives from v1 and why it matters
 
-- Multi-LLM adversarial committee, not a single-model autopilot
-- Agentic research with multiple tools and per-member budgets across the committee
-- Deterministic risk rules that no LLM can override
-- Cost-aware graceful degradation when model or search budgets tighten
-- Proactive macro intelligence with live market regime context
-- Real-time operator dashboard, live activity feed, and conversational trading flows
-- Walk-forward backtesting and promotion-oriented validation tooling
+- Deterministic risk rules that no LLM can override, cost budgets with graceful degradation, kill switches on every component
+- Trading 212 execution with broker-truth reconciliation, protective stops, and a BUY denial list
+- Agentic research tools (web, news, sector, SEC, macro) with budgets and a per-call audit trail
+- Proactive macro regime detection as a top-down input
+- A complete audit trail (decisions, risk checks, orders, costs) in SQLite, an operator dashboard, Slack commands, notifications
+- An audited negative-result working paper with figures rebuilt from committed fixtures
 
 ## Tech Stack
 
 - **Language & runtime:** Python `3.11`, Poetry, `asyncio` + `httpx`
 - **Backend & orchestration:** FastAPI, APScheduler, SQLAlchemy + SQLite, Alembic
-- **Committee LLMs:** Anthropic Claude (strategy), OpenAI GPT (skeptic), Google Gemini (risk)
+- **LLMs:** Anthropic Claude (analyst / legacy strategy), OpenAI GPT (veto-only skeptic / legacy moderator), Google Gemini (legacy moderator, removed with the committee); pins in `config/settings.yaml`
 - **Market data & research:** yfinance, Finnhub, Alpha Vantage, Brave, Tavily, SEC EDGAR
 - **Research export:** PyArrow parquet of outcomes, memos, and post-mortems (legacy shadow-ML and memory stack scheduled for removal)
 - **Frontend:** React 18 + TypeScript, Vite, Tailwind, Recharts/D3, Mermaid
@@ -92,9 +107,9 @@ Details: [Architecture](docs/ARCHITECTURE.md) · [Sophistication Roadmap](docs/S
 | API | Role | Why It Matters |
 |-----|------|----------------|
 | **Trading 212** | Order execution on Practice/Demo | Safe autonomous trading with market, limit, stop-loss, and cancel workflows |
-| **Anthropic Claude** | Strategy synthesis | Primary decision-maker for conviction, thesis construction, and tool-using research |
-| **OpenAI GPT** | Skeptical moderation | Challenges assumptions and reduces confirmation bias before execution |
-| **Google Gemini** | Risk assessment | Adds an independent third view on risk, fragility, and downside scenarios |
+| **Anthropic Claude** | Analyst (ZEN-2) / strategy synthesis (legacy) | Writes the thesis memo per shortlisted name with tool-using research |
+| **OpenAI GPT** | Veto-only skeptic (ZEN-2) / skeptical moderator (legacy) | Tries to falsify a memo; can only say no |
+| **Google Gemini** | Legacy risk moderator | Removed with the committee under ZEN-2 |
 | **yfinance** | OHLCV, indicators, fundamentals | Baseline market data for screening, signals, and company context |
 | **Finnhub** | Analyst recs, insider sentiment, macro headlines | Adds qualitative and headline-driven context that raw prices miss |
 | **Alpha Vantage** | News sentiment, sector performance | Brings ticker-level sentiment extraction and sector rotation signals |
@@ -104,7 +119,7 @@ Details: [Architecture](docs/ARCHITECTURE.md) · [Sophistication Roadmap](docs/S
 
 ## Agentic Research
 
-ZenInvest gives all three committee members independent tool-use loops. Strategy, Skeptic, and Risk can each call `web_search`, `news_search`, `sector_search`, `sec_search`, and `macro_search` before finalising a verdict.
+The analyst (and, in the legacy pipeline, the two moderators) can call `web_search`, `news_search`, `sector_search`, `sec_search`, and `macro_search` before writing a memo or verdict.
 
 Research is budgeted, not unbounded. Provider routing, caching, and audit logs make it possible to inspect exactly how research influenced a decision from the dashboard or API.
 
@@ -112,7 +127,7 @@ Deep dive: [Agentic Research](docs/AGENTIC_RESEARCH.md)
 
 ## Proactive Macro Intelligence
 
-Macro intelligence runs on its own schedule, derives a live market regime such as `RISK_ON`, `RISK_OFF`, or `NEUTRAL`, and injects that state into strategy and moderation prompts before trades are sized or approved.
+Macro intelligence runs on its own schedule, derives a live market regime such as `RISK_ON`, `RISK_OFF`, or `NEUTRAL`, and feeds it to the ranking engine and analyst pass (legacy: strategy and moderation prompts) before trades are sized.
 
 The result is visible operationally in the dashboard through regime history, macro headlines, sector snapshots, and action-plan context that are persisted rather than treated as ephemeral prompt text.
 
@@ -186,7 +201,7 @@ Backtesting guide: [Backtesting](docs/BACKTESTING.md)
 
 | Job | When | Notes |
 |-----|------|-------|
-| Analysis cycles | Mon-Fri | Configurable intraday and standard schedules |
+| Analysis cycles | Mon-Fri | Configurable intraday and standard schedules — autonomous BUYs paused from 2026-09-08 |
 | Refresh lane | Mon-Fri around analysis cycles + weekend refresh | Broker truth sync, data freshness, stop maintenance, pending-order cleanup |
 | Daily snapshot | Daily | Portfolio snapshot plus daily report |
 | Weekly report | Weekly | End-of-week summary |
