@@ -597,6 +597,50 @@ def _enrich_universe() -> None:
     run_timed_job("enrich_universe", "enrich_universe", _impl)
 
 
+def _run_arms_snapshot() -> None:
+    """Mark the paper arms. Does not submit orders. No-ops until the kill switch and start date are set."""
+    from src.agents.arms.tracker import snapshot_status
+
+    settings = get_settings()
+    status = snapshot_status(settings)
+    if status["status"] != "ready":
+        logger.info("arms_snapshot skipped: %s", status["status"])
+        return
+    logger.info(
+        "arms_snapshot is configured from %s at £%s and was not run: "
+        "the live OHLC replay stays off until that start is deployed on purpose",
+        status["start_date"],
+        status["capital_gbp"],
+    )
+
+
+def _run_daily_ranking() -> None:
+    """Rank the cached universe. Does not submit orders."""
+    from src.utils.timed_job import run_timed_job
+
+    if get_settings().ranking_enabled is not True:
+        logger.info("daily_ranking skipped: ranking.enabled is false")
+        return
+
+    def _impl() -> dict[str, Any]:
+        from src.agents.ranking.service import RankingService, refresh_fx_rates, refresh_stale_daily_bars
+
+        # Extend series that already exist. The first 2-year backfill stays on
+        # scripts/backfill_ohlcv_cache.py so this job does not download the universe.
+        bars = refresh_stale_daily_bars(include_missing=False)
+        refreshed = refresh_fx_rates()
+        result = RankingService().run_for_today()
+        return {
+            "as_of": result.as_of.isoformat() if hasattr(result.as_of, "isoformat") else str(result.as_of),
+            "ranked": result.ranked_count,
+            "excluded": result.excluded_count,
+            "fx_pairs": sorted(refreshed),
+            "bars_updated": bars["updated"],
+        }
+
+    run_timed_job("daily_ranking", "daily_ranking", _impl)
+
+
 def _run_macro_scan() -> None:
     """Run proactive macro scan and persist macro state for later cycle use."""
     from src.utils.timed_job import run_timed_job
@@ -716,6 +760,38 @@ def create_scheduler() -> BlockingScheduler:
         misfire_grace_time=3600,
         max_instances=1,
     )
+
+    # Universe ranking: 07:30 America/New_York, weekdays (US-14.1). No orders.
+    if settings.ranking_enabled is True:
+        scheduler.add_job(
+            _run_daily_ranking,
+            "cron",
+            hour=7,
+            minute=30,
+            day_of_week="mon-fri",
+            timezone="America/New_York",
+            id="daily_ranking",
+            replace_existing=True,
+            misfire_grace_time=3600,
+            max_instances=1,
+        )
+        logger.info("Registered daily_ranking job (07:30 America/New_York)")
+
+    # Paper control arms, after the ranking. No broker orders. Off until start_date is set.
+    if getattr(settings, "arms_enabled", False) is True:
+        scheduler.add_job(
+            _run_arms_snapshot,
+            "cron",
+            hour=8,
+            minute=0,
+            day_of_week="mon-fri",
+            timezone="America/New_York",
+            id="arms_snapshot",
+            replace_existing=True,
+            misfire_grace_time=3600,
+            max_instances=1,
+        )
+        logger.info("Registered arms_snapshot job (08:00 America/New_York)")
 
     # Batch enrichment: daily 06:00 UTC (enriches instruments missing sector/market_cap)
     if get_settings().batch_enrichment_enabled:

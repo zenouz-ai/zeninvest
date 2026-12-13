@@ -2,6 +2,7 @@
 
 import logging
 import os
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -631,6 +632,8 @@ class Settings:
             "macro_intelligence": 4,
             "lite_analysis": 4,
             "full_analysis": 4,
+            "daily_bars": 9600,  # 400 days; ranking keeps a daily series, not a 4h snapshot
+            "fx_rates": 24,
         }
         ttls = self.data_providers.get("cache_ttl_hours", {})
         return ttls.get(data_type, defaults.get(data_type, 4))
@@ -1632,6 +1635,160 @@ class Settings:
         """Allow localhost HTTP operator login for development only."""
         raw = (os.environ.get("DASHBOARD_INSECURE_DEV_MODE") or "false").strip().lower()
         return raw in {"1", "true", "yes", "y", "on"}
+
+
+    # --- Ranking (US-14.1) ---
+    @property
+    def ranking(self) -> dict[str, Any]:
+        block = self._config.get("ranking", {})
+        return block if isinstance(block, dict) else {}
+
+    @property
+    def ranking_enabled(self) -> bool:
+        """Kill switch for the daily universe ranking job."""
+        return bool(self.ranking.get("enabled", True))
+
+    @property
+    def ranking_weights(self) -> dict[str, float]:
+        """Quality-off weights. The live arms and the backtest both read this map."""
+        raw = self.ranking.get(
+            "weights",
+            {"mom_12_1": 0.375, "mom_6": 0.1875, "industry_rs": 0.25, "low_vol": 0.1875},
+        )
+        if not isinstance(raw, dict):
+            return {"mom_12_1": 0.375, "mom_6": 0.1875, "industry_rs": 0.25, "low_vol": 0.1875}
+        return {str(key): float(value) for key, value in raw.items()}
+
+    @property
+    def ranking_liquidity_floor_gbp(self) -> float:
+        return float(self.ranking.get("liquidity_floor_gbp", 500_000))
+
+    @property
+    def ranking_top_n(self) -> int:
+        return int(self.ranking.get("top_n_shortlist", 40))
+
+    @property
+    def ranking_trend_filter_days(self) -> int:
+        return int(self.ranking.get("trend_filter_days", 200))
+
+    # --- Backtest (US-14.2) ---
+    @property
+    def backtest(self) -> dict[str, Any]:
+        block = self._config.get("backtest", {})
+        return block if isinstance(block, dict) else {}
+
+    @property
+    def backtest_base_currency(self) -> str:
+        return str(self.backtest.get("base_currency", "GBP"))
+
+    @property
+    def backtest_fx_rates_required(self) -> bool:
+        return bool(self.backtest.get("fx_rates_required", True))
+
+    @property
+    def backtest_fx_round_trip_pct(self) -> float:
+        """Full round-trip FX fee in percent. Each fill is charged half."""
+        return float(self.backtest.get("fx_round_trip_pct", 0.30))
+
+    @property
+    def backtest_slippage_bps(self) -> float:
+        return float(self.backtest.get("slippage_bps", 15))
+
+    @property
+    def backtest_auto_adjust(self) -> bool:
+        """Unadjusted bars. Dividends are credited in cash, never baked into price."""
+        return bool(self.backtest.get("auto_adjust", False))
+
+    @property
+    def backtest_start(self) -> str:
+        return str(self.backtest.get("start", "2012-01-01"))
+
+    @property
+    def backtest_point_in_time_universe(self) -> bool:
+        return bool(self.backtest.get("point_in_time_universe", True))
+
+    # --- Arms (policy keys used by the US-14.2 backtest; live tracker is US-14.3) ---
+    @property
+    def arms(self) -> dict[str, Any]:
+        block = self._config.get("arms", {})
+        return block if isinstance(block, dict) else {}
+
+    @property
+    def arms_enabled(self) -> bool:
+        """Kill switch for the live arm tracker. The backtest does not read it."""
+        return bool(self.arms.get("enabled", False))
+
+    @property
+    def arms_index_ticker(self) -> str:
+        return str(self.arms.get("index_ticker", "^SP500TR"))
+
+    @property
+    def arms_rules_rank_n(self) -> int:
+        return int(self.arms.get("rules_rank_n", 12))
+
+    @property
+    def arms_max_new_positions_per_day(self) -> int:
+        return int(self.arms.get("max_new_positions_per_day", 5))
+
+    @property
+    def arms_rebalance_cadence(self) -> str:
+        """The one cadence. Monthly until a coverage-complete grid says otherwise."""
+        return str(self.arms.get("rebalance_cadence", "monthly"))
+
+    @property
+    def arms_rules_exit_rank_mult(self) -> float:
+        """Rank exit fires only when rank is worse than this times ``rules_rank_n``."""
+        return float(self.arms.get("rules_exit_rank_mult", 2))
+
+    @property
+    def arms_start_date(self) -> date | None:
+        """First marking day. Unset until the forward run is deliberately started."""
+        raw = self.arms.get("start_date")
+        if raw is None or str(raw).strip() == "":
+            return None
+        return date.fromisoformat(str(raw)[:10])
+
+    @property
+    def arms_initial_capital_gbp(self) -> float | None:
+        raw = self.arms.get("initial_capital_gbp")
+        if raw is None or str(raw).strip() == "":
+            return None
+        return float(raw)
+
+    # --- Ledger constants the Rules policy reads. The live ledger is US-14.5. ---
+    @property
+    def ledger(self) -> dict[str, Any]:
+        block = self._config.get("ledger", {})
+        return block if isinstance(block, dict) else {}
+
+    @property
+    def ledger_enabled(self) -> bool:
+        """Kill switch for the live ledger. Policy constants below stay readable."""
+        return bool(self.ledger.get("enabled", False))
+
+    @property
+    def ledger_min_hold_trading_days(self) -> int:
+        return int(self.ledger.get("min_hold_trading_days", 10))
+
+    @property
+    def ledger_trend_break_lookback_days(self) -> int:
+        return int(self.ledger.get("trend_break_lookback_days", 200))
+
+    @property
+    def ledger_ten_week_low_exit(self) -> bool:
+        return bool(self.ledger.get("ten_week_low_exit", True))
+
+    @property
+    def ledger_vol_target_annual(self) -> float:
+        return float(self.ledger.get("vol_target_annual", 0.15))
+
+    @property
+    def ledger_correlation_penalty(self) -> float:
+        return float(self.ledger.get("correlation_penalty", 0.5))
+
+    @property
+    def ledger_atr_stop_mult(self) -> float:
+        return float(self.ledger.get("atr_stop_mult", 2.5))
 
 
 # Singleton

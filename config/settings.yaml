@@ -131,6 +131,8 @@ data_providers:
   sector_fallback_yfinance: true  # Use SPDR ETFs when Alpha Vantage SECTOR fails
   cache_ttl_hours:
     ohlcv_indicators: 4
+    daily_bars: 9600            # US-14.1: 400-day retention for the ranking series
+    fx_rates: 24
     fundamentals: 12
     finnhub_analyst: 6
     alpha_vantage_broad: 4
@@ -387,3 +389,42 @@ learning:
   alerts_shadow_disagreement_threshold: 0.5
   alerts_min_shadow_scores: 20
   compute_alpha_enabled: true  # Per-trade alpha_pct on trade_outcomes (US-11.1)
+
+ranking:                         # US-14.1 quality-off weights. Do not retune ahead of the US-14.2 freeze.
+  enabled: true
+  weights:
+    mom_12_1: 0.375
+    mom_6: 0.1875
+    industry_rs: 0.25
+    low_vol: 0.1875
+  trend_filter_days: 200
+  liquidity_floor_gbp: 500000
+  top_n_shortlist: 40
+
+backtest:                        # US-14.2. Costs and currency. Cadence is arms.rebalance_cadence.
+  base_currency: GBP
+  fx_rates_required: true
+  fx_round_trip_pct: 0.30        # full round trip; each non-GBP fill is charged half (0.15%)
+  slippage_bps: 15
+  auto_adjust: false             # unadjusted bars; dividends are credited in cash
+  start: "2012-01-01"
+  point_in_time_universe: true
+
+arms:                            # Policy keys for the Rules backtest. Live tracker is US-14.3.
+  enabled: false                 # kill switch. Leave false until start_date and initial_capital_gbp are set.
+  # start_date:                  # first weekday the three paper arms mark. Not set: the job does not run.
+  # initial_capital_gbp:         # same starting capital for Index, Rules, and the carved-out Agent series.
+  index_ticker: "^SP500TR"
+  rules_rank_n: 12
+  rules_exit_rank_mult: 2        # after the minimum hold, exit on rank only when rank > mult × rules_rank_n
+  max_new_positions_per_day: 5
+  rebalance_cadence: monthly     # pre-registered candidate; a coverage-complete grid is the only way to change it
+
+ledger:                          # Constants the Rules policy reads. Live ledger is US-14.5.
+  enabled: false
+  min_hold_trading_days: 10
+  trend_break_lookback_days: 200
+  ten_week_low_exit: true
+  vol_target_annual: 0.15
+  correlation_penalty: 0.5
+  atr_stop_mult: 2.5

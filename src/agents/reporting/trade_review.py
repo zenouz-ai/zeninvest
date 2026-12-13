@@ -467,7 +467,8 @@ def fetch_price_series(
 ) -> list[dict[str, Any]]:
     """Fetch daily close prices for a T212 ticker over [start, end]."""
     yf_symbol = t212_to_yf(ticker_t212)
-    bars = fetch_bars_yfinance([yf_symbol], start, end)
+    # Adjusted closes for the chart. The Rules backtest opts into unadjusted bars itself.
+    bars = fetch_bars_yfinance([yf_symbol], start, end, auto_adjust=True, actions=False)
     df = bars.get(yf_symbol)
     if df is None or df.empty:
         return []

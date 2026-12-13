@@ -21,7 +21,7 @@
 
 **Solution.** ZenInvest pairs deterministic quantitative ranking and risk rules with an LLM analyst that writes falsifiable thesis memos, executes through Trading 212, and measures itself against an index arm and a rules-only arm under a decision rule frozen before the first fill. Deterministic Python guardrails keep final veto power over capital at risk.
 
-**Where it stands.** The first design (a multi-LLM committee ruling on random ticker samples three times a day) ran live from February to September 2026 and lost money in a rising market; the evidence is published in this repo. Autonomous BUYs are paused from 2026-09-08 while the redesign, **ZEN-2**, replaces the decision core story by story and ends in a keep / scale / stop decision six months after go-live.
+**Where it stands.** The first design (a multi-LLM committee ruling on random ticker samples three times a day) ran live from February to September 2026 and lost money in a rising market; the evidence is published in this repo. Autonomous BUYs have been paused since 2026-09-08. US-14.1 (full-universe ranking) delivered 2026-09-26; the US-14.2 rules-arm GO remains deferred under the 2026-09-29 pre-registered protocol. On **2026-12-13** live operation was paused: the project is kept as a research archive and public showpiece, with a local dashboard against a sanitized fixture. That pause is not a keep / scale / stop decision.
 
 **Why This Repo Exists.** This public repository is a curated mirror of the canonical development repo. It keeps the application code, tests, public-safe workflows, and sanitized documentation needed to understand and run the system locally, while intentionally omitting operator runbooks, deployment specifics, and private infrastructure details.
 
@@ -29,7 +29,7 @@
   <img src="branding/ZenInvest_Promo.png" alt="ZenInvest promotional poster" width="760" />
 </p>
 
-**Status:** Proof of Concept (`v1.0`) with 1,400+ pytest cases, Docker-based local/runtime workflows, and an operator dashboard. Roadmap: **61 delivered / 11 pipeline / 72 total (85%)** — after six months of published negative evidence ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)) the project was reshaped on 2026-09-02 into one programme, ZEN-2, a thesis-driven agent measured against index and rules-only control arms under a frozen decision rule ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)).
+**Status:** Proof of Concept (`v1.0`) — **paused research archive / showpiece** (2026-12-13). 1,400+ pytest cases, Docker-based local workflows, and an operator dashboard runnable against a sanitized fixture. Roadmap: **62 delivered / 10 pipeline / 72 total (86%)**. After six months of published negative evidence ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)) the project was reshaped into ZEN-2 ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)); live cycles are stopped until a new dated review re-opens them.
 
 ## Important Notes
 
@@ -53,7 +53,7 @@ Scheduled        rebalance at the frozen cadence (shared with the Rules arm); we
 Always           Index arm + Rules arm simulated alongside; Experiment page; frozen keep / scale / stop rule
 ```
 
-**Running pipeline (legacy, until replaced):** autonomous BUYs are paused from 2026-09-08; exits, stops, broker reconciliation, and reports keep running while the book closes. The legacy orchestration it replaces:
+**Running pipeline (legacy, until replaced):** autonomous BUYs are paused from 2026-09-08; exits, stops, broker reconciliation, and reports keep running while the book closes. A weekday ranking job at 07:30 America/New_York writes a research rank and does not place orders. The legacy orchestration it replaces:
 
 ```text
 Orchestrator (configurable intraday and standard schedules)
@@ -190,8 +190,8 @@ Full setup, env vars, frontend tooling, and troubleshooting: [Local Setup](docs/
 ## Backtesting
 
 ```bash
-poetry run python -m src.backtesting.main --config backtests/default.yaml
-poetry run python -m src.backtesting.main --config backtests/default.yaml --walk-forward
+poetry run python -m src.backtesting.main --config backtests/rules_arm.yaml
+poetry run python -m src.backtesting.main --config backtests/rules_arm.yaml --walk-forward
 poetry run python -m src.backtesting.main --synthetic --output-dir backtests/results/run1
 ```
 
@@ -201,6 +201,7 @@ Backtesting guide: [Backtesting](docs/BACKTESTING.md)
 
 | Job | When | Notes |
 |-----|------|-------|
+| Universe ranking | Mon-Fri `07:30` America/New_York | Research rank only. Does not place orders. First cached full-universe rank: 2026-09-26 (US-14.1 delivered). |
 | Analysis cycles | Mon-Fri | Configurable intraday and standard schedules — autonomous BUYs paused from 2026-09-08 |
 | Refresh lane | Mon-Fri around analysis cycles + weekend refresh | Broker truth sync, data freshness, stop maintenance, pending-order cleanup |
 | Daily snapshot | Daily | Portfolio snapshot plus daily report |
@@ -261,7 +262,7 @@ See [Public Repo Scope](docs/PUBLIC_REPO_SCOPE.md).
 
 ## Project Evolution
 
-Roadmap: **61 delivered / 11 pipeline / 72 total (85%)**. One active programme, **ZEN-2**: close-out and BUY pause → full-universe ranking → rules-arm backtest (GO gate) → control arms → thesis memos → position ledger → one daily cycle → lessons loop → experiment page with a frozen rule → legacy removal → docs and paper refresh → six-month keep / scale / stop decision. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md) · [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
+Roadmap: **62 delivered / 10 pipeline / 72 total (86%)**. Programme **ZEN-2** (paused 2026-12-13): close-out and BUY pause → full-universe ranking → rules-arm backtest (GO gate, still deferred) → control arms → thesis memos → position ledger → one daily cycle → lessons loop → experiment page with a frozen rule → legacy removal → docs and paper refresh → six-month keep / scale / stop decision. [Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md) · [Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md).
 
 ## Documentation Index
 

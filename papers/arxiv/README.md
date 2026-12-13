@@ -6,16 +6,18 @@
 **shortened arXiv preprint**. When facts change, update the markdown first,
 then sync substance here.
 
-**Do not submit.** US-11.3 shipped on 24 Aug; US-13.2 remains gated on the
-pre-registered but unmeasured US-11.4 ablation and operator sign-off. Claim
-nothing about Wave 1 before the 8 Sep freeze; US-11.4 was closed unmeasured on
-8 Sep and its role is taken by the ZEN-2 three-arm experiment (US-14.10 adds
-the paper section). Primary category for a future
+**Do not submit.** US-11.4 was closed unmeasured on 8 September 2026. The
+trade-loss close-out was recorded GO on 22 September 2026. This preprint is
+still the legacy field note. Ranking deployed on 23 September 2026 is not a
+result here. US-14.10 adds the experiment section after the three-arm window;
+the arXiv decision waits for US-14.11. Primary category for a future
 announcement is **cs.AI** (or cs.MA), cross-list **q-fin.TR** and **cs.CE**.
 
 v2 (2026-08-24) unfreezes `main.tex` after the WP1–WP4 rewrite. Story IDs and
 the operator register stay in the markdown; they do not belong in this file.
-Every statistic is a `\zi*` macro from `figures/numbers.tex`.
+Every statistic is a `\zi*` macro from `figures/numbers.tex`. A 2026-09-25
+addendum is labelled on the title page and in the evidence sections. The
+2026-08-23 figure freeze is unchanged.
 
 ## Figures and generated numbers
 
@@ -48,10 +50,9 @@ defaults to TeX Live 2025.
 
 ## Submission checklist (do not submit before these are green)
 
-1. **US-11.3 has shipped; US-11.4 is pre-registered, not measured**
-   (`docs/archive/COMMITTEE_ABLATION_PLAN.md`). 3/8 on 23 Aug is **not** a submit-now
-   signal. See `docs/reviews/2026-08-24-trade-loss-wave1.md` and
-   `docs/archive/PAPER_V2_REVIEW_AND_PLAN.md`. Claim nothing about Wave 1 before the 8 Sep close-out.
+1. **Do not submit.** US-11.4 was closed unmeasured on 8 September 2026. The
+   trade-loss close-out was recorded GO on 22 September 2026. The 23 September
+   ranking deploy is not a paper result. The arXiv decision waits for US-14.11.
 2. **Read the PDF end-to-end** — author block, every `\zi*` versus the
    fixtures, every citation against its arXiv abstract page.
 3. Strip comments from `main.tex` (arXiv publishes the source).

@@ -54,6 +54,7 @@ def test_load_bars_date_filtering(sample_csv):
         start=datetime(2024, 1, 3),
         end=datetime(2024, 1, 4),
         data_dir=sample_csv,
+        warmup_trading_days=0,
     )
     assert len(bars["AAPL"]) == 2
 

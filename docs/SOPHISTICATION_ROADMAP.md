@@ -6,7 +6,7 @@
 
 ZenInvest is a proof-of-concept autonomous investment agent trading a Trading 212 Practice account. Six months of live evidence (frozen fixtures in the repo) show the first design, a multi-LLM committee ruling on a random sample of ~50 tickers three times a day, had no entry edge and lost money in a rising market. The canonical repository documents that honestly and reshaped the roadmap on 2026-09-02.
 
-**Current counts (machine-readable source in the repo):** **61 delivered · 11 pipeline · 72 total (85%)**.
+**Current counts (machine-readable source in the repo):** **62 delivered · 10 pipeline · 72 total (86%)**.
 
 ## What is real (delivered)
 

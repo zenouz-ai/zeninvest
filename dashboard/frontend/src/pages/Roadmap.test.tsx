@@ -113,7 +113,7 @@ describe('timeline section grouping', () => {
     expect(hardening?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-9.12')
     expect(hardening?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-14.0')
     expect(hardening?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.9')
-    expect(signals?.columns.Pipeline.map((milestone) => milestone.id)).toContain('US-14.1')
+    expect(signals?.columns.Delivered.map((milestone) => milestone.id)).toContain('US-14.1')
     expect(signals?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.4')
     expect(validation?.columns.Pipeline.map((milestone) => milestone.id)).toContain('US-14.2')
     expect(validation?.columns.Future.map((milestone) => milestone.id)).toContain('US-14.11')
@@ -126,10 +126,10 @@ describe('timeline section grouping', () => {
     expect(DELIVERED_COUNT + PIPELINE_COUNT).toBe(TOTAL_COUNT)
     expect(TOTAL_COUNT).toBe(MILESTONES.length)
     expect(PROGRESS_PCT).toBe(Math.round((DELIVERED_COUNT / TOTAL_COUNT) * 100))
-    expect(DELIVERED_COUNT).toBe(61)
-    expect(PIPELINE_COUNT).toBe(11)
+    expect(DELIVERED_COUNT).toBe(62)
+    expect(PIPELINE_COUNT).toBe(10)
     expect(TOTAL_COUNT).toBe(72)
-    expect(PROGRESS_PCT).toBe(85)
+    expect(PROGRESS_PCT).toBe(86)
     // Every pipeline story belongs to the single active programme and carries a wave.
     for (const milestone of MILESTONES.filter((m) => m.status === 'pipeline')) {
       expect(milestone.epic).toBe('ZEN-2')

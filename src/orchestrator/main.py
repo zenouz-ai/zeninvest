@@ -4035,6 +4035,12 @@ class Orchestrator:
 
         return sorted(tickers)
 
+    def _note_ranking_observation(self, ticker: str, data: dict[str, Any]) -> None:
+        """Persist the dated quality and earnings rows this refresh just fetched."""
+        from src.agents.ranking.service import observe_refresh
+
+        observe_refresh(ticker, data)
+
     def _warm_intraday_refresh_market_data(self, tickers: list[str]) -> list[dict[str, Any]]:
         """Refresh the next-cycle data set for the configured intraday refresh scope."""
         warmed: list[dict[str, Any]] = []
@@ -4044,6 +4050,7 @@ class Orchestrator:
                 data = self.data_fetcher.get_stock_analysis(yf_ticker)
                 data["ticker"] = ticker
                 warmed.append(data)
+                self._note_ranking_observation(ticker, data)
                 self.data_fetcher.enrich_instrument_metadata(
                     ticker,
                     data.get("fundamentals", {}),
@@ -4093,6 +4100,7 @@ class Orchestrator:
                     data = fetch_fn(yf_ticker)
                     data["ticker"] = ticker
                     stocks_data.append(data)
+                    self._note_ranking_observation(ticker, data)
                     self.data_fetcher.enrich_instrument_metadata(
                         ticker, data.get("fundamentals", {}),
                     )
@@ -4137,6 +4145,7 @@ class Orchestrator:
                             skipped_no_data += 1
                             continue
                         stocks_data.append(data)
+                        self._note_ranking_observation(c_ticker, data)
                         self.data_fetcher.enrich_instrument_metadata(
                             c_ticker, data.get("fundamentals", {}),
                         )
@@ -4176,6 +4185,7 @@ class Orchestrator:
                             if data.get("indicators", {}).get("error"):
                                 continue
                             stocks_data.append(data)
+                            self._note_ranking_observation(ticker, data)
                             self.data_fetcher.enrich_instrument_metadata(
                                 ticker, data.get("fundamentals", {}),
                             )
@@ -6366,6 +6376,49 @@ def _get_dashboard_summary() -> dict[str, Any]:
         session.close()
 
 
+def _print_arms_report() -> None:
+    """Paper-arm metrics. Does not place orders."""
+    from src.agents.arms.tracker import arm_report, load_snapshots, snapshot_status
+    from src.data.database import get_session
+    from src.utils.config import get_settings
+
+    settings = get_settings()
+    status = snapshot_status(settings)
+    session = get_session()
+    try:
+        report = arm_report(load_snapshots(session))
+    finally:
+        session.close()
+    click.echo(json.dumps({"job": status, "arms": report}, indent=2, default=str))
+
+
+def _print_universe_ranking() -> None:
+    """Rank from the daily-bar cache and print the shortlist. Places no orders."""
+    from src.agents.ranking.service import RankingService, refresh_fx_rates
+
+    settings = get_settings()
+    if not settings.ranking_enabled:
+        click.echo("ranking.enabled is false")
+        return
+    refreshed = refresh_fx_rates()
+    click.echo(f"fx_pairs={','.join(sorted(refreshed)) or 'none'}")
+    service = RankingService(settings)
+    result = service.run_for_today()
+    as_of = result.as_of
+    click.echo(
+        f"as_of={as_of} ranked={result.ranked_count} excluded={result.excluded_count}"
+    )
+    click.echo("TOP")
+    for name in result.ranked[: settings.ranking_top_n]:
+        click.echo(f"{name.rank}\t{name.ticker}\t{name.composite:.6f}")
+    click.echo("INDUSTRY")
+    industries = sorted(result.industries, key=lambda score: score.relative_strength, reverse=True)
+    for score in industries:
+        click.echo(
+            f"{score.industry}\t{score.relative_strength:.6f}\t{score.breadth_pct:.1f}\t{len(score.members)}"
+        )
+
+
 @click.command()
 @click.option("--dry-run", is_flag=True, help="Run without executing trades")
 @click.option("--uov-diagnostic", is_flag=True, help="Run with UOV in shadow mode and emit UOV scores for calibration")
@@ -6384,6 +6437,16 @@ def _get_dashboard_summary() -> dict[str, Any]:
     is_flag=True,
     help="Cancel resting autonomous BUY orders; requires trading.new_buys_enabled=false",
 )
+@click.option(
+    "--rank-universe",
+    is_flag=True,
+    help="Print today's top ranked names and the industry leaderboard (US-14.1). No orders.",
+)
+@click.option(
+    "--arms-report",
+    is_flag=True,
+    help="Print Index, Rules, and Agent paper-arm metrics (US-14.3). No orders.",
+)
 def main(
     dry_run: bool,
     uov_diagnostic: bool,
@@ -6398,8 +6461,17 @@ def main(
     reconcile_wallets: bool,
     clear_halt_ticker: str | None,
     enforce_buy_pause: bool,
+    rank_universe: bool,
+    arms_report: bool,
 ) -> None:
     """Investment Agent Orchestrator."""
+    if rank_universe:
+        _print_universe_ranking()
+        return
+    if arms_report:
+        _print_arms_report()
+        return
+
     orchestrator = Orchestrator(dry_run=dry_run, uov_diagnostic=uov_diagnostic)
 
     try:

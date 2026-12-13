@@ -1,5 +1,5 @@
-"""Deterministic policy proxies for backtesting (no LLM)."""
+"""Rules policy, shared with the live Rules arm."""
 
-from src.backtesting.policies.deterministic_proxy import DeterministicPolicy
+from src.agents.arms.policy import RulesPolicy
 
-__all__ = ["DeterministicPolicy"]
+__all__ = ["RulesPolicy"]

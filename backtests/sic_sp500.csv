@@ -1,0 +1,855 @@
+ticker,valid_from,valid_to,cik,sic,sic_description,entity_name,source_url,retrieved_at,status
+EKDKQ,1996-01-02,2010-12-20,,,,,,2026-09-29,to_confirm
+KG,2000-10-03,2010-12-20,,,,,,2026-09-29,to_confirm
+NYT,1996-01-02,2010-12-20,,,,,,2026-09-29,to_confirm
+ODP,1999-06-24,2010-12-20,,,,,,2026-09-29,to_confirm
+MDP,1996-01-02,2011-01-04,65011,2721,Periodicals: Publishing or  Publishing & Printing,MEREDITH CORP,https://data.sec.gov/submissions/CIK0000065011.json,2026-09-29,confirmed
+QLGC,2000-12-12,2011-01-18,918386,3576,Computer Communications Equipment,QLOGIC CORP,https://data.sec.gov/submissions/CIK0000918386.json,2026-09-29,confirmed
+AYE,2000-12-11,2011-02-28,3673,4911,Electric Services,"ALLEGHENY ENERGY, INC",https://data.sec.gov/submissions/CIK0000003673.json,2026-09-29,confirmed
+MFE,2008-12-23,2011-03-01,890801,7372,Services-Prepackaged Software,"McAfee, Inc.",https://data.sec.gov/submissions/CIK0000890801.json,2026-09-29,confirmed
+Q,2000-07-06,2011-04-01,,,,,,2026-09-29,to_confirm
+GENZ,2001-12-14,2011-04-04,,,,,,2026-09-29,to_confirm
+NOVL,1996-01-02,2011-04-28,758004,7372,Services-Prepackaged Software,NOVELL INC,https://data.sec.gov/submissions/CIK0000758004.json,2026-09-29,confirmed
+MEE,2008-06-23,2011-06-02,37748,1221,Bituminous Coal & Lignite Surface Mining,MASSEY ENERGY CO,https://data.sec.gov/submissions/CIK0000037748.json,2026-09-29,confirmed
+RSHCQ,1996-01-02,2011-07-01,,,,,,2026-09-29,to_confirm
+MI,2002-02-11,2011-07-06,,,,,,2026-09-29,to_confirm
+NSM,1996-01-02,2011-09-26,,,,,,2026-09-29,to_confirm
+CEPH,2008-11-17,2011-10-14,873364,2834,Pharmaceutical Preparations,CEPHALON INC,https://data.sec.gov/submissions/CIK0000873364.json,2026-09-29,confirmed
+ITT,1996-01-02,2011-11-01,,,,,,2026-09-29,to_confirm
+JNS,2000-07-13,2011-11-23,1065865,6282,Investment Advice,JANUS CAPITAL GROUP INC,https://data.sec.gov/submissions/CIK0001065865.json,2026-09-29,confirmed
+GAS,1996-01-02,2011-12-12,1004155,4924,Natural Gas Distribution,AGL RESOURCES INC,https://data.sec.gov/submissions/CIK0001004155.json,2026-09-29,confirmed
+AKS,2008-07-01,2011-12-19,918160,3312,"Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)",AK STEEL HOLDING CORP,https://data.sec.gov/submissions/CIK0000918160.json,2026-09-29,confirmed
+MWW,2001-06-04,2011-12-19,1020416,7363,Services-Help Supply Services,MONSTER WORLDWIDE INC,https://data.sec.gov/submissions/CIK0001020416.json,2026-09-29,confirmed
+SUNEQ,2007-05-31,2011-12-19,,,,,,2026-09-29,to_confirm
+TLAB,1996-01-02,2011-12-21,317771,3661,Telephone & Telegraph Apparatus,TELLABS INC,https://data.sec.gov/submissions/CIK0000317771.json,2026-09-29,confirmed
+CPWR,1999-01-04,2012-01-03,,,,,,2026-09-29,to_confirm
+CEG,1996-01-02,2012-03-13,,,,,,2026-09-29,to_confirm
+MHS,2003-08-20,2012-04-02,1170650,5912,Retail-Drug Stores and Proprietary Stores,MEDCO HEALTH SOLUTIONS INC,https://data.sec.gov/submissions/CIK0001170650.json,2026-09-29,confirmed
+SVU,1996-01-02,2012-05-01,95521,5141,"Wholesale-Groceries, General Line",SUPERVALU INC,https://data.sec.gov/submissions/CIK0000095521.json,2026-09-29,confirmed
+MMI,2011-01-04,2012-05-22,,,,,,2026-09-29,to_confirm
+EP,1999-10-26,2012-05-25,,,,,,2026-09-29,to_confirm
+NVLS,2000-06-19,2012-06-05,,,,,,2026-09-29,to_confirm
+HSH,1996-01-02,2012-06-29,,,,,,2026-09-29,to_confirm
+PGN,1996-01-02,2012-07-02,,,,,,2026-09-29,to_confirm
+GR,1996-01-02,2012-07-27,42542,3760,Guided Missiles & Space Vehicles & Parts,GOODRICH CORP,https://data.sec.gov/submissions/CIK0000042542.json,2026-09-29,confirmed
+SHLD,2005-03-28,2012-09-05,,,,,,2026-09-29,to_confirm
+ATGE,2009-06-09,2012-10-01,,,,,,2026-09-29,to_confirm
+LXK,1999-08-13,2012-10-01,,,,,,2026-09-29,to_confirm
+ANRZQ,2011-06-02,2012-10-02,1301063,1221,Bituminous Coal & Lignite Surface Mining,"Alpha Natural Resources, Inc.",https://data.sec.gov/submissions/CIK0001301063.json,2026-09-29,confirmed
+SUN,1996-01-02,2012-10-05,,,,,,2026-09-29,to_confirm
+CBE,2011-11-23,2012-12-03,1141982,3670,Electronic Components & Accessories,Cooper Industries plc,https://data.sec.gov/submissions/CIK0001141982.json,2026-09-29,confirmed
+RRD,1996-01-02,2012-12-12,,,,,,2026-09-29,to_confirm
+TIE,2007-10-29,2012-12-24,1011657,3341,Secondary Smelting & Refining of  Nonferrous Metals,TITANIUM METALS CORP,https://data.sec.gov/submissions/CIK0001011657.json,2026-09-29,confirmed
+FII,2003-04-16,2013-01-02,,,,,,2026-09-29,to_confirm
+BIG,1998-01-20,2013-02-14,,,,,,2026-09-29,to_confirm
+TMUS,2009-06-30,2013-05-01,,,,,,2026-09-29,to_confirm
+CVH,2005-08-30,2013-05-07,1054833,6324,Hospital & Medical Service Plans,COVENTRY HEALTH CARE INC,https://data.sec.gov/submissions/CIK0001054833.json,2026-09-29,confirmed
+DF,2006-04-03,2013-05-24,931336,2020,Dairy Products,DEAN FOODS CO,https://data.sec.gov/submissions/CIK0000931336.json,2026-09-29,confirmed
+HNZ,1996-01-02,2013-06-07,,,,,,2026-09-29,to_confirm
+FHN,2002-05-06,2013-06-24,,,,,,2026-09-29,to_confirm
+APOL,2002-05-15,2013-07-01,,,,,,2026-09-29,to_confirm
+S,1996-01-02,2013-07-09,,,,,,2026-09-29,to_confirm
+BMC,1998-10-01,2013-09-11,835729,7372,Services-Prepackaged Software,BMC SOFTWARE INC,https://data.sec.gov/submissions/CIK0000835729.json,2026-09-29,confirmed
+AMD,1996-01-02,2013-09-23,,,,,,2026-09-29,to_confirm
+LDOS,2009-12-21,2013-09-23,,,,,,2026-09-29,to_confirm
+DELL,1996-09-06,2013-10-29,,,,,,2026-09-29,to_confirm
+NYX,2007-10-25,2013-11-13,1368007,6200,"Security & Commodity Brokers, Dealers, Exchanges & Services",NYSE Euronext,https://data.sec.gov/submissions/CIK0001368007.json,2026-09-29,confirmed
+JCP,1996-01-02,2013-12-02,1166126,5311,Retail-Department Stores,J C PENNEY CO INC,https://data.sec.gov/submissions/CIK0001166126.json,2026-09-29,confirmed
+MOLX,1999-12-01,2013-12-09,67472,3678,Electronic Connectors,MOLEX INC,https://data.sec.gov/submissions/CIK0000067472.json,2026-09-29,confirmed
+ANF,2007-03-29,2013-12-23,,,,,,2026-09-29,to_confirm
+TER,1999-11-15,2013-12-23,,,,,,2026-09-29,to_confirm
+VIAV,2000-07-27,2013-12-23,,,,,,2026-09-29,to_confirm
+LIFE,2008-11-24,2014-01-24,,,,,,2026-09-29,to_confirm
+WPX,2012-01-03,2014-03-24,1518832,1311,Crude Petroleum & Natural Gas,"WPX ENERGY, INC.",https://data.sec.gov/submissions/CIK0001518832.json,2026-09-29,confirmed
+CLF,2009-12-21,2014-04-02,,,,,,2026-09-29,to_confirm
+BEAM,1996-01-02,2014-05-01,,,,,,2026-09-29,to_confirm
+SLM,1998-07-01,2014-05-01,,,,,,2026-09-29,to_confirm
+LSI,1996-01-02,2014-05-07,,,,,,2026-09-29,to_confirm
+IGT,2001-09-04,2014-06-20,353944,3990,Miscellaneous Manufacturing Industries,INTERNATIONAL GAME TECHNOLOGY,https://data.sec.gov/submissions/CIK0000353944.json,2026-09-29,confirmed
+FRX,2000-11-22,2014-07-01,,,,,,2026-09-29,to_confirm
+X,1996-01-02,2014-07-02,1163302,3312,"Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)",UNITED STATES STEEL CORP,https://data.sec.gov/submissions/CIK0001163302.json,2026-09-29,confirmed
+RDC,1996-01-02,2014-08-19,85408,1381,Drilling Oil & Gas Wells,ROWAN COMPANIES PLC,https://data.sec.gov/submissions/CIK0000085408.json,2026-09-29,confirmed
+BTUUQ,2006-11-20,2014-09-22,,,,,,2026-09-29,to_confirm
+GHC,2007-12-31,2014-09-22,,,,,,2026-09-29,to_confirm
+JBL,2001-01-30,2014-11-05,,,,,,2026-09-29,to_confirm
+BMS,1996-01-02,2014-12-05,11199,2670,Converted Paper & Paperboard Prods (No Contaners/Boxes),BEMIS CO INC,https://data.sec.gov/submissions/CIK0000011199.json,2026-09-29,confirmed
+COV,2011-03-01,2015-01-27,1385187,3841,Surgical & Medical Instruments & Apparatus,Covidien plc,https://data.sec.gov/submissions/CIK0001385187.json,2026-09-29,confirmed
+SWY,1998-11-13,2015-01-27,86144,5411,Retail-Grocery Stores,SAFEWAY INC,https://data.sec.gov/submissions/CIK0000086144.json,2026-09-29,confirmed
+PETM,2012-10-05,2015-03-12,863157,5990,"Retail-Retail Stores, NEC",PETSMART INC,https://data.sec.gov/submissions/CIK0000863157.json,2026-09-29,confirmed
+CFN,2009-09-01,2015-03-17,1457543,3841,Surgical & Medical Instruments & Apparatus,CAREFUSION Corp,https://data.sec.gov/submissions/CIK0001457543.json,2026-09-29,confirmed
+AVP,1996-01-02,2015-03-23,8868,2844,"Perfumes, Cosmetics & Other Toilet Preparations",AVON PRODUCTS INC,https://data.sec.gov/submissions/CIK0000008868.json,2026-09-29,confirmed
+DNR,2009-04-02,2015-03-23,945764,1311,Crude Petroleum & Natural Gas,DENBURY RESOURCES INC,https://data.sec.gov/submissions/CIK0000945764.json,2026-09-29,confirmed
+NBR,2000-10-18,2015-03-23,,,,,,2026-09-29,to_confirm
+WIN,2006-07-18,2015-04-07,1282266,4813,Telephone Communications (No Radiotelephone),"WINDSTREAM HOLDINGS, INC.",https://data.sec.gov/submissions/CIK0001282266.json,2026-09-29,confirmed
+LO,2008-06-11,2015-06-12,1424847,2111,Cigarettes,"LORILLARD, INC.",https://data.sec.gov/submissions/CIK0001424847.json,2026-09-29,confirmed
+TEG,2007-02-22,2015-06-30,,,,,,2026-09-29,to_confirm
+QEP,2010-07-01,2015-07-01,1108827,1311,Crude Petroleum & Natural Gas,"QEP RESOURCES, INC.",https://data.sec.gov/submissions/CIK0001108827.json,2026-09-29,confirmed
+ATI,1996-01-02,2015-07-02,,,,,,2026-09-29,to_confirm
+MWV,1996-01-02,2015-07-02,1159297,2621,Paper Mills,MEADWESTVACO Corp,https://data.sec.gov/submissions/CIK0001159297.json,2026-09-29,confirmed
+KRFT,2012-10-02,2015-07-06,1545158,2000,Food and Kindred Products,"Kraft Foods Group, Inc.",https://data.sec.gov/submissions/CIK0001545158.json,2026-09-29,confirmed
+FDO,2001-08-06,2015-07-07,34408,5331,Retail-Variety Stores,FAMILY DOLLAR STORES INC,https://data.sec.gov/submissions/CIK0000034408.json,2026-09-29,confirmed
+NE,2011-01-18,2015-07-20,,,,,,2026-09-29,to_confirm
+DTV,2006-12-04,2015-07-27,,,,,,2026-09-29,to_confirm
+PLL,1996-01-02,2015-08-31,,,,,,2026-09-29,to_confirm
+HSP,2004-05-03,2015-09-03,1274057,2834,Pharmaceutical Preparations,HOSPIRA INC,https://data.sec.gov/submissions/CIK0001274057.json,2026-09-29,confirmed
+JOY,2011-02-28,2015-10-08,801898,3532,Mining Machinery & Equip (No Oil & Gas Field Mach & Equip),JOY GLOBAL INC,https://data.sec.gov/submissions/CIK0000801898.json,2026-09-29,confirmed
+HCBK,2007-02-15,2015-11-02,921847,6036,"Savings Institutions, Not Federally Chartered",HUDSON CITY BANCORP INC,https://data.sec.gov/submissions/CIK0000921847.json,2026-09-29,confirmed
+FCPT,2015-11-10,2015-11-17,,,,,,2026-09-29,to_confirm
+GNW,2005-12-02,2015-11-18,,,,,,2026-09-29,to_confirm
+SIAL,1996-01-02,2015-11-18,90185,5160,Wholesale-Chemicals & Allied Products,SIGMA ALDRICH CORP,https://data.sec.gov/submissions/CIK0000090185.json,2026-09-29,confirmed
+DXC,1996-01-02,2015-12-01,,,,,,2026-09-29,to_confirm
+CMCSK,2015-09-21,2015-12-14,,,,,,2026-09-29,to_confirm
+ALTR,2000-04-18,2015-12-28,,,,,,2026-09-29,to_confirm
+FOSL,2012-04-04,2016-01-05,,,,,,2026-09-29,to_confirm
+BRCM,2000-07-03,2016-02-01,1054374,3674,Semiconductors & Related Devices,BROADCOM CORP,https://data.sec.gov/submissions/CIK0001054374.json,2026-09-29,confirmed
+PCP,2007-06-01,2016-02-01,79958,3320,Iron & Steel Foundries,PRECISION CASTPARTS CORP,https://data.sec.gov/submissions/CIK0000079958.json,2026-09-29,confirmed
+PCL,2002-01-17,2016-02-22,,,,,,2026-09-29,to_confirm
+GMCR,2014-03-24,2016-03-03,,,,,,2026-09-29,to_confirm
+CNX,2006-06-28,2016-03-04,,,,,,2026-09-29,to_confirm
+POM,2007-11-09,2016-03-24,,,,,,2026-09-29,to_confirm
+ESV,2012-07-31,2016-03-30,,,,,,2026-09-29,to_confirm
+CAM,2008-01-29,2016-04-04,,,,,,2026-09-29,to_confirm
+THC,1996-01-02,2016-04-18,,,,,,2026-09-29,to_confirm
+GME,2007-12-14,2016-04-25,,,,,,2026-09-29,to_confirm
+ADT,2012-10-02,2016-05-02,,,,,,2026-09-29,to_confirm
+SNDK,2006-04-20,2016-05-12,,,,,,2026-09-29,to_confirm
+TWC,2009-03-30,2016-05-18,1377013,4841,Cable & Other Pay Television Services,TIME WARNER CABLE INC.,https://data.sec.gov/submissions/CIK0001377013.json,2026-09-29,confirmed
+ARG,2009-09-09,2016-05-23,804212,5084,Wholesale-Industrial Machinery & Equipment,AIRGAS INC,https://data.sec.gov/submissions/CIK0000804212.json,2026-09-29,confirmed
+CCE,1998-10-08,2016-05-31,,,,,,2026-09-29,to_confirm
+CCEP,2016-01-04,2016-05-31,,,,,,2026-09-29,to_confirm
+BXLT,2015-07-01,2016-06-03,1620546,2834,Pharmaceutical Preparations,Baxalta Inc,https://data.sec.gov/submissions/CIK0001620546.json,2026-09-29,confirmed
+CVC,2010-12-20,2016-06-21,,,,,,2026-09-29,to_confirm
+CPGX,2015-07-02,2016-07-01,1629995,4922,Natural Gas Transmission,"Columbia Pipeline Group, Inc.",https://data.sec.gov/submissions/CIK0001629995.json,2026-09-29,confirmed
+GAS,2011-12-13,2016-07-01,1004155,4924,Natural Gas Distribution,AGL RESOURCES INC,https://data.sec.gov/submissions/CIK0001004155.json,2026-09-29,confirmed
+TE,2001-10-10,2016-07-01,,,,,,2026-09-29,to_confirm
+EMC,1996-03-28,2016-09-07,,,,,,2026-09-29,to_confirm
+HOT,2000-11-17,2016-09-23,316206,7011,Hotels & Motels,"STARWOOD HOTELS & RESORTS WORLDWIDE, LLC",https://data.sec.gov/submissions/CIK0000316206.json,2026-09-29,confirmed
+DO,2009-02-26,2016-10-03,949039,1381,Drilling Oil & Gas Wells,DIAMOND OFFSHORE DRILLING INC,https://data.sec.gov/submissions/CIK0000949039.json,2026-09-29,confirmed
+LM,2006-04-24,2016-12-02,704051,6282,Investment Advice,"LEGG MASON, INC.",https://data.sec.gov/submissions/CIK0000704051.json,2026-09-29,confirmed
+OI,2009-01-02,2016-12-02,,,,,,2026-09-29,to_confirm
+STJ,1996-01-02,2017-01-05,203077,3845,Electromedical & Electrotherapeutic Apparatus,ST JUDE MEDICAL INC,https://data.sec.gov/submissions/CIK0000203077.json,2026-09-29,confirmed
+SE,2007-01-03,2017-02-27,,,,,,2026-09-29,to_confirm
+PBI,1996-01-02,2017-03-01,,,,,,2026-09-29,to_confirm
+ENDP,2015-01-27,2017-03-02,1593034,2834,Pharmaceutical Preparations,Endo International plc,https://data.sec.gov/submissions/CIK0001593034.json,2026-09-29,confirmed
+HAR,2006-02-01,2017-03-13,800459,3651,Household Audio & Video Equipment,HARMAN INTERNATIONAL INDUSTRIES INC /DE/,https://data.sec.gov/submissions/CIK0000800459.json,2026-09-29,confirmed
+LLTC,2000-04-03,2017-03-13,,,,,,2026-09-29,to_confirm
+FSLR,2009-10-16,2017-03-20,,,,,,2026-09-29,to_confirm
+FTR,2001-02-27,2017-03-20,20520,4813,Telephone Communications (No Radiotelephone),FRONTIER COMMUNICATIONS CORP,https://data.sec.gov/submissions/CIK0000020520.json,2026-09-29,confirmed
+URBN,2010-02-08,2017-03-20,,,,,,2026-09-29,to_confirm
+SWN,2008-06-06,2017-04-04,7332,1311,Crude Petroleum & Natural Gas,SOUTHWESTERN ENERGY CO,https://data.sec.gov/submissions/CIK0000007332.json,2026-09-29,confirmed
+DNB,2008-12-02,2017-04-05,,,,,,2026-09-29,to_confirm
+TGNA,1996-01-02,2017-06-02,39899,4833,Television Broadcasting Stations,TEGNA INC,https://data.sec.gov/submissions/CIK0000039899.json,2026-09-29,confirmed
+MJN,2009-12-21,2017-06-15,1452575,2000,Food and Kindred Products,Mead Johnson Nutrition Co,https://data.sec.gov/submissions/CIK0001452575.json,2026-09-29,confirmed
+AABA,1999-12-08,2017-06-19,,,,,,2026-09-29,to_confirm
+R,1996-01-02,2017-06-19,,,,,,2026-09-29,to_confirm
+TDC,2007-10-01,2017-06-19,,,,,,2026-09-29,to_confirm
+RAI,2002-09-04,2017-07-25,1275283,2111,Cigarettes,REYNOLDS AMERICAN INC,https://data.sec.gov/submissions/CIK0001275283.json,2026-09-29,confirmed
+BBBY,1999-10-01,2017-07-26,886158,5700,"Retail-Home Furniture, Furnishings & Equipment Stores",BED BATH & BEYOND INC,https://data.sec.gov/submissions/CIK0000886158.json,2026-09-29,confirmed
+MNK,2014-08-19,2017-07-26,1567892,2834,Pharmaceutical Preparations,Mallinckrodt plc,https://data.sec.gov/submissions/CIK0001567892.json,2026-09-29,confirmed
+MUR,2005-08-15,2017-07-26,,,,,,2026-09-29,to_confirm
+RIG,2013-10-29,2017-07-26,,,,,,2026-09-29,to_confirm
+AN,2003-02-24,2017-08-08,,,,,,2026-09-29,to_confirm
+WFM,2006-01-03,2017-08-28,865436,5411,Retail-Grocery Stores,WHOLE FOODS MARKET INC,https://data.sec.gov/submissions/CIK0000865436.json,2026-09-29,confirmed
+DD,1996-01-02,2017-09-01,,,,,,2026-09-29,to_confirm
+DOW,1996-01-02,2017-09-01,,,,,,2026-09-29,to_confirm
+SPLS,1998-10-07,2017-09-13,,,,,,2026-09-29,to_confirm
+LVLT,2014-11-05,2017-10-13,794323,4813,Telephone Communications (No Radiotelephone),LEVEL 3 COMMUNICATIONS INC,https://data.sec.gov/submissions/CIK0000794323.json,2026-09-29,confirmed
+BCR,1996-01-02,2017-12-29,,,,,,2026-09-29,to_confirm
+SNI,2008-07-01,2018-03-07,1430602,4841,Cable & Other Pay Television Services,"Scripps Networks Interactive, Inc.",https://data.sec.gov/submissions/CIK0001430602.json,2026-09-29,confirmed
+CHK,2006-03-03,2018-03-19,895126,1311,Crude Petroleum & Natural Gas,CHESAPEAKE ENERGY CORP,https://data.sec.gov/submissions/CIK0000895126.json,2026-09-29,confirmed
+PDCO,2005-10-11,2018-03-19,891024,5047,"Wholesale-Medical, Dental & Hospital Equipment & Supplies","PATTERSON COMPANIES, INC.",https://data.sec.gov/submissions/CIK0000891024.json,2026-09-29,confirmed
+SIG,2015-07-29,2018-03-19,,,,,,2026-09-29,to_confirm
+CSRA,2015-11-30,2018-04-04,,,,,,2026-09-29,to_confirm
+WYND,2006-08-01,2018-05-31,,,,,,2026-09-29,to_confirm
+NAVI,2014-05-01,2018-06-05,,,,,,2026-09-29,to_confirm
+MON,2002-08-14,2018-06-07,,,,,,2026-09-29,to_confirm
+TWX,1996-01-02,2018-06-15,,,,,,2026-09-29,to_confirm
+AYI,2016-05-03,2018-06-18,,,,,,2026-09-29,to_confirm
+RRC,2007-12-21,2018-06-18,,,,,,2026-09-29,to_confirm
+KDP,2008-10-07,2018-07-02,,,,,,2026-09-29,to_confirm
+GGP,2013-12-10,2018-08-28,1496048,6798,Real Estate Investment Trusts,"General Growth Properties, Inc.",https://data.sec.gov/submissions/CIK0001496048.json,2026-09-29,confirmed
+XL,2001-09-04,2018-09-12,,,,,,2026-09-29,to_confirm
+KORS,2013-11-13,2018-09-19,1530721,3100,Leather & Leather Products,Michael Kors Holdings Ltd,https://data.sec.gov/submissions/CIK0001530721.json,2026-09-29,confirmed
+ANDV,2007-09-27,2018-10-01,50104,2911,Petroleum Refining,ANDEAVOR,https://data.sec.gov/submissions/CIK0000050104.json,2026-09-29,confirmed
+EVHC,2016-12-02,2018-10-11,,,,,,2026-09-29,to_confirm
+PX,1996-01-02,2018-10-31,,,,,,2026-09-29,to_confirm
+CA,1996-01-02,2018-11-06,,,,,,2026-09-29,to_confirm
+EQT,2008-12-19,2018-11-13,,,,,,2026-09-29,to_confirm
+COL,2001-07-02,2018-11-27,1137411,3728,"Aircraft Parts & Auxiliary Equipment, NEC",ROCKWELL COLLINS INC,https://data.sec.gov/submissions/CIK0001137411.json,2026-09-29,confirmed
+AET,1996-01-02,2018-11-29,1013761,6324,Hospital & Medical Service Plans,AETNA INC,https://data.sec.gov/submissions/CIK0001013761.json,2026-09-29,confirmed
+SRCL,2008-11-19,2018-12-03,861878,4955,Hazardous Waste Management,STERICYCLE INC,https://data.sec.gov/submissions/CIK0000861878.json,2026-09-29,confirmed
+ESRX,2003-09-26,2018-12-21,1532063,5912,Retail-Drug Stores and Proprietary Stores,Express Scripts Holding Co.,https://data.sec.gov/submissions/CIK0001532063.json,2026-09-29,confirmed
+SCG,2009-01-02,2019-01-02,754737,4931,Electric & Other Services Combined,SCANA CORP,https://data.sec.gov/submissions/CIK0000754737.json,2026-09-29,confirmed
+PCG,1996-01-02,2019-01-18,,,,,,2026-09-29,to_confirm
+NFX,2010-12-20,2019-02-15,,,,,,2026-09-29,to_confirm
+GT,1996-01-02,2019-02-27,,,,,,2026-09-29,to_confirm
+BHF,2017-08-07,2019-04-02,,,,,,2026-09-29,to_confirm
+HRS,2008-09-22,2019-06-01,,,,,,2026-09-29,to_confirm
+DWDP,2017-09-01,2019-06-03,1666700,2821,"Plastic Materials, Synth Resins & Nonvulcan Elastomers",DowDuPont Inc.,https://data.sec.gov/submissions/CIK0001666700.json,2026-09-29,confirmed
+FLR,2000-12-22,2019-06-03,,,,,,2026-09-29,to_confirm
+MAT,1996-01-02,2019-06-07,,,,,,2026-09-29,to_confirm
+LLL,2004-12-01,2019-07-01,,,,,,2026-09-29,to_confirm
+RHT,2009-07-27,2019-07-15,1087423,7370,"Services-Computer Programming, Data Processing, Etc.",RED HAT INC,https://data.sec.gov/submissions/CIK0001087423.json,2026-09-29,confirmed
+TMK,1996-01-02,2019-08-08,320335,6311,Life Insurance,TORCHMARK CORP,https://data.sec.gov/submissions/CIK0000320335.json,2026-09-29,confirmed
+APC,1997-07-28,2019-08-09,,,,,,2026-09-29,to_confirm
+FL,2016-04-04,2019-08-09,850209,5661,Retail-Shoe Stores,"FOOT LOCKER, INC.",https://data.sec.gov/submissions/CIK0000850209.json,2026-09-29,confirmed
+TSS,2008-01-02,2019-09-23,721683,7389,"Services-Business Services, NEC",TOTAL SYSTEM SERVICES INC,https://data.sec.gov/submissions/CIK0000721683.json,2026-09-29,confirmed
+JEF,2007-08-27,2019-09-26,,,,,,2026-09-29,to_confirm
+NKTR,2018-03-19,2019-10-03,,,,,,2026-09-29,to_confirm
+BHGE,1996-01-02,2019-10-18,,,,,,2026-09-29,to_confirm
+HCP,2008-03-31,2019-11-05,,,,,,2026-09-29,to_confirm
+SYMC,2003-03-31,2019-11-05,,,,,,2026-09-29,to_confirm
+CELG,2006-11-06,2019-11-21,,,,,,2026-09-29,to_confirm
+CBS,1996-01-02,2019-12-05,,,,,,2026-09-29,to_confirm
+VIAB,2006-01-03,2019-12-05,1339947,4841,Cable & Other Pay Television Services,Viacom Inc.,https://data.sec.gov/submissions/CIK0001339947.json,2026-09-29,confirmed
+BBT,1997-12-04,2019-12-09,,,,,,2026-09-29,to_confirm
+STI,1996-01-02,2019-12-09,,,,,,2026-09-29,to_confirm
+JEC,2007-10-26,2019-12-10,,,,,,2026-09-29,to_confirm
+AMG,2014-07-01,2019-12-23,,,,,,2026-09-29,to_confirm
+MAC,2013-05-09,2019-12-23,,,,,,2026-09-29,to_confirm
+TRIP,2011-12-21,2019-12-23,,,,,,2026-09-29,to_confirm
+WCG,2018-09-17,2020-01-28,1279363,6324,Hospital & Medical Service Plans,"WELLCARE HEALTH PLANS, INC.",https://data.sec.gov/submissions/CIK0001279363.json,2026-09-29,confirmed
+XEC,2014-06-20,2020-03-03,1168054,1311,Crude Petroleum & Natural Gas,CIMAREX ENERGY CO,https://data.sec.gov/submissions/CIK0001168054.json,2026-09-29,confirmed
+UTX,1996-01-02,2020-04-03,,,,,,2026-09-29,to_confirm
+ARNC,1996-01-02,2020-04-06,,,,,,2026-09-29,to_confirm
+M,1996-01-02,2020-04-06,,,,,,2026-09-29,to_confirm
+RTN,1996-01-02,2020-04-06,,,,,,2026-09-29,to_confirm
+AGN,1996-01-02,2020-05-12,,,,,,2026-09-29,to_confirm
+CPRI,2016-01-04,2020-05-12,,,,,,2026-09-29,to_confirm
+HP,2010-03-01,2020-05-22,,,,,,2026-09-29,to_confirm
+ADS,2013-12-23,2020-06-22,1101215,6141,Personal Credit Institutions,ALLIANCE DATA SYSTEMS CORP,https://data.sec.gov/submissions/CIK0001101215.json,2026-09-29,confirmed
+HOG,2000-01-31,2020-06-22,,,,,,2026-09-29,to_confirm
+JWN,1996-01-02,2020-06-22,72333,5651,Retail-Family Clothing Stores,NORDSTROM INC,https://data.sec.gov/submissions/CIK0000072333.json,2026-09-29,confirmed
+CTL,1999-03-25,2020-09-18,,,,,,2026-09-29,to_confirm
+COTY,2016-10-03,2020-09-21,,,,,,2026-09-29,to_confirm
+HRB,1996-01-02,2020-09-21,,,,,,2026-09-29,to_confirm
+KSS,1998-08-14,2020-09-21,,,,,,2026-09-29,to_confirm
+ETFC,2004-04-01,2020-10-07,,,,,,2026-09-29,to_confirm
+NBL,2007-10-08,2020-10-12,72207,1311,Crude Petroleum & Natural Gas,NOBLE ENERGY INC,https://data.sec.gov/submissions/CIK0000072207.json,2026-09-29,confirmed
+MYL,2004-04-23,2020-11-17,,,,,,2026-09-29,to_confirm
+AIV,2003-03-14,2020-12-21,,,,,,2026-09-29,to_confirm
+TIF,2000-06-21,2021-01-07,98246,5944,Retail-Jewelry Stores,TIFFANY & CO,https://data.sec.gov/submissions/CIK0000098246.json,2026-09-29,confirmed
+CXO,2016-02-22,2021-01-21,1358071,1311,Crude Petroleum & Natural Gas,CONCHO RESOURCES INC,https://data.sec.gov/submissions/CIK0001358071.json,2026-09-29,confirmed
+FTI,2009-06-05,2021-02-12,,,,,,2026-09-29,to_confirm
+FLS,2008-10-02,2021-03-22,,,,,,2026-09-29,to_confirm
+SLG,2015-03-23,2021-03-22,,,,,,2026-09-29,to_confirm
+VNT,2020-10-12,2021-03-22,,,,,,2026-09-29,to_confirm
+XRX,1996-01-02,2021-03-22,,,,,,2026-09-29,to_confirm
+VAR,2007-02-12,2021-04-20,203527,3845,Electromedical & Electrotherapeutic Apparatus,VARIAN MEDICAL SYSTEMS INC,https://data.sec.gov/submissions/CIK0000203527.json,2026-09-29,confirmed
+FLIR,2009-01-02,2021-05-14,354908,3812,"Search, Detection, Navigation, Guidance, Aeronautical Sys",FLIR SYSTEMS INC,https://data.sec.gov/submissions/CIK0000354908.json,2026-09-29,confirmed
+HFC,2018-06-18,2021-06-04,48039,2911,Petroleum Refining,HollyFrontier Corp,https://data.sec.gov/submissions/CIK0000048039.json,2026-09-29,confirmed
+ALXN,2012-05-25,2021-07-21,899866,2834,Pharmaceutical Preparations,"ALEXION PHARMACEUTICALS, INC.",https://data.sec.gov/submissions/CIK0000899866.json,2026-09-29,confirmed
+LB,1996-01-02,2021-08-03,,,,,,2026-09-29,to_confirm
+MXIM,2018-12-03,2021-08-30,743316,3674,Semiconductors & Related Devices,MAXIM INTEGRATED PRODUCTS INC,https://data.sec.gov/submissions/CIK0000743316.json,2026-09-29,confirmed
+NOV,2005-03-14,2021-09-20,,,,,,2026-09-29,to_confirm
+PRGO,2011-12-19,2021-09-20,,,,,,2026-09-29,to_confirm
+UNM,1996-01-02,2021-09-20,,,,,,2026-09-29,to_confirm
+COG,2008-06-23,2021-10-04,858470,1311,Crude Petroleum & Natural Gas,CABOT OIL & GAS CORP,https://data.sec.gov/submissions/CIK0000858470.json,2026-09-29,confirmed
+KSU,2013-05-24,2021-12-14,54480,4011,"Railroads, Line-Haul Operating",KANSAS CITY SOUTHERN,https://data.sec.gov/submissions/CIK0000054480.json,2026-09-29,confirmed
+HBI,2015-03-23,2021-12-20,1359841,5600,Retail-Apparel & Accessory Stores,Hanesbrands Inc.,https://data.sec.gov/submissions/CIK0001359841.json,2026-09-29,confirmed
+LEG,1999-10-18,2021-12-20,,,,,,2026-09-29,to_confirm
+WU,2006-10-02,2021-12-20,,,,,,2026-09-29,to_confirm
+WLTW,2016-01-05,2022-01-10,,,,,,2026-09-29,to_confirm
+GPS,1996-01-02,2022-02-02,39911,5651,Retail-Family Clothing Stores,GAP INC,https://data.sec.gov/submissions/CIK0000039911.json,2026-09-29,confirmed
+XLNX,1999-11-08,2022-02-15,743988,3674,Semiconductors & Related Devices,XILINX INC,https://data.sec.gov/submissions/CIK0000743988.json,2026-09-29,confirmed
+VIAC,2019-12-05,2022-02-17,,,,,,2026-09-29,to_confirm
+INFO,2017-06-02,2022-03-02,1598014,7370,"Services-Computer Programming, Data Processing, Etc.",IHS Markit Ltd.,https://data.sec.gov/submissions/CIK0001598014.json,2026-09-29,confirmed
+PBCT,2008-11-13,2022-04-04,1378946,6035,"Savings Institution, Federally Chartered","People's United Financial, Inc.",https://data.sec.gov/submissions/CIK0001378946.json,2026-09-29,confirmed
+DISCA,2010-03-01,2022-04-11,1437107,4841,Cable & Other Pay Television Services,"Discovery, Inc.",https://data.sec.gov/submissions/CIK0001437107.json,2026-09-29,confirmed
+DISCK,2014-08-07,2022-04-11,1437107,4841,Cable & Other Pay Television Services,"Discovery, Inc.",https://data.sec.gov/submissions/CIK0001437107.json,2026-09-29,confirmed
+BLL,1996-01-02,2022-05-10,9389,3411,Metal Cans,BALL Corp,https://data.sec.gov/submissions/CIK0000009389.json,2026-09-29,confirmed
+CERN,2010-04-30,2022-06-08,804753,7373,Services-Computer Integrated Systems Design,CERNER Corp,https://data.sec.gov/submissions/CIK0000804753.json,2026-09-29,confirmed
+FB,2013-12-23,2022-06-09,1326801,7370,"Services-Computer Programming, Data Processing, Etc.",Facebook Inc,https://data.sec.gov/submissions/CIK0001326801.json,2026-09-29,confirmed
+IPGP,2018-03-07,2022-06-21,,,,,,2026-09-29,to_confirm
+UA,2016-04-08,2022-06-21,,,,,,2026-09-29,to_confirm
+UAA,2014-05-01,2022-06-21,,,,,,2026-09-29,to_confirm
+ANTM,2002-07-25,2022-06-28,1156039,6324,Hospital & Medical Service Plans,"Anthem, Inc.",https://data.sec.gov/submissions/CIK0001156039.json,2026-09-29,confirmed
+PENN,2021-03-22,2022-09-19,,,,,,2026-09-29,to_confirm
+PVH,2013-02-14,2022-09-19,,,,,,2026-09-29,to_confirm
+CTXS,1999-12-01,2022-10-03,877890,7372,Services-Prepackaged Software,CITRIX SYSTEMS INC,https://data.sec.gov/submissions/CIK0000877890.json,2026-09-29,confirmed
+DRE,2017-07-26,2022-10-03,783280,6798,Real Estate Investment Trusts,DUKE REALTY CORP,https://data.sec.gov/submissions/CIK0000783280.json,2026-09-29,confirmed
+NLSN,2013-07-09,2022-10-12,1492633,7389,"Services-Business Services, NEC",Nielsen Holdings plc,https://data.sec.gov/submissions/CIK0001492633.json,2026-09-29,confirmed
+TWTR,2018-06-07,2022-11-01,1418091,7370,"Services-Computer Programming, Data Processing, Etc.","TWITTER, INC.",https://data.sec.gov/submissions/CIK0001418091.json,2026-09-29,confirmed
+NLOK,2019-11-05,2022-11-08,849399,7372,Services-Prepackaged Software,NortonLifeLock Inc.,https://data.sec.gov/submissions/CIK0000849399.json,2026-09-29,confirmed
+FBHS,2016-06-24,2022-12-19,1519751,2430,"Millwood, Veneer, Plywood, & Structural Wood Members","Fortune Brands Home & Security, Inc.",https://data.sec.gov/submissions/CIK0001519751.json,2026-09-29,confirmed
+ABMD,2018-05-31,2022-12-22,815094,3841,Surgical & Medical Instruments & Apparatus,ABIOMED INC,https://data.sec.gov/submissions/CIK0000815094.json,2026-09-29,confirmed
+VNO,2005-08-12,2023-01-04,,,,,,2026-09-29,to_confirm
+SBNY,2021-12-20,2023-03-15,,602,Commercial Banks,Signature Bank,https://banks.data.fdic.gov/bankfind-suite/bankfind/details/57053,2026-09-29,confirmed
+SIVB,2018-03-19,2023-03-15,719739,6022,State Commercial Banks,SVB FINANCIAL GROUP,https://data.sec.gov/submissions/CIK0000719739.json,2026-09-29,confirmed
+LUMN,2020-09-18,2023-03-20,,,,,,2026-09-29,to_confirm
+FRC,2019-01-02,2023-05-04,,602,Commercial Banks,First Republic Bank,https://banks.data.fdic.gov/bankfind-suite/bankfind/details/59017,2026-09-29,confirmed
+PKI,1996-01-02,2023-05-16,31791,3826,Laboratory Analytical Instruments,PERKINELMER INC,https://data.sec.gov/submissions/CIK0000031791.json,2026-09-29,confirmed
+FISV,2001-04-02,2023-06-07,798354,7389,"Services-Business Services, NEC",FISERV INC,https://data.sec.gov/submissions/CIK0000798354.json,2026-09-29,confirmed
+DISH,2017-03-13,2023-06-20,1001082,4841,Cable & Other Pay Television Services,DISH Network CORP,https://data.sec.gov/submissions/CIK0001001082.json,2026-09-29,confirmed
+RE,2017-06-19,2023-07-10,,,,,,2026-09-29,to_confirm
+AAP,2015-07-09,2023-08-25,,,,,,2026-09-29,to_confirm
+ABC,2001-08-30,2023-08-30,,,,,,2026-09-29,to_confirm
+LNC,1996-01-02,2023-09-18,,,,,,2026-09-29,to_confirm
+NWL,1996-01-02,2023-09-18,,,,,,2026-09-29,to_confirm
+DXC,2017-04-04,2023-10-02,,,,,,2026-09-29,to_confirm
+ATVI,2015-08-31,2023-10-18,718877,7372,Services-Prepackaged Software,"Activision Blizzard, Inc.",https://data.sec.gov/submissions/CIK0000718877.json,2026-09-29,confirmed
+OGN,2021-06-04,2023-10-18,,,,,,2026-09-29,to_confirm
+ALK,2016-05-13,2023-12-18,,,,,,2026-09-29,to_confirm
+SEDG,2021-12-20,2023-12-18,,,,,,2026-09-29,to_confirm
+SEE,1998-04-01,2023-12-18,,,,,,2026-09-29,to_confirm
+CDAY,2021-09-20,2024-02-01,,,,,,2026-09-29,to_confirm
+PEAK,2019-11-05,2024-03-04,,,,,,2026-09-29,to_confirm
+WHR,1996-01-02,2024-03-18,,,,,,2026-09-29,to_confirm
+ZION,2001-06-25,2024-03-18,,,,,,2026-09-29,to_confirm
+FLT,2018-06-20,2024-03-25,1175454,7389,"Services-Business Services, NEC",FLEETCOR TECHNOLOGIES INC,https://data.sec.gov/submissions/CIK0001175454.json,2026-09-29,confirmed
+VFC,1996-01-02,2024-04-01,,,,,,2026-09-29,to_confirm
+XRAY,2008-11-14,2024-04-02,,,,,,2026-09-29,to_confirm
+PXD,2008-09-24,2024-05-08,1038357,1311,Crude Petroleum & Natural Gas,PIONEER NATURAL RESOURCES CO,https://data.sec.gov/submissions/CIK0001038357.json,2026-09-29,confirmed
+CMA,1996-01-02,2024-06-24,,,,,,2026-09-29,to_confirm
+ILMN,2015-11-19,2024-06-24,,,,,,2026-09-29,to_confirm
+RHI,2000-12-05,2024-06-24,,,,,,2026-09-29,to_confirm
+WRK,2015-07-02,2024-07-08,,,,,,2026-09-29,to_confirm
+AAL,2015-03-23,2024-09-23,,,,,,2026-09-29,to_confirm
+BIO,2020-06-22,2024-09-23,,,,,,2026-09-29,to_confirm
+ETSY,2020-09-21,2024-09-23,,,,,,2026-09-29,to_confirm
+BBWI,2021-08-03,2024-10-01,,,,,,2026-09-29,to_confirm
+MRO,1996-01-02,2024-11-26,101778,1311,Crude Petroleum & Natural Gas,MARATHON OIL CORP,https://data.sec.gov/submissions/CIK0000101778.json,2026-09-29,confirmed
+AMTM,2024-09-30,2024-12-23,,,,,,2026-09-29,to_confirm
+CTLT,2020-09-21,2024-12-23,1596783,2834,Pharmaceutical Preparations,"Catalent, Inc.",https://data.sec.gov/submissions/CIK0001596783.json,2026-09-29,confirmed
+QRVO,2015-06-12,2024-12-23,,,,,,2026-09-29,to_confirm
+BWA,2011-12-19,2025-03-24,,,,,,2026-09-29,to_confirm
+CE,2018-12-24,2025-03-24,,,,,,2026-09-29,to_confirm
+FMC,2009-08-19,2025-03-24,,,,,,2026-09-29,to_confirm
+TFX,2019-01-18,2025-03-24,,,,,,2026-09-29,to_confirm
+DFS,2007-07-02,2025-05-19,1393612,6141,Personal Credit Institutions,Discover Financial Services,https://data.sec.gov/submissions/CIK0001393612.json,2026-09-29,confirmed
+JNPR,2006-06-02,2025-07-09,1043604,3576,Computer Communications Equipment,JUNIPER NETWORKS INC,https://data.sec.gov/submissions/CIK0001043604.json,2026-09-29,confirmed
+ANSS,2017-06-19,2025-07-18,1013462,7372,Services-Prepackaged Software,ANSYS INC,https://data.sec.gov/submissions/CIK0001013462.json,2026-09-29,confirmed
+HES,1996-01-02,2025-07-23,4447,2911,Petroleum Refining,HESS CORP,https://data.sec.gov/submissions/CIK0000004447.json,2026-09-29,confirmed
+PARA,2022-02-17,2025-08-08,813828,4833,Television Broadcasting Stations,Paramount Global,https://data.sec.gov/submissions/CIK0000813828.json,2026-09-29,confirmed
+WBA,1996-01-02,2025-08-28,1618921,5912,Retail-Drug Stores and Proprietary Stores,"Walgreens Boots Alliance, Inc.",https://data.sec.gov/submissions/CIK0001618921.json,2026-09-29,confirmed
+CZR,2021-03-22,2025-09-22,,,,,,2026-09-29,to_confirm
+ENPH,2021-01-07,2025-09-22,,,,,,2026-09-29,to_confirm
+MKTX,2019-07-01,2025-09-22,,,,,,2026-09-29,to_confirm
+KMX,2010-06-28,2025-10-31,,,,,,2026-09-29,to_confirm
+EMN,1996-01-02,2025-11-04,,,,,,2026-09-29,to_confirm
+FI,2023-06-07,2025-11-11,798354,7389,"Services-Business Services, NEC",FISERV INC,https://data.sec.gov/submissions/CIK0000798354.json,2026-09-29,confirmed
+IPG,1996-01-02,2025-11-28,51644,7311,Services-Advertising Agencies,"INTERPUBLIC GROUP OF COMPANIES, INC.",https://data.sec.gov/submissions/CIK0000051644.json,2026-09-29,confirmed
+K,1996-01-02,2025-12-11,55067,2040,Grain Mill Products,KELLANOVA,https://data.sec.gov/submissions/CIK0000055067.json,2026-09-29,confirmed
+LKQ,2016-05-23,2025-12-22,,,,,,2026-09-29,to_confirm
+MHK,2013-12-23,2025-12-22,,,,,,2026-09-29,to_confirm
+SOLS,2025-10-30,2025-12-22,,,,,,2026-09-29,to_confirm
+MMC,1996-01-02,2026-01-14,62709,6411,"Insurance Agents, Brokers & Service","MARSH & MCLENNAN COMPANIES, INC.",https://data.sec.gov/submissions/CIK0000062709.json,2026-09-29,confirmed
+DAY,2024-02-01,2026-02-09,1725057,7372,Services-Prepackaged Software,"Dayforce, Inc.",https://data.sec.gov/submissions/CIK0001725057.json,2026-09-29,confirmed
+LW,2018-12-03,2026-03-23,,,,,,2026-09-29,to_confirm
+MOH,2022-03-02,2026-03-23,,,,,,2026-09-29,to_confirm
+MTCH,2021-09-20,2026-03-23,,,,,,2026-09-29,to_confirm
+PAYC,2020-01-28,2026-03-23,,,,,,2026-09-29,to_confirm
+HOLX,2016-03-30,2026-04-09,859737,3844,X-Ray Apparatus & Tubes & Related Irradiation Apparatus,HOLOGIC INC,https://data.sec.gov/submissions/CIK0000859737.json,2026-09-29,confirmed
+CTRA,2021-10-04,2026-05-07,858470,1311,Crude Petroleum & Natural Gas,Coterra Energy Inc.,https://data.sec.gov/submissions/CIK0000858470.json,2026-09-29,confirmed
+BK,1996-01-02,2026-05-21,1390777,6022,State Commercial Banks,Bank of New York Mellon Corp,https://data.sec.gov/submissions/CIK0001390777.json,2026-09-29,confirmed
+EPAM,2021-12-14,2026-06-02,,,,,,2026-09-29,to_confirm
+CPB,1996-01-02,2026-06-22,,,,,,2026-09-29,to_confirm
+POOL,2020-10-07,2026-06-22,,,,,,2026-09-29,to_confirm
+SATS,2026-03-23,2026-06-24,,,,,,2026-09-29,to_confirm
+CAG,1996-01-02,2026-06-30,,,,,,2026-09-29,to_confirm
+EA,2002-07-22,2026-08-05,712515,7372,Services-Prepackaged Software,ELECTRONIC ARTS INC.,https://data.sec.gov/submissions/CIK0000712515.json,2026-09-29,confirmed
+AVB,2007-01-10,2026-08-18,915912,6798,Real Estate Investment Trusts,AVALONBAY COMMUNITIES INC,https://data.sec.gov/submissions/CIK0000915912.json,2026-09-29,confirmed
+EQR,2001-12-03,2026-08-18,906107,6798,Real Estate Investment Trusts,EQUITY RESIDENTIAL,https://data.sec.gov/submissions/CIK0000906107.json,2026-09-29,confirmed
+A,2000-06-05,,1090872,3826,Laboratory Analytical Instruments,"AGILENT TECHNOLOGIES, INC.",https://data.sec.gov/submissions/CIK0001090872.json,2026-09-29,confirmed
+AAPL,1996-01-02,,320193,3571,Electronic Computers,Apple Inc.,https://data.sec.gov/submissions/CIK0000320193.json,2026-09-29,confirmed
+ABBV,2013-01-02,,1551152,2834,Pharmaceutical Preparations,AbbVie Inc.,https://data.sec.gov/submissions/CIK0001551152.json,2026-09-29,confirmed
+ABNB,2023-09-18,,1559720,7340,Services-To Dwellings & Other Buildings,"Airbnb, Inc.",https://data.sec.gov/submissions/CIK0001559720.json,2026-09-29,confirmed
+ABT,1996-01-02,,1800,2834,Pharmaceutical Preparations,ABBOTT LABORATORIES,https://data.sec.gov/submissions/CIK0000001800.json,2026-09-29,confirmed
+ACGL,2022-11-01,,947484,6331,"Fire, Marine & Casualty Insurance",ARCH CAPITAL GROUP LTD.,https://data.sec.gov/submissions/CIK0000947484.json,2026-09-29,confirmed
+ACN,2011-07-06,,1467373,7389,"Services-Business Services, NEC",Accenture plc,https://data.sec.gov/submissions/CIK0001467373.json,2026-09-29,confirmed
+ADBE,1997-05-06,,796343,7372,Services-Prepackaged Software,ADOBE INC.,https://data.sec.gov/submissions/CIK0000796343.json,2026-09-29,confirmed
+ADI,1999-10-12,,6281,3674,Semiconductors & Related Devices,ANALOG DEVICES INC,https://data.sec.gov/submissions/CIK0000006281.json,2026-09-29,confirmed
+ADM,1996-01-02,,7084,2070,Fats & Oils,Archer-Daniels-Midland Co,https://data.sec.gov/submissions/CIK0000007084.json,2026-09-29,confirmed
+ADP,1996-01-02,,8670,7374,Services-Computer Processing & Data Preparation,AUTOMATIC DATA PROCESSING INC,https://data.sec.gov/submissions/CIK0000008670.json,2026-09-29,confirmed
+ADSK,1996-01-02,,769397,7372,Services-Prepackaged Software,"Autodesk, Inc.",https://data.sec.gov/submissions/CIK0000769397.json,2026-09-29,confirmed
+AEE,1996-01-02,,1002910,4931,Electric & Other Services Combined,AMEREN CORP,https://data.sec.gov/submissions/CIK0001002910.json,2026-09-29,confirmed
+AEP,1996-01-02,,4904,4911,Electric Services,AMERICAN ELECTRIC POWER CO INC,https://data.sec.gov/submissions/CIK0000004904.json,2026-09-29,confirmed
+AES,1998-10-02,,874761,4991,Cogeneration Services & Small Power Producers,AES CORP,https://data.sec.gov/submissions/CIK0000874761.json,2026-09-29,confirmed
+AFL,1999-05-28,,4977,6321,Accident & Health Insurance,AFLAC INC,https://data.sec.gov/submissions/CIK0000004977.json,2026-09-29,confirmed
+AIG,1996-01-02,,5272,6331,"Fire, Marine & Casualty Insurance","AMERICAN INTERNATIONAL GROUP, INC.",https://data.sec.gov/submissions/CIK0000005272.json,2026-09-29,confirmed
+AIZ,2007-04-10,,1267238,6399,"Insurance Carriers, NEC","ASSURANT, INC.",https://data.sec.gov/submissions/CIK0001267238.json,2026-09-29,confirmed
+AJG,2016-05-31,,354190,6411,"Insurance Agents, Brokers & Service",Arthur J. Gallagher & Co.,https://data.sec.gov/submissions/CIK0000354190.json,2026-09-29,confirmed
+AKAM,2007-07-12,,1086222,7389,"Services-Business Services, NEC",AKAMAI TECHNOLOGIES INC,https://data.sec.gov/submissions/CIK0001086222.json,2026-09-29,confirmed
+ALB,2016-07-01,,915913,2821,"Plastic Materials, Synth Resins & Nonvulcan Elastomers",ALBEMARLE CORP,https://data.sec.gov/submissions/CIK0000915913.json,2026-09-29,confirmed
+ALGN,2017-06-19,,1097149,3842,"Orthopedic, Prosthetic & Surgical Appliances & Supplies",ALIGN TECHNOLOGY INC,https://data.sec.gov/submissions/CIK0001097149.json,2026-09-29,confirmed
+ALL,1996-01-02,,899051,6331,"Fire, Marine & Casualty Insurance",ALLSTATE CORP,https://data.sec.gov/submissions/CIK0000899051.json,2026-09-29,confirmed
+ALLE,2013-12-02,,1579241,7381,"Services-Detective, Guard & Armored Car Services",Allegion plc,https://data.sec.gov/submissions/CIK0001579241.json,2026-09-29,confirmed
+AMAT,1996-01-02,,6951,3674,Semiconductors & Related Devices,APPLIED MATERIALS INC /DE,https://data.sec.gov/submissions/CIK0000006951.json,2026-09-29,confirmed
+AMCR,2019-06-07,,1748790,3990,Miscellaneous Manufacturing Industries,Amcor plc,https://data.sec.gov/submissions/CIK0001748790.json,2026-09-29,confirmed
+AMD,2017-03-20,,2488,3674,Semiconductors & Related Devices,ADVANCED MICRO DEVICES INC,https://data.sec.gov/submissions/CIK0000002488.json,2026-09-29,confirmed
+AME,2013-09-23,,1037868,3823,"Industrial Instruments For Measurement, Display, and Control",AMETEK INC/,https://data.sec.gov/submissions/CIK0001037868.json,2026-09-29,confirmed
+AMGN,1996-01-02,,318154,2836,"Biological Products, (No Diagnostic Substances)",AMGEN INC,https://data.sec.gov/submissions/CIK0000318154.json,2026-09-29,confirmed
+AMP,2005-10-03,,820027,6282,Investment Advice,AMERIPRISE FINANCIAL INC,https://data.sec.gov/submissions/CIK0000820027.json,2026-09-29,confirmed
+AMT,2007-11-19,,1053507,6798,Real Estate Investment Trusts,AMERICAN TOWER CORP /MA/,https://data.sec.gov/submissions/CIK0001053507.json,2026-09-29,confirmed
+AMZN,2005-11-21,,1018724,5961,Retail-Catalog & Mail-Order Houses,AMAZON COM INC,https://data.sec.gov/submissions/CIK0001018724.json,2026-09-29,confirmed
+ANET,2018-08-28,,1596532,3576,Computer Communications Equipment,"Arista Networks, Inc.",https://data.sec.gov/submissions/CIK0001596532.json,2026-09-29,confirmed
+AON,1996-04-23,,315293,6411,"Insurance Agents, Brokers & Service",Aon plc,https://data.sec.gov/submissions/CIK0000315293.json,2026-09-29,confirmed
+AOS,2017-07-26,,91142,3630,Household Appliances,SMITH A O CORP,https://data.sec.gov/submissions/CIK0000091142.json,2026-09-29,confirmed
+APA,1997-07-28,,1841666,1311,Crude Petroleum & Natural Gas,APA Corp,https://data.sec.gov/submissions/CIK0001841666.json,2026-09-29,confirmed
+APD,1996-01-02,,2969,2810,Industrial Inorganic Chemicals,"Air Products & Chemicals, Inc.",https://data.sec.gov/submissions/CIK0000002969.json,2026-09-29,confirmed
+APH,2008-09-30,,820313,3678,Electronic Connectors,AMPHENOL CORP /DE/,https://data.sec.gov/submissions/CIK0000820313.json,2026-09-29,confirmed
+APO,2024-12-23,,1858681,6282,Investment Advice,"Apollo Global Management, Inc.",https://data.sec.gov/submissions/CIK0001858681.json,2026-09-29,confirmed
+APP,2025-09-22,,1751008,7370,"Services-Computer Programming, Data Processing, Etc.",AppLovin Corp,https://data.sec.gov/submissions/CIK0001751008.json,2026-09-29,confirmed
+APTV,2012-12-24,,1521332,3714,Motor Vehicle Parts & Accessories,Aptiv PLC,https://data.sec.gov/submissions/CIK0001521332.json,2026-09-29,confirmed
+ARE,2017-03-20,,1035443,6798,Real Estate Investment Trusts,"ALEXANDRIA REAL ESTATE EQUITIES, INC.",https://data.sec.gov/submissions/CIK0001035443.json,2026-09-29,confirmed
+ARES,2025-12-11,,1176948,6282,Investment Advice,Ares Management Corp,https://data.sec.gov/submissions/CIK0001176948.json,2026-09-29,confirmed
+ATO,2019-02-15,,731802,4924,Natural Gas Distribution,ATMOS ENERGY CORP,https://data.sec.gov/submissions/CIK0000731802.json,2026-09-29,confirmed
+AVGO,2014-05-08,,,,,,,2026-09-29,to_confirm
+AVY,1996-01-02,,8818,2670,Converted Paper & Paperboard Prods (No Contaners/Boxes),Avery Dennison Corp,https://data.sec.gov/submissions/CIK0000008818.json,2026-09-29,confirmed
+AWK,2016-03-04,,1410636,4941,Water Supply,"American Water Works Company, Inc.",https://data.sec.gov/submissions/CIK0001410636.json,2026-09-29,confirmed
+AXON,2023-05-04,,1069183,3480,"Ordnance & Accessories, (No Vehicles/Guided Missiles)","AXON ENTERPRISE, INC.",https://data.sec.gov/submissions/CIK0001069183.json,2026-09-29,confirmed
+AXP,1996-01-02,,4962,6199,Finance Services,AMERICAN EXPRESS CO,https://data.sec.gov/submissions/CIK0000004962.json,2026-09-29,confirmed
+AZO,1997-01-02,,866787,5531,Retail-Auto & Home Supply Stores,AUTOZONE INC,https://data.sec.gov/submissions/CIK0000866787.json,2026-09-29,confirmed
+BA,1996-01-02,,12927,3721,Aircraft,BOEING CO,https://data.sec.gov/submissions/CIK0000012927.json,2026-09-29,confirmed
+BAC,1996-01-02,,70858,6021,National Commercial Banks,BANK OF AMERICA CORP /DE/,https://data.sec.gov/submissions/CIK0000070858.json,2026-09-29,confirmed
+BALL,2022-05-10,,9389,3411,Metal Cans,BALL Corp,https://data.sec.gov/submissions/CIK0000009389.json,2026-09-29,confirmed
+BAX,1996-01-02,,10456,3841,Surgical & Medical Instruments & Apparatus,BAXTER INTERNATIONAL INC,https://data.sec.gov/submissions/CIK0000010456.json,2026-09-29,confirmed
+BBY,1999-06-30,,764478,5731,"Retail-Radio, Tv & Consumer Electronics Stores",BEST BUY CO INC,https://data.sec.gov/submissions/CIK0000764478.json,2026-09-29,confirmed
+BDX,1996-01-02,,10795,3841,Surgical & Medical Instruments & Apparatus,BECTON DICKINSON & CO,https://data.sec.gov/submissions/CIK0000010795.json,2026-09-29,confirmed
+BEN,1998-04-29,,,,,,,2026-09-29,to_confirm
+BF.B,1996-01-02,,14693,2080,Beverages,BROWN FORMAN CORP,https://data.sec.gov/submissions/CIK0000014693.json,2026-09-29,confirmed
+BG,2023-03-15,,1996862,2070,Fats & Oils,Bunge Global SA,https://data.sec.gov/submissions/CIK0001996862.json,2026-09-29,confirmed
+BIIB,2003-11-13,,875045,2836,"Biological Products, (No Diagnostic Substances)",BIOGEN INC.,https://data.sec.gov/submissions/CIK0000875045.json,2026-09-29,confirmed
+BKNG,2009-11-06,,1075531,4700,Transportation Services,Booking Holdings Inc.,https://data.sec.gov/submissions/CIK0001075531.json,2026-09-29,confirmed
+BKR,2019-10-18,,1701605,3533,Oil & Gas Field Machinery & Equipment,Baker Hughes Co,https://data.sec.gov/submissions/CIK0001701605.json,2026-09-29,confirmed
+BLDR,2023-12-18,,1316835,5211,Retail-Lumber & Other Building Materials Dealers,"Builders FirstSource, Inc.",https://data.sec.gov/submissions/CIK0001316835.json,2026-09-29,confirmed
+BLK,2011-04-04,,,,,,,2026-09-29,to_confirm
+BMY,1996-01-02,,14272,2834,Pharmaceutical Preparations,BRISTOL MYERS SQUIBB CO,https://data.sec.gov/submissions/CIK0000014272.json,2026-09-29,confirmed
+BNY,2026-05-21,,,,,,,2026-09-29,to_confirm
+BR,2018-06-18,,1383312,7389,"Services-Business Services, NEC","BROADRIDGE FINANCIAL SOLUTIONS, INC.",https://data.sec.gov/submissions/CIK0001383312.json,2026-09-29,confirmed
+BRK.B,2010-02-16,,1067983,6331,"Fire, Marine & Casualty Insurance",BERKSHIRE HATHAWAY INC,https://data.sec.gov/submissions/CIK0001067983.json,2026-09-29,confirmed
+BRO,2021-09-20,,79282,6411,"Insurance Agents, Brokers & Service","BROWN & BROWN, INC.",https://data.sec.gov/submissions/CIK0000079282.json,2026-09-29,confirmed
+BSX,1996-01-02,,885725,3841,Surgical & Medical Instruments & Apparatus,BOSTON SCIENTIFIC CORP,https://data.sec.gov/submissions/CIK0000885725.json,2026-09-29,confirmed
+BX,2023-09-18,,1393818,6282,Investment Advice,Blackstone Inc.,https://data.sec.gov/submissions/CIK0001393818.json,2026-09-29,confirmed
+BXP,2006-04-03,,1037540,6798,Real Estate Investment Trusts,"BXP, Inc.",https://data.sec.gov/submissions/CIK0001037540.json,2026-09-29,confirmed
+C,1996-01-02,,831001,6021,National Commercial Banks,CITIGROUP INC,https://data.sec.gov/submissions/CIK0000831001.json,2026-09-29,confirmed
+CAH,1997-05-27,,721371,5122,"Wholesale-Drugs, Proprietaries & Druggists' Sundries",CARDINAL HEALTH INC,https://data.sec.gov/submissions/CIK0000721371.json,2026-09-29,confirmed
+CARR,2020-04-03,,1783180,3585,Air-Cond & Warm Air Heatg Equip & Comm & Indl Refrig Equip,CARRIER GLOBAL Corp,https://data.sec.gov/submissions/CIK0001783180.json,2026-09-29,confirmed
+CASY,2026-04-09,,726958,5500,Retail-Auto Dealers & Gasoline Stations,CASEYS GENERAL STORES INC,https://data.sec.gov/submissions/CIK0000726958.json,2026-09-29,confirmed
+CAT,1996-01-02,,18230,3531,Construction Machinery & Equip,CATERPILLAR INC,https://data.sec.gov/submissions/CIK0000018230.json,2026-09-29,confirmed
+CB,1996-01-02,,896159,6331,"Fire, Marine & Casualty Insurance",Chubb Ltd,https://data.sec.gov/submissions/CIK0000896159.json,2026-09-29,confirmed
+CBOE,2017-03-01,,1374310,6200,"Security & Commodity Brokers, Dealers, Exchanges & Services","Cboe Global Markets, Inc.",https://data.sec.gov/submissions/CIK0001374310.json,2026-09-29,confirmed
+CBRE,2006-11-10,,1138118,6500,Real Estate,"CBRE GROUP, INC.",https://data.sec.gov/submissions/CIK0001138118.json,2026-09-29,confirmed
+CCI,2012-03-13,,1051470,6798,Real Estate Investment Trusts,CROWN CASTLE INC.,https://data.sec.gov/submissions/CIK0001051470.json,2026-09-29,confirmed
+CCL,1998-12-22,,815097,4400,Water Transportation,CARNIVAL CORP,https://data.sec.gov/submissions/CIK0000815097.json,2026-09-29,confirmed
+CDNS,2017-09-18,,813672,7372,Services-Prepackaged Software,CADENCE DESIGN SYSTEMS INC,https://data.sec.gov/submissions/CIK0000813672.json,2026-09-29,confirmed
+CDW,2019-09-23,,1402057,5961,Retail-Catalog & Mail-Order Houses,CDW Corp,https://data.sec.gov/submissions/CIK0001402057.json,2026-09-29,confirmed
+CEG,2022-02-02,,1868275,4911,Electric Services,Constellation Energy Corp,https://data.sec.gov/submissions/CIK0001868275.json,2026-09-29,confirmed
+CF,2008-08-27,,1324404,2870,Agricultural Chemicals,"CF Industries Holdings, Inc.",https://data.sec.gov/submissions/CIK0001324404.json,2026-09-29,confirmed
+CFG,2016-02-01,,759944,6022,State Commercial Banks,CITIZENS FINANCIAL GROUP INC/RI,https://data.sec.gov/submissions/CIK0000759944.json,2026-09-29,confirmed
+CHD,2015-12-29,,313927,2840,"Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",CHURCH & DWIGHT CO INC /DE/,https://data.sec.gov/submissions/CIK0000313927.json,2026-09-29,confirmed
+CHRW,2007-03-02,,1043277,4731,Arrangement of  Transportation of  Freight & Cargo,"C. H. ROBINSON WORLDWIDE, INC.",https://data.sec.gov/submissions/CIK0001043277.json,2026-09-29,confirmed
+CHTR,2016-09-08,,1091667,4841,Cable & Other Pay Television Services,"CHARTER COMMUNICATIONS, INC. /MO/",https://data.sec.gov/submissions/CIK0001091667.json,2026-09-29,confirmed
+CI,1996-01-02,,1739940,6324,Hospital & Medical Service Plans,Cigna Group,https://data.sec.gov/submissions/CIK0001739940.json,2026-09-29,confirmed
+CIEN,2026-02-09,,,,,,,2026-09-29,to_confirm
+CINF,1997-12-18,,20286,6331,"Fire, Marine & Casualty Insurance",CINCINNATI FINANCIAL CORP,https://data.sec.gov/submissions/CIK0000020286.json,2026-09-29,confirmed
+CL,1996-01-02,,21665,2844,"Perfumes, Cosmetics & Other Toilet Preparations",COLGATE PALMOLIVE CO,https://data.sec.gov/submissions/CIK0000021665.json,2026-09-29,confirmed
+CLX,1996-01-02,,21076,2842,"Specialty Cleaning, Polishing and Sanitation Preparations",CLOROX CO /DE/,https://data.sec.gov/submissions/CIK0000021076.json,2026-09-29,confirmed
+CMCSA,1996-01-02,,,,,,,2026-09-29,to_confirm
+CME,2006-08-11,,1156375,6200,"Security & Commodity Brokers, Dealers, Exchanges & Services",CME GROUP INC.,https://data.sec.gov/submissions/CIK0001156375.json,2026-09-29,confirmed
+CMG,2011-04-28,,1058090,5812,Retail-Eating  Places,CHIPOTLE MEXICAN GRILL INC,https://data.sec.gov/submissions/CIK0001058090.json,2026-09-29,confirmed
+CMI,1996-01-02,,26172,3510,Engines & Turbines,CUMMINS INC,https://data.sec.gov/submissions/CIK0000026172.json,2026-09-29,confirmed
+CMS,1999-05-03,,811156,4931,Electric & Other Services Combined,CMS ENERGY CORP,https://data.sec.gov/submissions/CIK0000811156.json,2026-09-29,confirmed
+CNC,2016-03-30,,1071739,6324,Hospital & Medical Service Plans,CENTENE CORP,https://data.sec.gov/submissions/CIK0001071739.json,2026-09-29,confirmed
+CNP,1996-01-02,,1130310,4911,Electric Services,CENTERPOINT ENERGY INC,https://data.sec.gov/submissions/CIK0001130310.json,2026-09-29,confirmed
+COF,1998-07-01,,927628,6021,National Commercial Banks,CAPITAL ONE FINANCIAL CORP,https://data.sec.gov/submissions/CIK0000927628.json,2026-09-29,confirmed
+COHR,2026-03-23,,820318,3827,Optical Instruments & Lenses,COHERENT CORP.,https://data.sec.gov/submissions/CIK0000820318.json,2026-09-29,confirmed
+COIN,2025-05-19,,1679788,6199,Finance Services,"Coinbase Global, Inc.",https://data.sec.gov/submissions/CIK0001679788.json,2026-09-29,confirmed
+COO,2016-09-23,,711404,3851,Ophthalmic Goods,"COOPER COMPANIES, INC.",https://data.sec.gov/submissions/CIK0000711404.json,2026-09-29,confirmed
+COP,1996-01-02,,1163165,2911,Petroleum Refining,CONOCOPHILLIPS,https://data.sec.gov/submissions/CIK0001163165.json,2026-09-29,confirmed
+COR,2023-08-30,,1140859,5122,"Wholesale-Drugs, Proprietaries & Druggists' Sundries","Cencora, Inc.",https://data.sec.gov/submissions/CIK0001140859.json,2026-09-29,confirmed
+COST,1996-01-02,,909832,5331,Retail-Variety Stores,COSTCO WHOLESALE CORP /NEW,https://data.sec.gov/submissions/CIK0000909832.json,2026-09-29,confirmed
+CPAY,2024-03-25,,1175454,7389,"Services-Business Services, NEC","CORPAY, INC.",https://data.sec.gov/submissions/CIK0001175454.json,2026-09-29,confirmed
+CPRT,2018-07-02,,900075,5500,Retail-Auto Dealers & Gasoline Stations,COPART INC,https://data.sec.gov/submissions/CIK0000900075.json,2026-09-29,confirmed
+CPT,2022-04-04,,906345,6798,Real Estate Investment Trusts,CAMDEN PROPERTY TRUST,https://data.sec.gov/submissions/CIK0000906345.json,2026-09-29,confirmed
+CRH,2025-12-22,,849395,3241,"Cement, Hydraulic",CRH PUBLIC LTD CO,https://data.sec.gov/submissions/CIK0000849395.json,2026-09-29,confirmed
+CRL,2021-05-14,,1100682,8731,Services-Commercial Physical & Biological Research,"CHARLES RIVER LABORATORIES INTERNATIONAL, INC.",https://data.sec.gov/submissions/CIK0001100682.json,2026-09-29,confirmed
+CRM,2008-09-15,,1108524,7372,Services-Prepackaged Software,"Salesforce, Inc.",https://data.sec.gov/submissions/CIK0001108524.json,2026-09-29,confirmed
+CRWD,2024-06-24,,1535527,7372,Services-Prepackaged Software,"CrowdStrike Holdings, Inc.",https://data.sec.gov/submissions/CIK0001535527.json,2026-09-29,confirmed
+CSCO,1996-01-02,,858877,3576,Computer Communications Equipment,"CISCO SYSTEMS, INC.",https://data.sec.gov/submissions/CIK0000858877.json,2026-09-29,confirmed
+CSGP,2022-09-19,,1057352,7389,"Services-Business Services, NEC","COSTAR GROUP, INC.",https://data.sec.gov/submissions/CIK0001057352.json,2026-09-29,confirmed
+CSX,1996-01-02,,277948,4011,"Railroads, Line-Haul Operating",CSX CORP,https://data.sec.gov/submissions/CIK0000277948.json,2026-09-29,confirmed
+CTAS,2001-03-01,,723254,2320,"Men's & Boys' Furnishgs, Work Clothg, & Allied Garments",CINTAS CORP,https://data.sec.gov/submissions/CIK0000723254.json,2026-09-29,confirmed
+CTSH,2006-11-17,,1058290,7371,Services-Computer Programming Services,COGNIZANT TECHNOLOGY SOLUTIONS CORP,https://data.sec.gov/submissions/CIK0001058290.json,2026-09-29,confirmed
+CTVA,2019-06-03,,1755672,0100,Agricultural Production-Crops,"Corteva, Inc.",https://data.sec.gov/submissions/CIK0001755672.json,2026-09-29,confirmed
+CVNA,2025-12-22,,1690820,5500,Retail-Auto Dealers & Gasoline Stations,CARVANA CO.,https://data.sec.gov/submissions/CIK0001690820.json,2026-09-29,confirmed
+CVS,1996-01-02,,64803,5912,Retail-Drug Stores and Proprietary Stores,CVS HEALTH Corp,https://data.sec.gov/submissions/CIK0000064803.json,2026-09-29,confirmed
+CVX,1996-01-02,,93410,2911,Petroleum Refining,CHEVRON CORP,https://data.sec.gov/submissions/CIK0000093410.json,2026-09-29,confirmed
+D,1996-01-02,,715957,4911,Electric Services,"DOMINION ENERGY, INC",https://data.sec.gov/submissions/CIK0000715957.json,2026-09-29,confirmed
+DAL,2013-09-11,,27904,4512,"Air Transportation, Scheduled","DELTA AIR LINES, INC.",https://data.sec.gov/submissions/CIK0000027904.json,2026-09-29,confirmed
+DASH,2025-03-24,,1792789,7389,"Services-Business Services, NEC","DoorDash, Inc.",https://data.sec.gov/submissions/CIK0001792789.json,2026-09-29,confirmed
+DD,2019-06-03,,1666700,2821,"Plastic Materials, Synth Resins & Nonvulcan Elastomers","DuPont de Nemours, Inc.",https://data.sec.gov/submissions/CIK0001666700.json,2026-09-29,confirmed
+DDOG,2025-07-09,,1561550,7372,Services-Prepackaged Software,"Datadog, Inc.",https://data.sec.gov/submissions/CIK0001561550.json,2026-09-29,confirmed
+DE,1996-01-02,,315189,3523,Farm Machinery & Equipment,DEERE & CO,https://data.sec.gov/submissions/CIK0000315189.json,2026-09-29,confirmed
+DECK,2024-03-18,,910521,3021,Rubber & Plastics Footwear,DECKERS OUTDOOR CORP,https://data.sec.gov/submissions/CIK0000910521.json,2026-09-29,confirmed
+DELL,2024-09-23,,1571996,3571,Electronic Computers,Dell Technologies Inc.,https://data.sec.gov/submissions/CIK0001571996.json,2026-09-29,confirmed
+DG,2012-12-03,,29534,5331,Retail-Variety Stores,DOLLAR GENERAL CORP,https://data.sec.gov/submissions/CIK0000029534.json,2026-09-29,confirmed
+DGX,2002-12-12,,1022079,8071,Services-Medical Laboratories,QUEST DIAGNOSTICS INC,https://data.sec.gov/submissions/CIK0001022079.json,2026-09-29,confirmed
+DHI,2005-07-05,,882184,1531,Operative Builders,HORTON D R INC /DE/,https://data.sec.gov/submissions/CIK0000882184.json,2026-09-29,confirmed
+DHR,1998-11-18,,313616,3823,"Industrial Instruments For Measurement, Display, and Control",DANAHER CORP /DE/,https://data.sec.gov/submissions/CIK0000313616.json,2026-09-29,confirmed
+DIS,1996-01-02,,,,,,,2026-09-29,to_confirm
+DLR,2016-05-18,,1297996,6798,Real Estate Investment Trusts,"DIGITAL REALTY TRUST, INC.",https://data.sec.gov/submissions/CIK0001297996.json,2026-09-29,confirmed
+DLTR,2011-12-19,,935703,5331,Retail-Variety Stores,"DOLLAR TREE, INC.",https://data.sec.gov/submissions/CIK0000935703.json,2026-09-29,confirmed
+DOC,2024-03-04,,765880,6798,Real Estate Investment Trusts,"HEALTHPEAK PROPERTIES, INC.",https://data.sec.gov/submissions/CIK0000765880.json,2026-09-29,confirmed
+DOV,1996-01-02,,29905,3530,"Construction, Mining & Materials Handling Machinery & Equip",DOVER Corp,https://data.sec.gov/submissions/CIK0000029905.json,2026-09-29,confirmed
+DOW,2019-04-02,,1751788,2821,"Plastic Materials, Synth Resins & Nonvulcan Elastomers",DOW INC.,https://data.sec.gov/submissions/CIK0001751788.json,2026-09-29,confirmed
+DPZ,2020-05-12,,1286681,5140,Wholesale-Groceries & Related Products,DOMINOS PIZZA INC,https://data.sec.gov/submissions/CIK0001286681.json,2026-09-29,confirmed
+DRI,1996-01-02,,940944,5812,Retail-Eating  Places,DARDEN RESTAURANTS INC,https://data.sec.gov/submissions/CIK0000940944.json,2026-09-29,confirmed
+DTE,1996-01-02,,936340,4911,Electric Services,DTE ENERGY CO,https://data.sec.gov/submissions/CIK0000936340.json,2026-09-29,confirmed
+DUK,1996-01-02,,,,,,,2026-09-29,to_confirm
+DVA,2008-07-31,,927066,8090,"Services-Misc Health & Allied Services, NEC",DAVITA INC.,https://data.sec.gov/submissions/CIK0000927066.json,2026-09-29,confirmed
+DVN,2000-08-30,,1090012,1311,Crude Petroleum & Natural Gas,DEVON ENERGY CORP/DE,https://data.sec.gov/submissions/CIK0001090012.json,2026-09-29,confirmed
+DXCM,2020-05-12,,1093557,3841,Surgical & Medical Instruments & Apparatus,DEXCOM INC,https://data.sec.gov/submissions/CIK0001093557.json,2026-09-29,confirmed
+EBAY,2002-07-22,,1065088,7389,"Services-Business Services, NEC",EBAY INC,https://data.sec.gov/submissions/CIK0001065088.json,2026-09-29,confirmed
+ECHO,2026-06-24,,,,,,,2026-09-29,to_confirm
+ECL,1996-01-02,,31462,2840,"Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",ECOLAB INC.,https://data.sec.gov/submissions/CIK0000031462.json,2026-09-29,confirmed
+ED,1996-01-02,,1047862,4931,Electric & Other Services Combined,CONSOLIDATED EDISON INC,https://data.sec.gov/submissions/CIK0001047862.json,2026-09-29,confirmed
+EFX,1997-06-19,,33185,7320,"Services-Consumer Credit Reporting, Collection Agencies",EQUIFAX INC,https://data.sec.gov/submissions/CIK0000033185.json,2026-09-29,confirmed
+EG,2023-07-10,,1095073,6331,"Fire, Marine & Casualty Insurance","EVEREST GROUP, LTD.",https://data.sec.gov/submissions/CIK0001095073.json,2026-09-29,confirmed
+EIX,1996-01-02,,827052,4911,Electric Services,EDISON INTERNATIONAL,https://data.sec.gov/submissions/CIK0000827052.json,2026-09-29,confirmed
+EL,2006-01-05,,1001250,2844,"Perfumes, Cosmetics & Other Toilet Preparations",ESTEE LAUDER COMPANIES INC,https://data.sec.gov/submissions/CIK0001001250.json,2026-09-29,confirmed
+ELV,2022-06-28,,1156039,6324,Hospital & Medical Service Plans,"Elevance Health, Inc.",https://data.sec.gov/submissions/CIK0001156039.json,2026-09-29,confirmed
+EME,2025-09-22,,105634,1731,Electrical Work,"EMCOR Group, Inc.",https://data.sec.gov/submissions/CIK0000105634.json,2026-09-29,confirmed
+EMR,1996-01-02,,32604,3600,Electronic & Other Electrical Equipment (No Computer Equip),EMERSON ELECTRIC CO,https://data.sec.gov/submissions/CIK0000032604.json,2026-09-29,confirmed
+EOG,2000-11-02,,821189,1311,Crude Petroleum & Natural Gas,EOG RESOURCES INC,https://data.sec.gov/submissions/CIK0000821189.json,2026-09-29,confirmed
+EQIX,2015-03-23,,1101239,6798,Real Estate Investment Trusts,EQUINIX INC,https://data.sec.gov/submissions/CIK0001101239.json,2026-09-29,confirmed
+EQT,2022-10-03,,33213,1311,Crude Petroleum & Natural Gas,EQT Corp,https://data.sec.gov/submissions/CIK0000033213.json,2026-09-29,confirmed
+ERIE,2024-09-23,,922621,6411,"Insurance Agents, Brokers & Service",ERIE INDEMNITY CO,https://data.sec.gov/submissions/CIK0000922621.json,2026-09-29,confirmed
+ES,2009-03-17,,72741,4911,Electric Services,EVERSOURCE ENERGY,https://data.sec.gov/submissions/CIK0000072741.json,2026-09-29,confirmed
+ESS,2014-04-02,,920522,6798,Real Estate Investment Trusts,"ESSEX PROPERTY TRUST, INC.",https://data.sec.gov/submissions/CIK0000920522.json,2026-09-29,confirmed
+ETN,1996-01-02,,,,,,,2026-09-29,to_confirm
+ETR,1996-01-02,,65984,4911,Electric Services,ENTERGY CORP /DE/,https://data.sec.gov/submissions/CIK0000065984.json,2026-09-29,confirmed
+EVRG,2018-06-05,,1711269,4931,Electric & Other Services Combined,"Evergy, Inc.",https://data.sec.gov/submissions/CIK0001711269.json,2026-09-29,confirmed
+EW,2011-04-01,,1099800,3842,"Orthopedic, Prosthetic & Surgical Appliances & Supplies",Edwards Lifesciences Corp,https://data.sec.gov/submissions/CIK0001099800.json,2026-09-29,confirmed
+EXC,1996-01-02,,1109357,4931,Electric & Other Services Combined,EXELON CORP,https://data.sec.gov/submissions/CIK0001109357.json,2026-09-29,confirmed
+EXE,2025-03-24,,895126,1311,Crude Petroleum & Natural Gas,EXPAND ENERGY Corp,https://data.sec.gov/submissions/CIK0000895126.json,2026-09-29,confirmed
+EXPD,2007-10-10,,746515,4731,Arrangement of  Transportation of  Freight & Cargo,EXPEDITORS INTERNATIONAL OF WASHINGTON INC,https://data.sec.gov/submissions/CIK0000746515.json,2026-09-29,confirmed
+EXPE,2007-10-02,,1324424,4700,Transportation Services,"Expedia Group, Inc.",https://data.sec.gov/submissions/CIK0001324424.json,2026-09-29,confirmed
+EXR,2016-01-19,,1289490,6798,Real Estate Investment Trusts,Extra Space Storage Inc.,https://data.sec.gov/submissions/CIK0001289490.json,2026-09-29,confirmed
+F,1996-01-02,,37996,3711,Motor Vehicles & Passenger Car Bodies,FORD MOTOR CO,https://data.sec.gov/submissions/CIK0000037996.json,2026-09-29,confirmed
+FANG,2018-12-03,,1539838,1311,Crude Petroleum & Natural Gas,"Diamondback Energy, Inc.",https://data.sec.gov/submissions/CIK0001539838.json,2026-09-29,confirmed
+FAST,2008-09-15,,815556,5200,"Retail-Building Materials, Hardware, Garden Supply",FASTENAL CO,https://data.sec.gov/submissions/CIK0000815556.json,2026-09-29,confirmed
+FCX,1996-01-02,,,,,,,2026-09-29,to_confirm
+FDS,2021-12-20,,1013237,7370,"Services-Computer Programming, Data Processing, Etc.",FACTSET RESEARCH SYSTEMS INC,https://data.sec.gov/submissions/CIK0001013237.json,2026-09-29,confirmed
+FDX,1996-01-02,,1048911,4513,Air Courier Services,FEDEX CORP,https://data.sec.gov/submissions/CIK0001048911.json,2026-09-29,confirmed
+FDXF,2026-06-01,,,,,,,2026-09-29,to_confirm
+FE,1996-01-02,,1031296,4911,Electric Services,FIRSTENERGY CORP,https://data.sec.gov/submissions/CIK0001031296.json,2026-09-29,confirmed
+FERG,2026-08-05,,,,,,,2026-09-29,to_confirm
+FFIV,2010-12-20,,1048695,3576,Computer Communications Equipment,"F5, INC.",https://data.sec.gov/submissions/CIK0001048695.json,2026-09-29,confirmed
+FICO,2023-03-20,,814547,7389,"Services-Business Services, NEC",FAIR ISAAC CORP,https://data.sec.gov/submissions/CIK0000814547.json,2026-09-29,confirmed
+FIS,2006-11-10,,1136893,7389,"Services-Business Services, NEC","Fidelity National Information Services, Inc.",https://data.sec.gov/submissions/CIK0001136893.json,2026-09-29,confirmed
+FISV,2025-11-11,,798354,7389,"Services-Business Services, NEC",FISERV INC,https://data.sec.gov/submissions/CIK0000798354.json,2026-09-29,confirmed
+FITB,1996-03-08,,35527,6022,State Commercial Banks,FIFTH THIRD BANCORP,https://data.sec.gov/submissions/CIK0000035527.json,2026-09-29,confirmed
+FIX,2025-12-22,,1035983,1731,Electrical Work,COMFORT SYSTEMS USA INC,https://data.sec.gov/submissions/CIK0001035983.json,2026-09-29,confirmed
+FLEX,2026-06-22,,,,,,,2026-09-29,to_confirm
+FOX,2015-09-21,,1754301,4833,Television Broadcasting Stations,Fox Corp,https://data.sec.gov/submissions/CIK0001754301.json,2026-09-29,confirmed
+FOXA,2004-12-20,,1754301,4833,Television Broadcasting Stations,Fox Corp,https://data.sec.gov/submissions/CIK0001754301.json,2026-09-29,confirmed
+FRT,2016-02-01,,34903,6798,Real Estate Investment Trusts,FEDERAL REALTY INVESTMENT TRUST,https://data.sec.gov/submissions/CIK0000034903.json,2026-09-29,confirmed
+FSLR,2022-12-19,,1274494,3674,Semiconductors & Related Devices,"FIRST SOLAR, INC.",https://data.sec.gov/submissions/CIK0001274494.json,2026-09-29,confirmed
+FTNT,2018-10-11,,1262039,3577,"Computer Peripheral Equipment, NEC","Fortinet, Inc.",https://data.sec.gov/submissions/CIK0001262039.json,2026-09-29,confirmed
+FTV,2016-07-05,,1659166,3823,"Industrial Instruments For Measurement, Display, and Control",Fortive Corp,https://data.sec.gov/submissions/CIK0001659166.json,2026-09-29,confirmed
+GD,1996-01-02,,40533,3730,Ship & Boat Building & Repairing,GENERAL DYNAMICS CORP,https://data.sec.gov/submissions/CIK0000040533.json,2026-09-29,confirmed
+GDDY,2024-06-24,,1609711,7373,Services-Computer Integrated Systems Design,GoDaddy Inc.,https://data.sec.gov/submissions/CIK0001609711.json,2026-09-29,confirmed
+GE,1996-01-02,,40545,3600,Electronic & Other Electrical Equipment (No Computer Equip),GENERAL ELECTRIC CO,https://data.sec.gov/submissions/CIK0000040545.json,2026-09-29,confirmed
+GEHC,2023-01-04,,1932393,3844,X-Ray Apparatus & Tubes & Related Irradiation Apparatus,GE HealthCare Technologies Inc.,https://data.sec.gov/submissions/CIK0001932393.json,2026-09-29,confirmed
+GEN,2022-11-08,,849399,7372,Services-Prepackaged Software,Gen Digital Inc.,https://data.sec.gov/submissions/CIK0000849399.json,2026-09-29,confirmed
+GEV,2024-04-02,,1996810,3600,Electronic & Other Electrical Equipment (No Computer Equip),GE Vernova Inc.,https://data.sec.gov/submissions/CIK0001996810.json,2026-09-29,confirmed
+GILD,2004-07-01,,882095,2836,"Biological Products, (No Diagnostic Substances)","GILEAD SCIENCES, INC.",https://data.sec.gov/submissions/CIK0000882095.json,2026-09-29,confirmed
+GIS,1996-01-02,,40704,2040,Grain Mill Products,GENERAL MILLS INC,https://data.sec.gov/submissions/CIK0000040704.json,2026-09-29,confirmed
+GL,2019-08-08,,320335,6311,Life Insurance,GLOBE LIFE INC.,https://data.sec.gov/submissions/CIK0000320335.json,2026-09-29,confirmed
+GLW,1996-01-02,,24741,3357,Drawing & Insulating of  Nonferrous Wire,CORNING INC /NY,https://data.sec.gov/submissions/CIK0000024741.json,2026-09-29,confirmed
+GM,2013-06-07,,1467858,3711,Motor Vehicles & Passenger Car Bodies,General Motors Co,https://data.sec.gov/submissions/CIK0001467858.json,2026-09-29,confirmed
+GNRC,2021-03-22,,1474735,3621,Motors & Generators,GENERAC HOLDINGS INC.,https://data.sec.gov/submissions/CIK0001474735.json,2026-09-29,confirmed
+GOOG,2014-04-03,,1652044,7370,"Services-Computer Programming, Data Processing, Etc.",Alphabet Inc.,https://data.sec.gov/submissions/CIK0001652044.json,2026-09-29,confirmed
+GOOGL,2006-04-03,,1652044,7370,"Services-Computer Programming, Data Processing, Etc.",Alphabet Inc.,https://data.sec.gov/submissions/CIK0001652044.json,2026-09-29,confirmed
+GPC,1996-01-02,,40987,5013,Wholesale-Motor Vehicle Supplies & New Parts,GENUINE PARTS CO,https://data.sec.gov/submissions/CIK0000040987.json,2026-09-29,confirmed
+GPN,2016-04-25,,1123360,7389,"Services-Business Services, NEC",GLOBAL PAYMENTS INC,https://data.sec.gov/submissions/CIK0001123360.json,2026-09-29,confirmed
+GRMN,2012-12-12,,1121788,3812,"Search, Detection, Navigation, Guidance, Aeronautical Sys",GARMIN LTD,https://data.sec.gov/submissions/CIK0001121788.json,2026-09-29,confirmed
+GS,2002-07-22,,886982,6211,"Security Brokers, Dealers & Flotation Companies",GOLDMAN SACHS GROUP INC,https://data.sec.gov/submissions/CIK0000886982.json,2026-09-29,confirmed
+GWW,1996-01-02,,277135,5000,Wholesale-Durable Goods,"W.W. GRAINGER, INC.",https://data.sec.gov/submissions/CIK0000277135.json,2026-09-29,confirmed
+HAL,1996-01-02,,45012,1389,"Oil & Gas Field Services, NEC",HALLIBURTON CO,https://data.sec.gov/submissions/CIK0000045012.json,2026-09-29,confirmed
+HAS,1996-01-02,,46080,3944,"Games, Toys & Children's Vehicles (No Dolls & Bicycles)","HASBRO, INC.",https://data.sec.gov/submissions/CIK0000046080.json,2026-09-29,confirmed
+HBAN,1997-08-06,,49196,6021,National Commercial Banks,HUNTINGTON BANCSHARES INC /MD/,https://data.sec.gov/submissions/CIK0000049196.json,2026-09-29,confirmed
+HCA,2015-01-27,,860730,8062,"Services-General Medical & Surgical Hospitals, NEC","HCA Healthcare, Inc.",https://data.sec.gov/submissions/CIK0000860730.json,2026-09-29,confirmed
+HD,1996-01-02,,354950,5211,Retail-Lumber & Other Building Materials Dealers,"HOME DEPOT, INC.",https://data.sec.gov/submissions/CIK0000354950.json,2026-09-29,confirmed
+HIG,1996-01-02,,874766,6331,"Fire, Marine & Casualty Insurance","HARTFORD INSURANCE GROUP, INC.",https://data.sec.gov/submissions/CIK0000874766.json,2026-09-29,confirmed
+HII,2018-01-03,,1501585,3730,Ship & Boat Building & Repairing,"HUNTINGTON INGALLS INDUSTRIES, INC.",https://data.sec.gov/submissions/CIK0001501585.json,2026-09-29,confirmed
+HLT,2017-06-19,,1585689,7011,Hotels & Motels,Hilton Worldwide Holdings Inc.,https://data.sec.gov/submissions/CIK0001585689.json,2026-09-29,confirmed
+HON,1996-01-02,,773840,3724,Aircraft Engines & Engine Parts,HONEYWELL INTERNATIONAL INC,https://data.sec.gov/submissions/CIK0000773840.json,2026-09-29,confirmed
+HONA,2026-06-29,,,,,,,2026-09-29,to_confirm
+HOOD,2025-09-22,,1783879,6211,"Security Brokers, Dealers & Flotation Companies","Robinhood Markets, Inc.",https://data.sec.gov/submissions/CIK0001783879.json,2026-09-29,confirmed
+HPE,2015-11-02,,1645590,3570,Computer & office Equipment,Hewlett Packard Enterprise Co,https://data.sec.gov/submissions/CIK0001645590.json,2026-09-29,confirmed
+HPQ,1996-01-02,,47217,3570,Computer & office Equipment,HP INC,https://data.sec.gov/submissions/CIK0000047217.json,2026-09-29,confirmed
+HRL,2009-03-04,,48465,2011,Meat Packing Plants,HORMEL FOODS CORP /DE/,https://data.sec.gov/submissions/CIK0000048465.json,2026-09-29,confirmed
+HSIC,2015-03-18,,1000228,5047,"Wholesale-Medical, Dental & Hospital Equipment & Supplies",HENRY SCHEIN INC,https://data.sec.gov/submissions/CIK0001000228.json,2026-09-29,confirmed
+HST,2007-03-20,,1070750,6798,Real Estate Investment Trusts,"HOST HOTELS & RESORTS, INC.",https://data.sec.gov/submissions/CIK0001070750.json,2026-09-29,confirmed
+HSY,1996-01-02,,47111,2060,Sugar & Confectionery Products,HERSHEY CO,https://data.sec.gov/submissions/CIK0000047111.json,2026-09-29,confirmed
+HUBB,2023-10-18,,48898,3670,Electronic Components & Accessories,HUBBELL INC,https://data.sec.gov/submissions/CIK0000048898.json,2026-09-29,confirmed
+HUM,1996-01-02,,49071,6324,Hospital & Medical Service Plans,HUMANA INC,https://data.sec.gov/submissions/CIK0000049071.json,2026-09-29,confirmed
+HWM,2020-04-06,,4281,3350,Rolling Drawing & Extruding of  Nonferrous Metals,Howmet Aerospace Inc.,https://data.sec.gov/submissions/CIK0000004281.json,2026-09-29,confirmed
+IBKR,2025-08-28,,1381197,6211,"Security Brokers, Dealers & Flotation Companies","Interactive Brokers Group, Inc.",https://data.sec.gov/submissions/CIK0001381197.json,2026-09-29,confirmed
+IBM,1996-01-02,,51143,3570,Computer & office Equipment,INTERNATIONAL BUSINESS MACHINES CORP,https://data.sec.gov/submissions/CIK0000051143.json,2026-09-29,confirmed
+ICE,2007-09-26,,1571949,6200,"Security & Commodity Brokers, Dealers, Exchanges & Services","Intercontinental Exchange, Inc.",https://data.sec.gov/submissions/CIK0001571949.json,2026-09-29,confirmed
+IDXX,2017-01-05,,874716,2835,In Vitro & In Vivo Diagnostic Substances,IDEXX LABORATORIES INC /DE,https://data.sec.gov/submissions/CIK0000874716.json,2026-09-29,confirmed
+IEX,2019-08-09,,832101,3561,Pumps & Pumping Equipment,IDEX CORP /DE/,https://data.sec.gov/submissions/CIK0000832101.json,2026-09-29,confirmed
+IFF,1996-01-02,,51253,2860,Industrial Organic Chemicals,INTERNATIONAL FLAVORS & FRAGRANCES INC,https://data.sec.gov/submissions/CIK0000051253.json,2026-09-29,confirmed
+INCY,2017-02-28,,879169,8731,Services-Commercial Physical & Biological Research,INCYTE CORP,https://data.sec.gov/submissions/CIK0000879169.json,2026-09-29,confirmed
+INTC,1996-01-02,,50863,3674,Semiconductors & Related Devices,INTEL CORP,https://data.sec.gov/submissions/CIK0000050863.json,2026-09-29,confirmed
+INTU,2000-12-11,,896878,7372,Services-Prepackaged Software,INTUIT INC.,https://data.sec.gov/submissions/CIK0000896878.json,2026-09-29,confirmed
+INVH,2022-09-19,,1687229,6510,Real Estate Operators (No Developers) & Lessors,Invitation Homes Inc.,https://data.sec.gov/submissions/CIK0001687229.json,2026-09-29,confirmed
+IP,1996-01-02,,51434,2621,Paper Mills,INTERNATIONAL PAPER CO /NEW/,https://data.sec.gov/submissions/CIK0000051434.json,2026-09-29,confirmed
+IQV,2017-08-29,,1478242,8731,Services-Commercial Physical & Biological Research,IQVIA HOLDINGS INC.,https://data.sec.gov/submissions/CIK0001478242.json,2026-09-29,confirmed
+IR,2010-11-17,,,,,,,2026-09-29,to_confirm
+IRM,2009-01-06,,1020569,6798,Real Estate Investment Trusts,IRON MOUNTAIN INC,https://data.sec.gov/submissions/CIK0001020569.json,2026-09-29,confirmed
+ISRG,2008-06-02,,1035267,3842,"Orthopedic, Prosthetic & Surgical Appliances & Supplies",INTUITIVE SURGICAL INC,https://data.sec.gov/submissions/CIK0001035267.json,2026-09-29,confirmed
+IT,2017-04-05,,749251,8741,Services-Management Services,GARTNER INC,https://data.sec.gov/submissions/CIK0000749251.json,2026-09-29,confirmed
+ITW,1996-01-02,,49826,3560,General Industrial Machinery & Equipment,ILLINOIS TOOL WORKS INC,https://data.sec.gov/submissions/CIK0000049826.json,2026-09-29,confirmed
+IVZ,2008-08-21,,914208,6282,Investment Advice,Invesco Ltd.,https://data.sec.gov/submissions/CIK0000914208.json,2026-09-29,confirmed
+J,2019-12-10,,52988,1600,Heavy Construction Other Than Bldg Const - Contractors,JACOBS SOLUTIONS INC.,https://data.sec.gov/submissions/CIK0000052988.json,2026-09-29,confirmed
+JBHT,2015-07-01,,728535,4213,Trucking (No Local),HUNT J B TRANSPORT SERVICES INC,https://data.sec.gov/submissions/CIK0000728535.json,2026-09-29,confirmed
+JBL,2023-12-18,,898293,3672,Printed Circuit Boards,JABIL INC,https://data.sec.gov/submissions/CIK0000898293.json,2026-09-29,confirmed
+JCI,1996-01-02,,833444,3585,Air-Cond & Warm Air Heatg Equip & Comm & Indl Refrig Equip,Johnson Controls International plc,https://data.sec.gov/submissions/CIK0000833444.json,2026-09-29,confirmed
+JKHY,2018-11-13,,779152,7373,Services-Computer Integrated Systems Design,JACK HENRY & ASSOCIATES INC,https://data.sec.gov/submissions/CIK0000779152.json,2026-09-29,confirmed
+JNJ,1996-01-02,,200406,2834,Pharmaceutical Preparations,JOHNSON & JOHNSON,https://data.sec.gov/submissions/CIK0000200406.json,2026-09-29,confirmed
+JPM,1996-01-02,,19617,6021,National Commercial Banks,JPMORGAN CHASE & CO,https://data.sec.gov/submissions/CIK0000019617.json,2026-09-29,confirmed
+KDP,2022-06-21,,1418135,2080,Beverages,Keurig Dr Pepper Inc.,https://data.sec.gov/submissions/CIK0001418135.json,2026-09-29,confirmed
+KEY,1996-01-02,,91576,6021,National Commercial Banks,KEYCORP /NEW/,https://data.sec.gov/submissions/CIK0000091576.json,2026-09-29,confirmed
+KEYS,2018-11-06,,1601046,3823,"Industrial Instruments For Measurement, Display, and Control","Keysight Technologies, Inc.",https://data.sec.gov/submissions/CIK0001601046.json,2026-09-29,confirmed
+KHC,2015-07-06,,1637459,2030,"Canned, Frozen & Preservd Fruit, Veg & Food Specialties",Kraft Heinz Co,https://data.sec.gov/submissions/CIK0001637459.json,2026-09-29,confirmed
+KIM,2006-04-03,,879101,6798,Real Estate Investment Trusts,KIMCO REALTY CORP,https://data.sec.gov/submissions/CIK0000879101.json,2026-09-29,confirmed
+KKR,2024-06-24,,1404912,6282,Investment Advice,KKR & Co. Inc.,https://data.sec.gov/submissions/CIK0001404912.json,2026-09-29,confirmed
+KLAC,1997-09-15,,319201,3827,Optical Instruments & Lenses,KLA CORP,https://data.sec.gov/submissions/CIK0000319201.json,2026-09-29,confirmed
+KMB,1996-01-02,,55785,2670,Converted Paper & Paperboard Prods (No Contaners/Boxes),KIMBERLY CLARK CORP,https://data.sec.gov/submissions/CIK0000055785.json,2026-09-29,confirmed
+KMI,2012-05-25,,1506307,4922,Natural Gas Transmission,"KINDER MORGAN, INC.",https://data.sec.gov/submissions/CIK0001506307.json,2026-09-29,confirmed
+KO,1996-01-02,,21344,2080,Beverages,COCA COLA CO,https://data.sec.gov/submissions/CIK0000021344.json,2026-09-29,confirmed
+KR,1996-01-02,,56873,5411,Retail-Grocery Stores,KROGER CO,https://data.sec.gov/submissions/CIK0000056873.json,2026-09-29,confirmed
+KVUE,2023-08-25,,1944048,2844,"Perfumes, Cosmetics & Other Toilet Preparations",Kenvue Inc.,https://data.sec.gov/submissions/CIK0001944048.json,2026-09-29,confirmed
+L,1996-01-02,,60086,6331,"Fire, Marine & Casualty Insurance",LOEWS CORP,https://data.sec.gov/submissions/CIK0000060086.json,2026-09-29,confirmed
+LDOS,2019-08-09,,1336920,7373,Services-Computer Integrated Systems Design,"Leidos Holdings, Inc.",https://data.sec.gov/submissions/CIK0001336920.json,2026-09-29,confirmed
+LEN,2005-10-04,,920760,1520,General Bldg Contractors - Residential Bldgs,LENNAR CORP /NEW/,https://data.sec.gov/submissions/CIK0000920760.json,2026-09-29,confirmed
+LH,2004-11-01,,920148,8071,Services-Medical Laboratories,LABCORP HOLDINGS INC.,https://data.sec.gov/submissions/CIK0000920148.json,2026-09-29,confirmed
+LHX,2019-06-01,,202058,3812,"Search, Detection, Navigation, Guidance, Aeronautical Sys","L3HARRIS TECHNOLOGIES, INC. /DE/",https://data.sec.gov/submissions/CIK0000202058.json,2026-09-29,confirmed
+LII,2024-12-23,,1069202,3585,Air-Cond & Warm Air Heatg Equip & Comm & Indl Refrig Equip,LENNOX INTERNATIONAL INC,https://data.sec.gov/submissions/CIK0001069202.json,2026-09-29,confirmed
+LIN,2018-11-06,,1707925,2810,Industrial Inorganic Chemicals,LINDE PLC,https://data.sec.gov/submissions/CIK0001707925.json,2026-09-29,confirmed
+LITE,2026-03-23,,1633978,3669,"Communications Equipment, NEC",Lumentum Holdings Inc.,https://data.sec.gov/submissions/CIK0001633978.json,2026-09-29,confirmed
+LLY,1996-01-02,,59478,2834,Pharmaceutical Preparations,ELI LILLY & Co,https://data.sec.gov/submissions/CIK0000059478.json,2026-09-29,confirmed
+LMT,1996-01-02,,936468,3760,Guided Missiles & Space Vehicles & Parts,LOCKHEED MARTIN CORP,https://data.sec.gov/submissions/CIK0000936468.json,2026-09-29,confirmed
+LNT,2016-07-01,,352541,4931,Electric & Other Services Combined,ALLIANT ENERGY CORP,https://data.sec.gov/submissions/CIK0000352541.json,2026-09-29,confirmed
+LOW,1996-01-02,,60667,5211,Retail-Lumber & Other Building Materials Dealers,LOWES COMPANIES INC,https://data.sec.gov/submissions/CIK0000060667.json,2026-09-29,confirmed
+LRCX,2012-06-05,,707549,3559,"Special Industry Machinery, NEC",LAM RESEARCH CORP,https://data.sec.gov/submissions/CIK0000707549.json,2026-09-29,confirmed
+LULU,2023-10-18,,1397187,2300,Apparel & Other Finishd Prods of  Fabrics & Similar Matl,lululemon athletica inc.,https://data.sec.gov/submissions/CIK0001397187.json,2026-09-29,confirmed
+LUV,1996-01-02,,92380,4512,"Air Transportation, Scheduled",SOUTHWEST AIRLINES CO,https://data.sec.gov/submissions/CIK0000092380.json,2026-09-29,confirmed
+LVS,2019-10-03,,1300514,7011,Hotels & Motels,LAS VEGAS SANDS CORP,https://data.sec.gov/submissions/CIK0001300514.json,2026-09-29,confirmed
+LYB,2012-09-05,,1489393,2860,Industrial Organic Chemicals,LyondellBasell Industries N.V.,https://data.sec.gov/submissions/CIK0001489393.json,2026-09-29,confirmed
+LYV,2019-12-23,,1335258,7900,Services-Amusement & Recreation Services,"Live Nation Entertainment, Inc.",https://data.sec.gov/submissions/CIK0001335258.json,2026-09-29,confirmed
+MA,2008-07-18,,1141391,7389,"Services-Business Services, NEC",Mastercard Inc,https://data.sec.gov/submissions/CIK0001141391.json,2026-09-29,confirmed
+MAA,2016-12-02,,912595,6798,Real Estate Investment Trusts,MID AMERICA APARTMENT COMMUNITIES INC.,https://data.sec.gov/submissions/CIK0000912595.json,2026-09-29,confirmed
+MAR,1998-05-21,,1048286,7011,Hotels & Motels,MARRIOTT INTERNATIONAL INC /MD/,https://data.sec.gov/submissions/CIK0001048286.json,2026-09-29,confirmed
+MAS,1996-01-02,,62996,3430,"Heating Equip, Except Elec & Warm Air; & Plumbing Fixtures",MASCO CORP /DE/,https://data.sec.gov/submissions/CIK0000062996.json,2026-09-29,confirmed
+MCD,1996-01-02,,63908,5812,Retail-Eating  Places,MCDONALDS CORP,https://data.sec.gov/submissions/CIK0000063908.json,2026-09-29,confirmed
+MCHP,2007-09-07,,827054,3674,Semiconductors & Related Devices,MICROCHIP TECHNOLOGY INC,https://data.sec.gov/submissions/CIK0000827054.json,2026-09-29,confirmed
+MCK,1999-01-13,,927653,5122,"Wholesale-Drugs, Proprietaries & Druggists' Sundries",MCKESSON CORP,https://data.sec.gov/submissions/CIK0000927653.json,2026-09-29,confirmed
+MCO,1996-01-02,,1059556,7320,"Services-Consumer Credit Reporting, Collection Agencies",MOODYS CORP /DE/,https://data.sec.gov/submissions/CIK0001059556.json,2026-09-29,confirmed
+MDLZ,2007-04-02,,1103982,2000,Food and Kindred Products,"Mondelez International, Inc.",https://data.sec.gov/submissions/CIK0001103982.json,2026-09-29,confirmed
+MDT,1996-01-02,,,,,,,2026-09-29,to_confirm
+MET,2000-12-11,,1099219,6311,Life Insurance,METLIFE INC,https://data.sec.gov/submissions/CIK0001099219.json,2026-09-29,confirmed
+META,2022-06-09,,1326801,7370,"Services-Computer Programming, Data Processing, Etc.","Meta Platforms, Inc.",https://data.sec.gov/submissions/CIK0001326801.json,2026-09-29,confirmed
+MGM,2017-07-26,,789570,7011,Hotels & Motels,MGM Resorts International,https://data.sec.gov/submissions/CIK0000789570.json,2026-09-29,confirmed
+MKC,2003-03-21,,63754,2090,Miscellaneous Food Preparations & Kindred Products,MCCORMICK & CO INC,https://data.sec.gov/submissions/CIK0000063754.json,2026-09-29,confirmed
+MLM,2014-07-02,,916076,1400,Mining & Quarrying of  Nonmetallic Minerals (No Fuels),MARTIN MARIETTA MATERIALS INC,https://data.sec.gov/submissions/CIK0000916076.json,2026-09-29,confirmed
+MMM,1996-01-02,,66740,3841,Surgical & Medical Instruments & Apparatus,3M CO,https://data.sec.gov/submissions/CIK0000066740.json,2026-09-29,confirmed
+MNST,2012-06-29,,865752,2086,Bottled & Canned Soft Drinks & Carbonated Waters,Monster Beverage Corp,https://data.sec.gov/submissions/CIK0000865752.json,2026-09-29,confirmed
+MO,1996-01-02,,764180,2111,Cigarettes,"ALTRIA GROUP, INC.",https://data.sec.gov/submissions/CIK0000764180.json,2026-09-29,confirmed
+MOS,2011-09-26,,1285785,2870,Agricultural Chemicals,MOSAIC CO,https://data.sec.gov/submissions/CIK0001285785.json,2026-09-29,confirmed
+MPC,2011-07-01,,1510295,2911,Petroleum Refining,Marathon Petroleum Corp,https://data.sec.gov/submissions/CIK0001510295.json,2026-09-29,confirmed
+MPWR,2021-02-12,,1280452,3674,Semiconductors & Related Devices,MONOLITHIC POWER SYSTEMS INC,https://data.sec.gov/submissions/CIK0001280452.json,2026-09-29,confirmed
+MRK,1996-01-02,,,,,,,2026-09-29,to_confirm
+MRNA,2021-07-21,,1682852,2836,"Biological Products, (No Diagnostic Substances)","Moderna, Inc.",https://data.sec.gov/submissions/CIK0001682852.json,2026-09-29,confirmed
+MRSH,2026-01-14,,,,,,,2026-09-29,to_confirm
+MRVL,2026-06-22,,,,,,,2026-09-29,to_confirm
+MS,1996-01-02,,895421,6211,"Security Brokers, Dealers & Flotation Companies",MORGAN STANLEY,https://data.sec.gov/submissions/CIK0000895421.json,2026-09-29,confirmed
+MSCI,2018-04-04,,1408198,7389,"Services-Business Services, NEC",MSCI Inc.,https://data.sec.gov/submissions/CIK0001408198.json,2026-09-29,confirmed
+MSFT,1996-01-02,,789019,7372,Services-Prepackaged Software,MICROSOFT CORP,https://data.sec.gov/submissions/CIK0000789019.json,2026-09-29,confirmed
+MSI,1996-01-02,,68505,3663,Radio & Tv Broadcasting & Communications Equipment,"Motorola Solutions, Inc.",https://data.sec.gov/submissions/CIK0000068505.json,2026-09-29,confirmed
+MTB,2004-02-27,,36270,6022,State Commercial Banks,M&T BANK CORP,https://data.sec.gov/submissions/CIK0000036270.json,2026-09-29,confirmed
+MTD,2016-09-06,,1037646,3826,Laboratory Analytical Instruments,METTLER TOLEDO INTERNATIONAL INC/,https://data.sec.gov/submissions/CIK0001037646.json,2026-09-29,confirmed
+MU,1996-01-02,,723125,3674,Semiconductors & Related Devices,MICRON TECHNOLOGY INC,https://data.sec.gov/submissions/CIK0000723125.json,2026-09-29,confirmed
+NCLH,2017-10-13,,1513761,4400,Water Transportation,Norwegian Cruise Line Holdings Ltd.,https://data.sec.gov/submissions/CIK0001513761.json,2026-09-29,confirmed
+NDAQ,2008-10-22,,1120193,6200,"Security & Commodity Brokers, Dealers, Exchanges & Services","NASDAQ, INC.",https://data.sec.gov/submissions/CIK0001120193.json,2026-09-29,confirmed
+NDSN,2022-02-15,,72331,3569,"General Industrial Machinery & Equipment, NEC",NORDSON CORP,https://data.sec.gov/submissions/CIK0000072331.json,2026-09-29,confirmed
+NEE,1996-01-02,,753308,4911,Electric Services,NEXTERA ENERGY INC,https://data.sec.gov/submissions/CIK0000753308.json,2026-09-29,confirmed
+NEM,1996-01-02,,1164727,1040,Gold and Silver Ores,NEWMONT Corp /DE/,https://data.sec.gov/submissions/CIK0001164727.json,2026-09-29,confirmed
+NFLX,2010-12-20,,1065280,7841,Services-Video Tape Rental,NETFLIX INC,https://data.sec.gov/submissions/CIK0001065280.json,2026-09-29,confirmed
+NI,2000-11-02,,1111711,4931,Electric & Other Services Combined,NISOURCE INC.,https://data.sec.gov/submissions/CIK0001111711.json,2026-09-29,confirmed
+NKE,1996-01-02,,320187,3021,Rubber & Plastics Footwear,"NIKE, Inc.",https://data.sec.gov/submissions/CIK0000320187.json,2026-09-29,confirmed
+NOC,1996-01-02,,1133421,3812,"Search, Detection, Navigation, Guidance, Aeronautical Sys",NORTHROP GRUMMAN CORP /DE/,https://data.sec.gov/submissions/CIK0001133421.json,2026-09-29,confirmed
+NOW,2019-11-21,,1373715,7372,Services-Prepackaged Software,"ServiceNow, Inc.",https://data.sec.gov/submissions/CIK0001373715.json,2026-09-29,confirmed
+NRG,2010-01-29,,1013871,4911,Electric Services,"NRG ENERGY, INC.",https://data.sec.gov/submissions/CIK0001013871.json,2026-09-29,confirmed
+NSC,1996-01-02,,702165,4011,"Railroads, Line-Haul Operating",NORFOLK SOUTHERN CORP,https://data.sec.gov/submissions/CIK0000702165.json,2026-09-29,confirmed
+NTAP,1999-06-25,,1002047,3572,Computer Storage Devices,"NetApp, Inc.",https://data.sec.gov/submissions/CIK0001002047.json,2026-09-29,confirmed
+NTRS,1998-01-30,,73124,6022,State Commercial Banks,NORTHERN TRUST CORP,https://data.sec.gov/submissions/CIK0000073124.json,2026-09-29,confirmed
+NUE,1996-01-02,,73309,3312,"Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)",NUCOR CORP,https://data.sec.gov/submissions/CIK0000073309.json,2026-09-29,confirmed
+NVDA,2001-11-30,,1045810,3674,Semiconductors & Related Devices,NVIDIA CORP,https://data.sec.gov/submissions/CIK0001045810.json,2026-09-29,confirmed
+NVR,2019-09-26,,906163,1531,Operative Builders,NVR INC,https://data.sec.gov/submissions/CIK0000906163.json,2026-09-29,confirmed
+NWS,2015-09-21,,1564708,2711,Newspapers: Publishing or  Publishing & Printing,NEWS CORP,https://data.sec.gov/submissions/CIK0001564708.json,2026-09-29,confirmed
+NWSA,2013-07-01,,1564708,2711,Newspapers: Publishing or  Publishing & Printing,NEWS CORP,https://data.sec.gov/submissions/CIK0001564708.json,2026-09-29,confirmed
+NXPI,2021-03-22,,1413447,3674,Semiconductors & Related Devices,NXP Semiconductors N.V.,https://data.sec.gov/submissions/CIK0001413447.json,2026-09-29,confirmed
+O,2015-04-07,,726728,6798,Real Estate Investment Trusts,REALTY INCOME CORP,https://data.sec.gov/submissions/CIK0000726728.json,2026-09-29,confirmed
+ODFL,2019-12-09,,878927,4213,Trucking (No Local),"OLD DOMINION FREIGHT LINE, INC.",https://data.sec.gov/submissions/CIK0000878927.json,2026-09-29,confirmed
+OKE,2010-03-15,,1039684,4923,Natural Gas Transmisison & Distribution,ONEOK INC /NEW/,https://data.sec.gov/submissions/CIK0001039684.json,2026-09-29,confirmed
+OMC,1997-12-24,,29989,7311,Services-Advertising Agencies,OMNICOM GROUP INC.,https://data.sec.gov/submissions/CIK0000029989.json,2026-09-29,confirmed
+ON,2022-06-21,,1097864,3674,Semiconductors & Related Devices,ON SEMICONDUCTOR CORP,https://data.sec.gov/submissions/CIK0001097864.json,2026-09-29,confirmed
+ORCL,1996-01-02,,1341439,7372,Services-Prepackaged Software,ORACLE CORP,https://data.sec.gov/submissions/CIK0001341439.json,2026-09-29,confirmed
+ORLY,2009-03-27,,898173,5531,Retail-Auto & Home Supply Stores,O REILLY AUTOMOTIVE INC,https://data.sec.gov/submissions/CIK0000898173.json,2026-09-29,confirmed
+OTIS,2020-04-03,,1781335,3600,Electronic & Other Electrical Equipment (No Computer Equip),Otis Worldwide Corp,https://data.sec.gov/submissions/CIK0001781335.json,2026-09-29,confirmed
+OXY,1996-01-02,,797468,1311,Crude Petroleum & Natural Gas,OCCIDENTAL PETROLEUM CORP /DE/,https://data.sec.gov/submissions/CIK0000797468.json,2026-09-29,confirmed
+PANW,2023-06-20,,1327567,3577,"Computer Peripheral Equipment, NEC",Palo Alto Networks Inc,https://data.sec.gov/submissions/CIK0001327567.json,2026-09-29,confirmed
+PAYX,1998-10-01,,723531,8700,"Services-Engineering, Accounting, Research, Management",PAYCHEX INC,https://data.sec.gov/submissions/CIK0000723531.json,2026-09-29,confirmed
+PCAR,1996-01-02,,75362,3711,Motor Vehicles & Passenger Car Bodies,PACCAR INC,https://data.sec.gov/submissions/CIK0000075362.json,2026-09-29,confirmed
+PCG,2022-10-03,,1004980,4931,Electric & Other Services Combined,PG&E CORP,https://data.sec.gov/submissions/CIK0001004980.json,2026-09-29,confirmed
+PEG,1996-01-02,,788784,4931,Electric & Other Services Combined,PUBLIC SERVICE ENTERPRISE GROUP INC,https://data.sec.gov/submissions/CIK0000788784.json,2026-09-29,confirmed
+PEP,1996-01-02,,77476,2080,Beverages,PEPSICO INC,https://data.sec.gov/submissions/CIK0000077476.json,2026-09-29,confirmed
+PFE,1996-01-02,,78003,2834,Pharmaceutical Preparations,PFIZER INC,https://data.sec.gov/submissions/CIK0000078003.json,2026-09-29,confirmed
+PFG,2002-07-22,,1126328,6321,Accident & Health Insurance,PRINCIPAL FINANCIAL GROUP INC,https://data.sec.gov/submissions/CIK0001126328.json,2026-09-29,confirmed
+PG,1996-01-02,,80424,2840,"Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",PROCTER & GAMBLE Co,https://data.sec.gov/submissions/CIK0000080424.json,2026-09-29,confirmed
+PGR,1997-08-04,,80661,6331,"Fire, Marine & Casualty Insurance",PROGRESSIVE CORP/OH/,https://data.sec.gov/submissions/CIK0000080661.json,2026-09-29,confirmed
+PH,1996-01-02,,76334,3490,Miscellaneous Fabricated Metal Products,Parker-Hannifin Corp,https://data.sec.gov/submissions/CIK0000076334.json,2026-09-29,confirmed
+PHM,1996-01-02,,822416,1531,Operative Builders,PULTEGROUP INC/MI/,https://data.sec.gov/submissions/CIK0000822416.json,2026-09-29,confirmed
+PKG,2017-07-26,,75677,2650,Paperboard Containers & Boxes,PACKAGING CORP OF AMERICA,https://data.sec.gov/submissions/CIK0000075677.json,2026-09-29,confirmed
+PLD,2003-07-17,,,,,,,2026-09-29,to_confirm
+PLTR,2024-09-23,,1321655,7372,Services-Prepackaged Software,Palantir Technologies Inc.,https://data.sec.gov/submissions/CIK0001321655.json,2026-09-29,confirmed
+PM,2008-03-31,,1413329,2111,Cigarettes,Philip Morris International Inc.,https://data.sec.gov/submissions/CIK0001413329.json,2026-09-29,confirmed
+PNC,1996-01-02,,713676,6021,National Commercial Banks,"PNC FINANCIAL SERVICES GROUP, INC.",https://data.sec.gov/submissions/CIK0000713676.json,2026-09-29,confirmed
+PNR,2012-10-01,,77360,3550,Special Industry Machinery (No Metalworking Machinery),PENTAIR plc,https://data.sec.gov/submissions/CIK0000077360.json,2026-09-29,confirmed
+PNW,1999-10-04,,764622,4911,Electric Services,PINNACLE WEST CAPITAL CORP,https://data.sec.gov/submissions/CIK0000764622.json,2026-09-29,confirmed
+PODD,2023-03-15,,1145197,3841,Surgical & Medical Instruments & Apparatus,INSULET CORP,https://data.sec.gov/submissions/CIK0001145197.json,2026-09-29,confirmed
+PPG,1996-01-02,,79879,2851,"Paints, Varnishes, Lacquers, Enamels & Allied Prods",PPG INDUSTRIES INC,https://data.sec.gov/submissions/CIK0000079879.json,2026-09-29,confirmed
+PPL,1996-01-02,,922224,4911,Electric Services,PPL Corp,https://data.sec.gov/submissions/CIK0000922224.json,2026-09-29,confirmed
+PRU,2002-07-22,,1137774,6311,Life Insurance,PRUDENTIAL FINANCIAL INC,https://data.sec.gov/submissions/CIK0001137774.json,2026-09-29,confirmed
+PSA,2005-08-19,,1393311,6798,Real Estate Investment Trusts,Public Storage,https://data.sec.gov/submissions/CIK0001393311.json,2026-09-29,confirmed
+PSKY,2025-08-08,,2041610,4833,Television Broadcasting Stations,Paramount Skydance Corp,https://data.sec.gov/submissions/CIK0002041610.json,2026-09-29,confirmed
+PSX,2012-05-01,,1534701,2911,Petroleum Refining,Phillips 66,https://data.sec.gov/submissions/CIK0001534701.json,2026-09-29,confirmed
+PTC,2021-04-20,,857005,7372,Services-Prepackaged Software,PTC INC.,https://data.sec.gov/submissions/CIK0000857005.json,2026-09-29,confirmed
+PWR,2009-07-01,,1050915,1731,Electrical Work,"QUANTA SERVICES, INC.",https://data.sec.gov/submissions/CIK0001050915.json,2026-09-29,confirmed
+PYPL,2015-07-20,,1633917,7389,"Services-Business Services, NEC","PayPal Holdings, Inc.",https://data.sec.gov/submissions/CIK0001633917.json,2026-09-29,confirmed
+Q,2025-11-03,,2058873,3674,Semiconductors & Related Devices,"Qnity Electronics, Inc.",https://data.sec.gov/submissions/CIK0002058873.json,2026-09-29,confirmed
+QCOM,1999-07-22,,804328,3663,Radio & Tv Broadcasting & Communications Equipment,QUALCOMM INC/DE,https://data.sec.gov/submissions/CIK0000804328.json,2026-09-29,confirmed
+RCL,2014-12-05,,884887,4400,Water Transportation,ROYAL CARIBBEAN CRUISES LTD,https://data.sec.gov/submissions/CIK0000884887.json,2026-09-29,confirmed
+RDDT,2026-08-18,,,,,,,2026-09-29,to_confirm
+REG,2017-03-02,,910606,6798,Real Estate Investment Trusts,REGENCY CENTERS CORP,https://data.sec.gov/submissions/CIK0000910606.json,2026-09-29,confirmed
+REGN,2013-05-01,,872589,2834,Pharmaceutical Preparations,"REGENERON PHARMACEUTICALS, INC.",https://data.sec.gov/submissions/CIK0000872589.json,2026-09-29,confirmed
+RF,1998-08-28,,,,,,,2026-09-29,to_confirm
+RJF,2017-03-20,,720005,6211,"Security Brokers, Dealers & Flotation Companies",RAYMOND JAMES FINANCIAL INC,https://data.sec.gov/submissions/CIK0000720005.json,2026-09-29,confirmed
+RL,2007-02-02,,1037038,2320,"Men's & Boys' Furnishgs, Work Clothg, & Allied Garments",RALPH LAUREN CORP,https://data.sec.gov/submissions/CIK0001037038.json,2026-09-29,confirmed
+RMD,2017-07-26,,943819,3841,Surgical & Medical Instruments & Apparatus,RESMED INC,https://data.sec.gov/submissions/CIK0000943819.json,2026-09-29,confirmed
+ROK,1996-01-02,,1024478,3829,"Measuring & Controlling Devices, NEC","ROCKWELL AUTOMATION, INC",https://data.sec.gov/submissions/CIK0001024478.json,2026-09-29,confirmed
+ROL,2018-10-01,,84839,7340,Services-To Dwellings & Other Buildings,ROLLINS INC,https://data.sec.gov/submissions/CIK0000084839.json,2026-09-29,confirmed
+ROP,2009-12-23,,882835,3823,"Industrial Instruments For Measurement, Display, and Control",ROPER TECHNOLOGIES INC,https://data.sec.gov/submissions/CIK0000882835.json,2026-09-29,confirmed
+ROST,2009-12-21,,745732,5651,Retail-Family Clothing Stores,"ROSS STORES, INC.",https://data.sec.gov/submissions/CIK0000745732.json,2026-09-29,confirmed
+RSG,2008-12-05,,1060391,4953,Refuse Systems,"REPUBLIC SERVICES, INC.",https://data.sec.gov/submissions/CIK0001060391.json,2026-09-29,confirmed
+RTX,2020-04-03,,101829,3724,Aircraft Engines & Engine Parts,RTX Corp,https://data.sec.gov/submissions/CIK0000101829.json,2026-09-29,confirmed
+RVTY,2023-05-16,,31791,3826,Laboratory Analytical Instruments,"REVVITY, INC.",https://data.sec.gov/submissions/CIK0000031791.json,2026-09-29,confirmed
+SBAC,2017-09-01,,1034054,6798,Real Estate Investment Trusts,SBA COMMUNICATIONS CORP,https://data.sec.gov/submissions/CIK0001034054.json,2026-09-29,confirmed
+SBUX,2000-06-08,,829224,5810,Retail-Eating & Drinking Places,STARBUCKS CORP,https://data.sec.gov/submissions/CIK0000829224.json,2026-09-29,confirmed
+SCHW,1997-06-02,,316709,6211,"Security Brokers, Dealers & Flotation Companies",SCHWAB CHARLES CORP,https://data.sec.gov/submissions/CIK0000316709.json,2026-09-29,confirmed
+SHW,1996-01-02,,89800,5200,"Retail-Building Materials, Hardware, Garden Supply",SHERWIN WILLIAMS CO,https://data.sec.gov/submissions/CIK0000089800.json,2026-09-29,confirmed
+SJM,2008-11-06,,91419,2033,"Canned, Fruits, Veg, Preserves, Jams & Jellies",J M SMUCKER Co,https://data.sec.gov/submissions/CIK0000091419.json,2026-09-29,confirmed
+SLB,1996-01-02,,87347,1389,"Oil & Gas Field Services, NEC",SLB LIMITED/NV,https://data.sec.gov/submissions/CIK0000087347.json,2026-09-29,confirmed
+SMCI,2024-03-18,,1375365,3571,Electronic Computers,"Super Micro Computer, Inc.",https://data.sec.gov/submissions/CIK0001375365.json,2026-09-29,confirmed
+SNA,1996-01-02,,91440,3420,"Cutlery, Handtools & General Hardware",Snap-on Inc,https://data.sec.gov/submissions/CIK0000091440.json,2026-09-29,confirmed
+SNDK,2025-11-28,,2023554,3572,Computer Storage Devices,Sandisk Corp,https://data.sec.gov/submissions/CIK0002023554.json,2026-09-29,confirmed
+SNPS,2017-03-16,,883241,7372,Services-Prepackaged Software,SYNOPSYS INC,https://data.sec.gov/submissions/CIK0000883241.json,2026-09-29,confirmed
+SO,1996-01-02,,92122,4911,Electric Services,SOUTHERN CO,https://data.sec.gov/submissions/CIK0000092122.json,2026-09-29,confirmed
+SOLV,2024-04-01,,1964738,3841,Surgical & Medical Instruments & Apparatus,Solventum Corp,https://data.sec.gov/submissions/CIK0001964738.json,2026-09-29,confirmed
+SPG,2002-06-26,,1063761,6798,Real Estate Investment Trusts,SIMON PROPERTY GROUP INC.,https://data.sec.gov/submissions/CIK0001063761.json,2026-09-29,confirmed
+SPGI,1996-01-02,,64040,7320,"Services-Consumer Credit Reporting, Collection Agencies",S&P Global Inc.,https://data.sec.gov/submissions/CIK0000064040.json,2026-09-29,confirmed
+SRE,1998-06-29,,1032208,4932,Gas & Other Services Combined,SEMPRA,https://data.sec.gov/submissions/CIK0001032208.json,2026-09-29,confirmed
+STE,2019-12-23,,1757898,3842,"Orthopedic, Prosthetic & Surgical Appliances & Supplies",STERIS plc,https://data.sec.gov/submissions/CIK0001757898.json,2026-09-29,confirmed
+STLD,2022-12-22,,1022671,3312,"Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)",STEEL DYNAMICS INC,https://data.sec.gov/submissions/CIK0001022671.json,2026-09-29,confirmed
+STT,1997-08-18,,93751,6022,State Commercial Banks,STATE STREET CORP,https://data.sec.gov/submissions/CIK0000093751.json,2026-09-29,confirmed
+STX,2012-07-02,,1137789,3572,Computer Storage Devices,Seagate Technology Holdings plc,https://data.sec.gov/submissions/CIK0001137789.json,2026-09-29,confirmed
+STZ,2005-07-05,,16918,2080,Beverages,"CONSTELLATION BRANDS, INC.",https://data.sec.gov/submissions/CIK0000016918.json,2026-09-29,confirmed
+SW,2024-07-08,,2005951,2650,Paperboard Containers & Boxes,Smurfit Westrock plc,https://data.sec.gov/submissions/CIK0002005951.json,2026-09-29,confirmed
+SWK,1996-01-02,,93556,3420,"Cutlery, Handtools & General Hardware","STANLEY BLACK & DECKER, INC.",https://data.sec.gov/submissions/CIK0000093556.json,2026-09-29,confirmed
+SWKS,2015-03-12,,4127,3674,Semiconductors & Related Devices,"SKYWORKS SOLUTIONS, INC.",https://data.sec.gov/submissions/CIK0000004127.json,2026-09-29,confirmed
+SYF,2015-11-18,,1601712,6199,Finance Services,Synchrony Financial,https://data.sec.gov/submissions/CIK0001601712.json,2026-09-29,confirmed
+SYK,2000-12-12,,310764,3841,Surgical & Medical Instruments & Apparatus,STRYKER CORP,https://data.sec.gov/submissions/CIK0000310764.json,2026-09-29,confirmed
+SYY,1996-01-02,,96021,5140,Wholesale-Groceries & Related Products,SYSCO CORP,https://data.sec.gov/submissions/CIK0000096021.json,2026-09-29,confirmed
+T,1996-01-02,,732717,4813,Telephone Communications (No Radiotelephone),AT&T INC.,https://data.sec.gov/submissions/CIK0000732717.json,2026-09-29,confirmed
+TAP,1996-01-02,,24545,2082,Malt Beverages,MOLSON COORS BEVERAGE CO,https://data.sec.gov/submissions/CIK0000024545.json,2026-09-29,confirmed
+TDG,2016-06-03,,1260221,3728,"Aircraft Parts & Auxiliary Equipment, NEC",TransDigm Group INC,https://data.sec.gov/submissions/CIK0001260221.json,2026-09-29,confirmed
+TDY,2020-06-22,,1094285,3812,"Search, Detection, Navigation, Guidance, Aeronautical Sys",TELEDYNE TECHNOLOGIES INC,https://data.sec.gov/submissions/CIK0001094285.json,2026-09-29,confirmed
+TECH,2021-08-30,,842023,2836,"Biological Products, (No Diagnostic Substances)",BIO-TECHNE Corp,https://data.sec.gov/submissions/CIK0000842023.json,2026-09-29,confirmed
+TEL,2011-10-17,,1385157,5065,"Wholesale-Electronic Parts & Equipment, NEC",TE Connectivity plc,https://data.sec.gov/submissions/CIK0001385157.json,2026-09-29,confirmed
+TER,2020-09-21,,97210,3825,Instruments For Meas & Testing of  Electricity & Elec Signals,"TERADYNE, INC",https://data.sec.gov/submissions/CIK0000097210.json,2026-09-29,confirmed
+TFC,2019-12-09,,92230,6021,National Commercial Banks,TRUIST FINANCIAL CORP,https://data.sec.gov/submissions/CIK0000092230.json,2026-09-29,confirmed
+TGT,1996-01-02,,27419,5331,Retail-Variety Stores,TARGET CORP,https://data.sec.gov/submissions/CIK0000027419.json,2026-09-29,confirmed
+TJX,1996-01-02,,109198,5651,Retail-Family Clothing Stores,TJX COMPANIES INC /DE/,https://data.sec.gov/submissions/CIK0000109198.json,2026-09-29,confirmed
+TKO,2025-03-24,,1973266,7900,Services-Amusement & Recreation Services,"TKO Group Holdings, Inc.",https://data.sec.gov/submissions/CIK0001973266.json,2026-09-29,confirmed
+TMO,1997-01-02,,97745,3829,"Measuring & Controlling Devices, NEC",THERMO FISHER SCIENTIFIC INC.,https://data.sec.gov/submissions/CIK0000097745.json,2026-09-29,confirmed
+TMUS,2019-07-15,,1283699,4812,Radiotelephone Communications,"T-Mobile US, Inc.",https://data.sec.gov/submissions/CIK0001283699.json,2026-09-29,confirmed
+TPL,2024-11-26,,1811074,6792,Oil Royalty Traders,Texas Pacific Land Corp,https://data.sec.gov/submissions/CIK0001811074.json,2026-09-29,confirmed
+TPR,2004-09-01,,1116132,3100,Leather & Leather Products,"TAPESTRY, INC.",https://data.sec.gov/submissions/CIK0001116132.json,2026-09-29,confirmed
+TRGP,2022-10-12,,1389170,4922,Natural Gas Transmission,Targa Resources Corp.,https://data.sec.gov/submissions/CIK0001389170.json,2026-09-29,confirmed
+TRMB,2021-01-21,,864749,3829,"Measuring & Controlling Devices, NEC",TRIMBLE INC.,https://data.sec.gov/submissions/CIK0000864749.json,2026-09-29,confirmed
+TROW,1999-10-13,,1113169,6282,Investment Advice,PRICE T ROWE GROUP INC,https://data.sec.gov/submissions/CIK0001113169.json,2026-09-29,confirmed
+TRV,1996-01-02,,86312,6331,"Fire, Marine & Casualty Insurance","TRAVELERS COMPANIES, INC.",https://data.sec.gov/submissions/CIK0000086312.json,2026-09-29,confirmed
+TSCO,2014-01-24,,916365,5200,"Retail-Building Materials, Hardware, Garden Supply",TRACTOR SUPPLY CO /DE/,https://data.sec.gov/submissions/CIK0000916365.json,2026-09-29,confirmed
+TSLA,2020-12-21,,1318605,3711,Motor Vehicles & Passenger Car Bodies,"Tesla, Inc.",https://data.sec.gov/submissions/CIK0001318605.json,2026-09-29,confirmed
+TSN,2005-08-11,,100493,2015,Poultry Slaughtering and Processing,"TYSON FOODS, INC.",https://data.sec.gov/submissions/CIK0000100493.json,2026-09-29,confirmed
+TT,2020-03-03,,1466258,3822,Auto Controls For Regulating Residential & Comml Environments,Trane Technologies plc,https://data.sec.gov/submissions/CIK0001466258.json,2026-09-29,confirmed
+TTD,2025-07-18,,1671933,7370,"Services-Computer Programming, Data Processing, Etc.","Trade Desk, Inc.",https://data.sec.gov/submissions/CIK0001671933.json,2026-09-29,confirmed
+TTWO,2018-03-19,,946581,7372,Services-Prepackaged Software,TAKE TWO INTERACTIVE SOFTWARE INC,https://data.sec.gov/submissions/CIK0000946581.json,2026-09-29,confirmed
+TXN,1996-01-02,,97476,3674,Semiconductors & Related Devices,TEXAS INSTRUMENTS INC,https://data.sec.gov/submissions/CIK0000097476.json,2026-09-29,confirmed
+TXT,1996-01-02,,217346,3720,Aircraft & Parts,TEXTRON INC,https://data.sec.gov/submissions/CIK0000217346.json,2026-09-29,confirmed
+TYL,2020-06-22,,860731,7372,Services-Prepackaged Software,TYLER TECHNOLOGIES INC,https://data.sec.gov/submissions/CIK0000860731.json,2026-09-29,confirmed
+UAL,2015-09-03,,100517,4512,"Air Transportation, Scheduled","United Airlines Holdings, Inc.",https://data.sec.gov/submissions/CIK0000100517.json,2026-09-29,confirmed
+UBER,2023-12-18,,1543151,7389,"Services-Business Services, NEC","Uber Technologies, Inc",https://data.sec.gov/submissions/CIK0001543151.json,2026-09-29,confirmed
+UDR,2016-03-07,,74208,6798,Real Estate Investment Trusts,"UDR, Inc.",https://data.sec.gov/submissions/CIK0000074208.json,2026-09-29,confirmed
+UHS,2014-09-22,,352915,8062,"Services-General Medical & Surgical Hospitals, NEC",UNIVERSAL HEALTH SERVICES INC,https://data.sec.gov/submissions/CIK0000352915.json,2026-09-29,confirmed
+ULTA,2016-04-18,,1403568,5990,"Retail-Retail Stores, NEC","Ulta Beauty, Inc.",https://data.sec.gov/submissions/CIK0001403568.json,2026-09-29,confirmed
+UNH,1996-01-02,,731766,6324,Hospital & Medical Service Plans,UNITEDHEALTH GROUP INC,https://data.sec.gov/submissions/CIK0000731766.json,2026-09-29,confirmed
+UNP,1996-01-02,,100885,4011,"Railroads, Line-Haul Operating",UNION PACIFIC CORP,https://data.sec.gov/submissions/CIK0000100885.json,2026-09-29,confirmed
+UPS,2002-07-22,,1090727,4210,Trucking & Courier Services (No Air),UNITED PARCEL SERVICE INC,https://data.sec.gov/submissions/CIK0001090727.json,2026-09-29,confirmed
+URI,2014-09-22,,1067701,7359,"Services-Equipment Rental & Leasing, NEC","UNITED RENTALS, INC.",https://data.sec.gov/submissions/CIK0001067701.json,2026-09-29,confirmed
+USB,1996-01-02,,36104,6021,National Commercial Banks,US BANCORP \DE\,https://data.sec.gov/submissions/CIK0000036104.json,2026-09-29,confirmed
+V,2009-12-21,,1403161,7389,"Services-Business Services, NEC",VISA INC.,https://data.sec.gov/submissions/CIK0001403161.json,2026-09-29,confirmed
+VEEV,2026-05-07,,,,,,,2026-09-29,to_confirm
+VICI,2022-06-08,,1705696,6798,Real Estate Investment Trusts,VICI PROPERTIES INC.,https://data.sec.gov/submissions/CIK0001705696.json,2026-09-29,confirmed
+VLO,2004-04-29,,1035002,2911,Petroleum Refining,VALERO ENERGY CORP/TX,https://data.sec.gov/submissions/CIK0001035002.json,2026-09-29,confirmed
+VLTO,2023-10-02,,1967680,3825,Instruments For Meas & Testing of  Electricity & Elec Signals,Veralto Corp,https://data.sec.gov/submissions/CIK0001967680.json,2026-09-29,confirmed
+VMC,1999-07-01,,,,,,,2026-09-29,to_confirm
+VMRK,2026-08-18,,,,,,,2026-09-29,to_confirm
+VRSK,2015-10-08,,1442145,7374,Services-Computer Processing & Data Preparation,"Verisk Analytics, Inc.",https://data.sec.gov/submissions/CIK0001442145.json,2026-09-29,confirmed
+VRSN,2006-02-01,,1014473,7371,Services-Computer Programming Services,VERISIGN INC/CA,https://data.sec.gov/submissions/CIK0001014473.json,2026-09-29,confirmed
+VRT,2026-03-23,,,,,,,2026-09-29,to_confirm
+VRTX,2013-09-23,,875320,2834,Pharmaceutical Preparations,VERTEX PHARMACEUTICALS INC / MA,https://data.sec.gov/submissions/CIK0000875320.json,2026-09-29,confirmed
+VST,2024-05-08,,1692819,4911,Electric Services,Vistra Corp.,https://data.sec.gov/submissions/CIK0001692819.json,2026-09-29,confirmed
+VTR,2009-03-04,,740260,6798,Real Estate Investment Trusts,"Ventas, Inc.",https://data.sec.gov/submissions/CIK0000740260.json,2026-09-29,confirmed
+VTRS,2020-11-17,,1792044,2834,Pharmaceutical Preparations,Viatris Inc,https://data.sec.gov/submissions/CIK0001792044.json,2026-09-29,confirmed
+VZ,1996-01-02,,732712,4813,Telephone Communications (No Radiotelephone),VERIZON COMMUNICATIONS INC,https://data.sec.gov/submissions/CIK0000732712.json,2026-09-29,confirmed
+WAB,2019-02-27,,943452,3743,Railroad Equipment,WESTINGHOUSE AIR BRAKE TECHNOLOGIES CORP,https://data.sec.gov/submissions/CIK0000943452.json,2026-09-29,confirmed
+WAT,2002-01-02,,1000697,3826,Laboratory Analytical Instruments,WATERS CORP /DE/,https://data.sec.gov/submissions/CIK0001000697.json,2026-09-29,confirmed
+WBD,2022-04-11,,1437107,4841,Cable & Other Pay Television Services,"Warner Bros. Discovery, Inc.",https://data.sec.gov/submissions/CIK0001437107.json,2026-09-29,confirmed
+WDAY,2024-12-23,,1327811,7374,Services-Computer Processing & Data Preparation,"Workday, Inc.",https://data.sec.gov/submissions/CIK0001327811.json,2026-09-29,confirmed
+WDC,2009-07-01,,106040,3572,Computer Storage Devices,WESTERN DIGITAL CORP,https://data.sec.gov/submissions/CIK0000106040.json,2026-09-29,confirmed
+WEC,2008-10-31,,783325,4931,Electric & Other Services Combined,"WEC ENERGY GROUP, INC.",https://data.sec.gov/submissions/CIK0000783325.json,2026-09-29,confirmed
+WELL,2009-01-30,,766704,6798,Real Estate Investment Trusts,WELLTOWER INC.,https://data.sec.gov/submissions/CIK0000766704.json,2026-09-29,confirmed
+WFC,1996-01-02,,72971,6021,National Commercial Banks,WELLS FARGO & COMPANY/MN,https://data.sec.gov/submissions/CIK0000072971.json,2026-09-29,confirmed
+WM,1998-07-17,,823768,4953,Refuse Systems,WASTE MANAGEMENT INC,https://data.sec.gov/submissions/CIK0000823768.json,2026-09-29,confirmed
+WMB,1996-01-02,,107263,4922,Natural Gas Transmission,"WILLIAMS COMPANIES, INC.",https://data.sec.gov/submissions/CIK0000107263.json,2026-09-29,confirmed
+WMT,1996-01-02,,104169,5331,Retail-Variety Stores,Walmart Inc.,https://data.sec.gov/submissions/CIK0000104169.json,2026-09-29,confirmed
+WRB,2019-12-05,,11544,6331,"Fire, Marine & Casualty Insurance",BERKLEY W R CORP,https://data.sec.gov/submissions/CIK0000011544.json,2026-09-29,confirmed
+WSM,2025-03-24,,719955,5700,"Retail-Home Furniture, Furnishings & Equipment Stores",WILLIAMS SONOMA INC,https://data.sec.gov/submissions/CIK0000719955.json,2026-09-29,confirmed
+WST,2020-05-22,,105770,3841,Surgical & Medical Instruments & Apparatus,WEST PHARMACEUTICAL SERVICES INC,https://data.sec.gov/submissions/CIK0000105770.json,2026-09-29,confirmed
+WTW,2022-01-10,,1140536,6411,"Insurance Agents, Brokers & Service",WILLIS TOWERS WATSON PLC,https://data.sec.gov/submissions/CIK0001140536.json,2026-09-29,confirmed
+WY,1996-01-02,,106535,6798,Real Estate Investment Trusts,WEYERHAEUSER CO,https://data.sec.gov/submissions/CIK0000106535.json,2026-09-29,confirmed
+WYNN,2008-11-14,,1174922,7011,Hotels & Motels,WYNN RESORTS LTD,https://data.sec.gov/submissions/CIK0001174922.json,2026-09-29,confirmed
+XEL,1996-01-02,,72903,4931,Electric & Other Services Combined,XCEL ENERGY INC,https://data.sec.gov/submissions/CIK0000072903.json,2026-09-29,confirmed
+XOM,1996-01-02,,,,,,,2026-09-29,to_confirm
+XYL,2011-11-01,,1524472,3561,Pumps & Pumping Equipment,Xylem Inc.,https://data.sec.gov/submissions/CIK0001524472.json,2026-09-29,confirmed
+XYZ,2025-07-23,,1512673,7372,Services-Prepackaged Software,"Block, Inc.",https://data.sec.gov/submissions/CIK0001512673.json,2026-09-29,confirmed
+YUM,1997-10-07,,1041061,5812,Retail-Eating  Places,YUM BRANDS INC,https://data.sec.gov/submissions/CIK0001041061.json,2026-09-29,confirmed
+ZBH,2001-08-07,,1136869,3842,"Orthopedic, Prosthetic & Surgical Appliances & Supplies","ZIMMER BIOMET HOLDINGS, INC.",https://data.sec.gov/submissions/CIK0001136869.json,2026-09-29,confirmed
+ZBRA,2019-12-23,,877212,3560,General Industrial Machinery & Equipment,ZEBRA TECHNOLOGIES CORP,https://data.sec.gov/submissions/CIK0000877212.json,2026-09-29,confirmed
+ZTS,2013-06-24,,1555280,2834,Pharmaceutical Preparations,Zoetis Inc.,https://data.sec.gov/submissions/CIK0001555280.json,2026-09-29,confirmed

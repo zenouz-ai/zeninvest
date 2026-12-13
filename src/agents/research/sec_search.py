@@ -1,5 +1,6 @@
 """SEC EDGAR client — direct HTTP, no API key. 10-K, 10-Q, 8-K, proxy."""
 
+import re
 import time
 from typing import Any
 
@@ -129,3 +130,48 @@ def sec_search(ticker: str, doc_type: str = "10-K", num_results: int = 3) -> lis
 
     _ = time.perf_counter() - t0  # Log if needed
     return results
+
+
+def sec_user_agent() -> str:
+    """The User-Agent SEC asks for. The address is not logged by callers."""
+    return get_settings().get_env_optional("SEC_EDGAR_EMAIL") or USER_AGENT
+
+
+def fetch_company_tickers() -> dict[str, dict[str, Any]]:
+    """``company_tickers.json``, keyed by ticker. Same client as ``sec_search``."""
+    return _get_tickers_map()
+
+
+def fetch_submissions(cik: str | int) -> dict[str, Any]:
+    """Submissions JSON for one CIK. The caller spaces requests."""
+    return _get_submissions(cik)
+
+
+def parse_browse_atom(payload: str) -> list[dict[str, str]]:
+    """CIK and company name from an EDGAR company-browse Atom document.
+
+    A hit is a candidate. The submissions entity name still has to match.
+    """
+    found: list[dict[str, str]] = []
+    for block in re.findall(r"<company-info\b[^>]*>[\s\S]*?</company-info>", payload):
+        cik_match = re.search(r"<cik>\s*(\d+)\s*</cik>", block)
+        if not cik_match:
+            continue
+        name_match = re.search(r"<conformed-name>\s*([^<]*?)\s*</conformed-name>", block)
+        found.append(
+            {
+                "cik": cik_match.group(1).lstrip("0") or "0",
+                "name": name_match.group(1) if name_match else "",
+            }
+        )
+    return found
+
+
+def parse_ticker_txt(payload: str) -> dict[str, str]:
+    """SEC ``ticker.txt``: ticker to CIK. A candidate only, not a confirmation."""
+    mapping: dict[str, str] = {}
+    for line in payload.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[1].isdigit():
+            mapping[parts[0].upper()] = parts[1].lstrip("0") or "0"
+    return mapping

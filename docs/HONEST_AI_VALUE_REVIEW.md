@@ -2,7 +2,7 @@
 title: Where LLMs Actually Add Value — An Honest Review
 tags: [research, evidence, llm-value, literature-review, governance]
 status: active
-last_updated: 2026-09-02
+last_updated: 2026-09-27
 related: [archive/PAPER_V2_REVIEW_AND_PLAN.md, archive/COMMITTEE_ABLATION_PLAN.md, COMPETITIVE_ANALYSIS.md, OPERATING_TARGETS.md, TRADE_LOSS_REVIEW_BASELINE.md, DECISION_QUALITY_EVALUATION.md, SOPHISTICATION_ROADMAP.md, reviews/2026-08-24-trade-loss-wave1.md]
 canonical: true
 ---
@@ -20,8 +20,12 @@ canonical: true
 > **Do not submit.** US-13.2 was folded into the ZEN-2 programme on 2026-09-02:
 > the arXiv decision is taken at US-14.11 after the three-arm experiment. US-11.4
 > (committee ablation) was closed unmeasured at the 2026-09-08 review; the
-> Rules-vs-Agent control arm replaces it as the ablation of the LLM. Wave 1
-> shipped 24 Aug 2026; its final measurement is the 8 Sep close-out freeze.
+> Rules-vs-Agent control arm replaces it as the ablation of the LLM. The
+> trade-loss close-out was recorded GO on 2026-09-22. Ranking code deployed
+> on 2026-09-23 is not a result in this paper. The US-14.2 rules-arm GO was
+> deferred on 2026-09-26: point-in-time membership and prices did not clear
+> the coverage gate, and no performance figure was taken. The next written
+> gate is a three-month forward Rules-arm run after the live control arms exist.
 
 > **Operator summary.** Pre-registered guardrails (11 Jul) drove early shallow LLM
 > loss cuts from ~20+ per 30d window to **0**. Like-for-like on the repaired
@@ -437,8 +441,10 @@ This is the discipline checklist item 3 asks of everyone else, applied here.
 
 Targeted evidence review, not systematic. We prioritized forward-only or live
 evaluations, studies that audit temporal leakage and frictions, and primary
-regulatory sources. Citations in this revision were checked against arXiv
-abstract pages on 2026-08-24. “Audited live alpha” means positive net performance
+regulatory sources. Citations in the 2026-08-24 revision were checked against arXiv abstract
+pages. A 2026-09-25 addendum adds Look-Ahead-Bench in §4.2 and the
+practitioner research-use notes in §7. That addendum did not repeat the
+24 August pass. “Audited live alpha” means positive net performance
 over a disclosed forward period, with costs, execution rules, and an inspectable
 record. Absence from this review is not proof that no contrary evidence exists.
 
@@ -466,6 +472,15 @@ Alpha Illusion generalize: reported Sharpe ratios from FinMem/FinCon/TradingAgen
 systems cannot be distinguished from contamination, friction omission,
 short-sample noise, and narrative fitting. Xia et al. and Yao & Zheng (see §2)
 quantify how rare a time-consistent, costed, R3-grade evaluation still is.
+
+Two later checks say the same thing in numbers. Li et al. (FINSABER, arXiv
+2505.07078) extend the horizon to about two decades and a wider universe:
+buy-and-hold ranks with or above the LLM agents, and neither FinMem nor
+FinAgent shows statistically detectable alpha. Look-Ahead-Bench (arXiv
+2601.13770) splits a return test into an earlier window and a later one.
+Ordinary models post large earlier alpha and then lose about 15 to 22
+percentage points of it; buy-and-hold does not decay. A model that only knew
+information available at the time does not show that collapse.
 
 ### 4.3 Regulators have acted against misleading AI claims
 
@@ -544,6 +559,19 @@ drafting, summarization, and synthesis under human review (this paper is an
 instance); structured extraction checkable by schema, tests, or reconciliation;
 research augmentation with citations surfaced; conversational operations over
 audited, confirm-gated actions.
+
+**How investment firms use that, as of 2026-09-25.** The public accounts are
+about research speed, and they do not report a return. Balyasny describes
+research agents used by about 95% of its investment teams: a central-bank
+review that took about two days can take about 30 minutes, and a person
+reviews the artifact. Janus Henderson's LIBROS project is a research desk
+that gathers internal and external notes so analysts spend time on the
+judgment. Robeco already runs machine-learning signals on text and numbers;
+a GPT-style earnings forecast looked promising and then added nothing once
+it was compared with those signals. They kept generative tools for speeding
+up research, including a first pass at replicating a published idea, with a
+researcher still checking the result. None of these accounts is a substitute
+for the three-arm test in §9.
 
 **Weak or negative evidence (avoid, or gate hard):** LLMs as a trading
 information edge; unsupervised long-horizon autonomy over irreversible actions;
@@ -685,6 +713,7 @@ the source of the 0/19 R3 count.
 - Profit Mirage: https://arxiv.org/abs/2510.07920
 - TradeTrap: https://arxiv.org/abs/2512.02261
 - FINSABER (KDD 2026): https://arxiv.org/abs/2505.07078
+- Look-Ahead-Bench: https://arxiv.org/abs/2601.13770
 - Gao, Jiang & Yan, lookahead: https://arxiv.org/abs/2512.23847
 - Glasserman & Lin: https://arxiv.org/abs/2309.17322
 - Xia et al., Agentic Trading / R-ladder: https://arxiv.org/abs/2605.19337
@@ -694,6 +723,12 @@ the source of the 0/19 R3 count.
 - NextFund: https://arxiv.org/abs/2607.11141
 - TrustTrade: https://arxiv.org/abs/2603.22567
 - MarketSenseAI 2.0 (backtest, for contrast): https://arxiv.org/abs/2502.00415
+
+**Practitioner research use (time saved; no published return)**
+
+- Balyasny research agents: https://openai.com/index/balyasny-asset-management/
+- Janus Henderson LIBROS: https://www.nasdaq.com/press-release/janus-henderson-and-general-catalysts-percepta-build-ai-native-investment-and-client
+- Robeco, in the 2026 active-management note: https://assets.contentstack.io/v3/assets/blt9415ea4cc4157833/blt1ca9b02ee23c99d4/AI-in-Active-Fund-Management-2026.pdf
 
 **Multi-agent debate and consensus**
 

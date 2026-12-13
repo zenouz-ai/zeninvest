@@ -1,0 +1,11 @@
+# Rules-arm backtest. Sizes, weights, costs, and cadence are read from config/settings.yaml.
+# This file only names the window, the seed, and the universe mode.
+policy: rules
+seed: 42
+initial_cash: 50000
+universe: point_in_time
+indexes: [SP500]
+quality: off
+start_date: "2012-01-01"
+end_date: "2026-08-18"
+benchmark: "^SP500TR"

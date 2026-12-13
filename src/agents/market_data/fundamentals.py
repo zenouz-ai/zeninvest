@@ -54,6 +54,7 @@ def get_fundamentals(ticker_symbol: str) -> dict[str, Any]:
         pb_ratio = info.get("priceToBook")
         roe = info.get("returnOnEquity")
         profit_margin = info.get("profitMargins")
+        operating_margin = info.get("operatingMargins")
         debt_equity = info.get("debtToEquity")
         earnings_growth = info.get("earningsGrowth")
         sector = info.get("sector", "Unknown")
@@ -83,6 +84,7 @@ def get_fundamentals(ticker_symbol: str) -> dict[str, Any]:
             "pb_ratio": _safe_float(pb_ratio),
             "roe": _safe_float(roe),
             "profit_margin": _safe_float(profit_margin),
+            "operating_margin": _safe_float(operating_margin),
             "debt_equity": _safe_float(debt_equity),
             "earnings_growth": _safe_float(earnings_growth),
             "earnings_momentum_qoq": _safe_float(earnings_momentum),

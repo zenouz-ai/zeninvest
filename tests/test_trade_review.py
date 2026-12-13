@@ -256,7 +256,7 @@ def test_build_trade_timeline_integration(db_session, monkeypatch):
         }
     )
 
-    def _fake_fetch(tickers, start, end):
+    def _fake_fetch(tickers, start, end, **_kwargs):
         return {"BAC": fake_df}
 
     monkeypatch.setattr("src.agents.reporting.trade_review.fetch_bars_yfinance", _fake_fetch)

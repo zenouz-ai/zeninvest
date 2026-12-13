@@ -6,6 +6,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    Date,
     DateTime,
     ForeignKey,
     Float,
@@ -1113,3 +1114,132 @@ class EvolutionDeployment(Base):
         onupdate=lambda: datetime.now(timezone.utc),
         index=True,
     )
+
+
+class UniverseRanking(Base):
+    """Daily cross-sectional rank of one instrument (US-14.1).
+
+    Excluded names are stored with ``excluded_reason`` set and ``rank`` null.
+    """
+
+    __tablename__ = "universe_rankings"
+    __table_args__ = (
+        UniqueConstraint("as_of_date", "ticker", name="uq_universe_rankings_date_ticker"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    as_of_date = Column(Date, nullable=False, index=True)
+    ticker = Column(String(50), nullable=False, index=True)
+    rank = Column(Integer, nullable=True)
+    composite = Column(Float, nullable=True)
+    features_json = Column(Text, nullable=False)
+    excluded_reason = Column(String(50), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class IndustryLeaderboard(Base):
+    """Industry relative strength and breadth for one ranking date (US-14.1)."""
+
+    __tablename__ = "industry_leaderboard"
+    __table_args__ = (
+        UniqueConstraint("as_of_date", "industry", name="uq_industry_leaderboard_date_industry"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    as_of_date = Column(Date, nullable=False, index=True)
+    industry = Column(String(150), nullable=False)
+    relative_strength = Column(Float, nullable=False)
+    breadth_pct = Column(Float, nullable=False)
+    members_json = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class EarningsEvent(Base):
+    """Dated earnings announcement observed from the ship date forward (US-14.1).
+
+    Not a ranking filter. There is no point-in-time history to validate one.
+    """
+
+    __tablename__ = "earnings_events"
+    __table_args__ = (
+        UniqueConstraint("ticker", "announcement_date", name="uq_earnings_events_ticker_date"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    ticker = Column(String(50), nullable=False, index=True)
+    announcement_date = Column(Date, nullable=False, index=True)
+    observed_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class InstrumentFundamental(Base):
+    """One dated fundamental observation per instrument per refresh (US-14.1)."""
+
+    __tablename__ = "instrument_fundamentals"
+    __table_args__ = (
+        UniqueConstraint("ticker", "as_of_date", name="uq_instrument_fundamentals_ticker_date"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    ticker = Column(String(50), nullable=False, index=True)
+    as_of_date = Column(Date, nullable=False, index=True)
+    roe = Column(Float, nullable=True)
+    op_margin = Column(Float, nullable=True)
+    debt_equity = Column(Float, nullable=True)
+    source = Column(String(50), nullable=False, default="yfinance")
+    retrieved_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class IndexMembership(Base):
+    """Point-in-time index constituent (US-14.2).
+
+    A ticker is a member on ``day`` when ``joined <= day`` and
+    (``left`` is null or ``day < left``). ``left`` is the first day out.
+    """
+
+    __tablename__ = "index_membership"
+    __table_args__ = (
+        UniqueConstraint("index", "ticker", "joined", name="uq_index_membership_span"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    index_name = Column("index", String(20), nullable=False, index=True)
+    ticker = Column(String(50), nullable=False, index=True)
+    joined = Column(Date, nullable=False)
+    left = Column(Date, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class FxRate(Base):
+    """Daily GBP-per-unit rate (US-14.2). ``pair`` is the foreign currency, e.g. USD."""
+
+    __tablename__ = "fx_rates"
+    __table_args__ = (
+        UniqueConstraint("date", "pair", name="uq_fx_rates_date_pair"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    rate_date = Column("date", Date, nullable=False, index=True)
+    pair = Column(String(10), nullable=False)
+    rate = Column(Float, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class ArmSnapshot(Base):
+    """One arm's paper equity on one day (US-14.3). No broker orders are derived from this row."""
+
+    __tablename__ = "arm_snapshots"
+    __table_args__ = (
+        UniqueConstraint("as_of_date", "arm", name="uq_arm_snapshots_date_arm"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    as_of_date = Column(Date, nullable=False, index=True)
+    arm = Column(String(20), nullable=False)
+    equity_gbp = Column(Float, nullable=False)
+    cash_gbp = Column(Float, nullable=True)
+    positions_json = Column(Text, nullable=False, default="[]")
+    modelled_cost_gbp = Column(Float, nullable=False, default=0.0)
+    start_capital_gbp = Column(Float, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
