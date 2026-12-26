@@ -26,7 +26,7 @@
 **Why This Repo Exists.** This public repository is a curated mirror of the canonical development repo. It keeps the application code, tests, public-safe workflows, and sanitized documentation needed to understand and run the system locally, while intentionally omitting operator runbooks, deployment specifics, and private infrastructure details.
 
 <p align="center">
-  <img src="branding/ZenInvest_Promo.png" alt="ZenInvest promotional poster" width="760" />
+  <img src="branding/ZenInvest_Promo.png" alt="ZenInvest project poster: a committee of three AI models and fixed risk rules, with the published result, 37.8% winning trades against about 57% needed to break even" width="760" />
 </p>
 
 **Status:** Proof of Concept (`v1.0`) — **paused research archive / showpiece** (2026-12-13). 1,400+ pytest cases, Docker-based local workflows, and an operator dashboard runnable against a sanitized fixture. Roadmap: **62 delivered / 10 pipeline / 72 total (86%)**. After six months of published negative evidence ([Honest AI-Value Review](docs/HONEST_AI_VALUE_REVIEW.md), [arXiv LaTeX](papers/arxiv/)) the project was reshaped into ZEN-2 ([Sophistication Roadmap](docs/SOPHISTICATION_ROADMAP.md)); live cycles are stopped until a new dated review re-opens them.
